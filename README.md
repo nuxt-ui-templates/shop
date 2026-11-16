@@ -11,12 +11,12 @@ Shopify storefront with products, collections, search with filters, cart, custom
 
 ## Features
 
-- **Shopify's standard paths** - Products, collections, search with filters, cart, blogs, pages and policies at the paths Shopify links to, plus a sitemap, `robots.txt` and `/discount/<code>` links
-- **Customer accounts** - Log in with the Customer Account API to view your profile, addresses and order history
-- **Markets and i18n** - Languages and countries come from your store's markets, with page localizations through Nuxt i18n
-- **Analytics and consent** - Shopify analytics and cookie consent through the Customer Privacy API
-- **Image optimization** - Product images served through the Shopify provider of Nuxt Image
-- **Typed GraphQL** - Storefront and Customer Account operations are typed by the module's codegen, with a GraphQL explorer in development
+- **Shopify's standard paths**: Products, collections, search with filters, cart, blogs, pages and policies at the paths Shopify links to, plus a sitemap, `robots.txt` and `/discount/<code>` links
+- **Customer accounts**: Log in with the Customer Account API to view your profile, addresses and order history
+- **Markets and i18n**: Languages and countries come from your store's markets, with page localizations through Nuxt i18n
+- **Analytics and consent**: Shopify analytics and cookie consent through the Customer Privacy API
+- **Image optimization**: Product images served through the Shopify provider of Nuxt Image
+- **Typed GraphQL**: Storefront and Customer Account operations are typed by the module's codegen, with a GraphQL explorer in development
 
 ## Quick Start
 
@@ -27,8 +27,6 @@ npm create nuxt@latest -- -t ui/shop
 ## Deploy your own
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=shop&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fshop&env=NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_SESSION_PASSWORD&envDescription=A%20random%20secret%20of%20at%20least%2032%20characters%20for%20the%20customer%20account%20session&demo-url=https%3A%2F%2Fnuxt-shopify.vercel.app%2F&demo-title=Nuxt%20Shop%20Template&demo-description=A%20Shopify%20storefront%20template%20with%20products%2C%20collections%2C%20cart%20and%20customer%20accounts.)
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fshop)
 
 ## Setup
 
@@ -51,7 +49,7 @@ NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_CLIENT_ID="..."
 > [!NOTE]
 > Product pages show low stock from each variant's `quantityAvailable`, so enable the `unauthenticated_read_product_inventory` Storefront API permission for your access token. Without it, every product query fails with `ACCESS_DENIED`.
 
-The customer account is always enabled, so the client ID of your store's [Customer Account API](https://shopify.nuxtjs.org/essentials/customer-account) is required. In development, a session password is generated for you. In production, set `NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_SESSION_PASSWORD` to a random secret of at least 32 characters.
+The customer account is always enabled, so the client ID of your store's [Customer Account API](https://shopify.nuxtjs.org/essentials/customer-account) is required. The demo store's client only accepts the demo's domains, so sign-in on your own deployment needs your own client ID with your domain's callback URL registered in Shopify. In development, a session password is generated for you. In production, set `NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_SESSION_PASSWORD` to a random secret of at least 32 characters.
 
 The template builds its languages and countries from your store's markets. A language is only offered when `i18n/locales` has a translation file named after its lowercase Shopify language code (`en.json`, `de.json`, `es.json`, `fr.json` and `it.json` are included), so add one, like `nb.json`, for every other language your store sells in. Languages with a region (`PT_BR`, `PT_PT`, `ZH_CN` and `ZH_TW`) don't fit the template's `<language>-<country>` locale codes, so the build skips them with a warning.
 
