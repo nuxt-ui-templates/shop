@@ -10,6 +10,7 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: [
+    '@nuxt/eslint',
     './modules/markets',
     '@nuxtjs/shopify',
     '@nuxtjs/critters',
@@ -68,6 +69,15 @@ export default defineNuxtConfig({
   devServer: httpsPlugin.api.getDevServerConfig(),
 
   compatibilityDate: '2026-08-09',
+
+  eslint: {
+    config: {
+      stylistic: {
+        commaDangle: 'never',
+        braceStyle: '1tbs'
+      }
+    }
+  },
 
   vite: {
     plugins: [httpsPlugin],
