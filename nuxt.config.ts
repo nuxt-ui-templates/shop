@@ -83,6 +83,7 @@ export default defineNuxtConfig({
 
   agentDiscovery: {
     siteUrl,
+    siteName: 'Nuxt Shopify Demo Store',
     source: '~~/server/utils/agent-source',
     // Only the pages the Shopify source can answer, so agents never get a markdown 404 for the cart or the account
     routes: ['', '/*'].flatMap(prefix => [

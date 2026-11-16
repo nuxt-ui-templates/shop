@@ -53,6 +53,8 @@ The customer account is always enabled, so the client ID of your store's [Custom
 
 The template builds its languages and countries from your store's markets. A language is only offered when `i18n/locales` has a translation file named after its lowercase Shopify language code (`en.json`, `de.json`, `es.json`, `fr.json` and `it.json` are included), so add one, like `nb.json`, for every other language your store sells in. Languages with a region (`PT_BR`, `PT_PT`, `ZH_CN` and `ZH_TW`) don't fit the template's `<language>-<country>` locale codes, so the build skips them with a warning.
 
+Every product, collection, page, policy and article is also available as markdown for AI agents through [nuxt-agent-discovery](https://github.com/benjamincanac/nuxt-agent-discovery): append `.md` to a URL, send `Accept: text/markdown`, or start from `/llms.txt`. Prices follow the market of the URL, so `/de-de/products/hoodie.md` is in euros. Set `NUXT_PUBLIC_SITE_URL` at build time when you don't deploy on Vercel, since the links in these documents are absolute.
+
 ## Development Server
 
 Start the development server on `http://localhost:3000`:

@@ -131,24 +131,6 @@ const getProduct = async (event: H3Event, locale: AgentLocale, handle: string) =
   }
 }
 
-const PRODUCT_LIST_FIELDS = `#graphql
-  fragment AgentProductListFields on Product {
-    handle
-    title
-    availableForSale
-    priceRange {
-      minVariantPrice {
-        amount
-        currencyCode
-      }
-      maxVariantPrice {
-        amount
-        currencyCode
-      }
-    }
-  }
-`
-
 const formatProductList = (products: AgentProductListFieldsFragment[], locale: AgentLocale) => products.map(product =>
   `- [${product.title}](${locale.prefix}/products/${product.handle}): ${formatPriceRange(product.priceRange.minVariantPrice, product.priceRange.maxVariantPrice, locale)}${product.availableForSale ? '' : ', sold out'}`)
 
