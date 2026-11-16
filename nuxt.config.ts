@@ -5,6 +5,11 @@ const httpsPlugin = localHttps({
   enabled: process.env.npm_lifecycle_event === 'dev:https'
 })
 
+// Agents read absolute URLs, so `llms.txt` and the markdown twins need the public URL of the storefront
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
+  || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined)
+
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -16,7 +21,9 @@ export default defineNuxtConfig({
     '@nuxtjs/critters',
     '@nuxtjs/i18n',
     '@nuxt/image',
-    '@nuxt/ui'
+    '@nuxt/ui',
+    'nuxt-llms',
+    'nuxt-agent-discovery'
   ],
 
   css: ['~/assets/main.css'],
@@ -74,6 +81,24 @@ export default defineNuxtConfig({
     plugins: [httpsPlugin]
   },
 
+  agentDiscovery: {
+    siteUrl,
+    source: '~~/server/utils/agent-source',
+    // Only the pages the Shopify source can answer, so agents never get a markdown 404 for the cart or the account
+    routes: ['', '/*'].flatMap(prefix => [
+      `${prefix}/products/*`,
+      `${prefix}/collections/*`,
+      `${prefix}/pages/*`,
+      `${prefix}/policies/*`,
+      `${prefix}/blogs/*`,
+      `${prefix}/blogs/*/*`
+    ]).concat('/'),
+    // The template's own `robots.txt` already disallows the cart, account and search pages of every market
+    robots: {
+      aiPolicy: false
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {
@@ -98,5 +123,17 @@ export default defineNuxtConfig({
 
   image: {
     provider: 'shopify'
+  },
+
+  llms: {
+    domain: siteUrl,
+    title: 'Nuxt Shopify Demo Store',
+    description: 'A Shopify storefront built with Nuxt UI. Every product, collection, page and policy is available as markdown.',
+    full: {
+      title: 'Full catalog',
+      description: 'Every page of the storefront as markdown in a single file.'
+    },
+    // Prices and stock change, so the documents are rendered per request instead of at build time
+    prerender: false
   }
 })
