@@ -60,12 +60,11 @@ useSeoMeta({
         </h1>
       </header>
 
-      <!-- eslint-disable vue/no-v-html -->
-      <div
-        class="prose"
-        v-html="page?.body"
+      <ShopifyHtml
+        v-if="page?.body"
+        :value="page.body"
+        class="text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0"
       />
-      <!-- eslint-enable vue/no-v-html -->
     </article>
   </UContainer>
 </template>

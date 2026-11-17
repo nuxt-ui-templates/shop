@@ -78,12 +78,11 @@ useSeoMeta({
         </nav>
       </div>
 
-      <!-- eslint-disable vue/no-v-html -->
-      <div
-        class="prose mx-auto w-full max-w-170 lg:mx-0"
-        v-html="policy?.body"
+      <ShopifyHtml
+        v-if="policy?.body"
+        :value="policy.body"
+        class="mx-auto w-full max-w-170 text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0 lg:mx-0"
       />
-      <!-- eslint-enable vue/no-v-html -->
     </div>
   </UContainer>
 </template>

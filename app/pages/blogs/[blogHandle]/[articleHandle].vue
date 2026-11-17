@@ -115,12 +115,11 @@ useSeoMeta({
         </p>
       </header>
 
-      <!-- eslint-disable vue/no-v-html -->
-      <div
-        class="prose border-t border-default pt-10"
-        v-html="articleData?.contentHtml"
+      <ShopifyHtml
+        v-if="articleData?.contentHtml"
+        :value="articleData.contentHtml"
+        class="border-t border-default pt-10 text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0"
       />
-      <!-- eslint-enable vue/no-v-html -->
     </article>
 
     <section
