@@ -70,7 +70,7 @@ const navigate = (next: string) => navigateTo(`${route.path}${next}`, { replace:
     <!-- Without JavaScript the toolbar button links here and `:target` shows the same panel -->
     <aside
       id="filters"
-      class="fixed inset-y-0 end-0 z-50 hidden w-full flex-col shadow-[0_0_0_100vmax_rgb(10_10_10/0.42)] noscript:target:flex sm:max-w-120"
+      class="fixed inset-y-0 end-0 z-50 hidden w-full flex-col shadow-[0_0_0_100vmax_color-mix(in_oklab,var(--ui-bg-inverted)_42%,transparent)] noscript:target:flex sm:max-w-120"
     >
       <CollectionFilters
         :id="`${form}-static`"

@@ -28,7 +28,7 @@ const change = async (locale: Locale) => {
       <UContainer>
         <div class="flex flex-col gap-6 pb-4 w-full">
           <div>
-            <h3 class="text-sm font-semibold text-highlighted mb-2">
+            <h3 class="text-sm font-medium text-highlighted mb-2">
               {{ $t('localization.country') }}
             </h3>
 
@@ -57,7 +57,7 @@ const change = async (locale: Locale) => {
           </div>
 
           <div>
-            <h3 class="text-sm font-semibold text-highlighted mb-2">
+            <h3 class="text-sm font-medium text-highlighted mb-2">
               {{ $t('localization.language') }}
             </h3>
 

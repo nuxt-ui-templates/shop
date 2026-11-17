@@ -52,7 +52,7 @@ const columns = computed(() => [{
     class="bg-inverted text-dimmed"
     :ui="{
       top: 'pt-20 pb-0 lg:pt-20 lg:pb-0',
-      container: 'relative mt-16 flex flex-wrap items-center justify-between gap-4 py-6 text-[13px] before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-(--ui-color-neutral-800) lg:gap-4 lg:py-6',
+      container: 'relative mt-16 flex flex-wrap items-center justify-between gap-4 py-6 text-[13px] before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-default/12 lg:gap-4 lg:py-6',
       left: 'order-1 mt-0 justify-start lg:order-1',
       right: 'order-2 mt-0 justify-end lg:order-2'
     }"
@@ -125,7 +125,7 @@ const columns = computed(() => [{
           variant="ghost"
           icon="i-lucide-globe"
           :label="country ?? $t('localization.title')"
-          class="-ms-3 h-9 px-3 sm:ms-0 sm:-me-3 text-[13px] font-normal text-(--ui-color-neutral-300) hover:bg-transparent hover:text-inverted active:bg-transparent"
+          class="-ms-3 h-9 px-3 sm:ms-0 sm:-me-3 text-[13px] font-normal text-inverted/80 hover:bg-transparent hover:text-inverted active:bg-transparent"
           :ui="{ leadingIcon: 'size-4' }"
         />
       </AppLocaleSelect>

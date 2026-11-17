@@ -79,7 +79,7 @@ watch(() => route.fullPath, () => open.value = false)
     :description="$t('search.description')"
     :ui="{
       overlay: 'bg-inverted/40',
-      content: 'top-4 max-h-[calc(100dvh-2rem)] max-w-160 translate-y-0 rounded-xl shadow-[0_24px_64px_rgb(10_10_10/0.18)] ring-0 sm:top-24 sm:max-h-[calc(100dvh-10rem)]'
+      content: 'top-4 max-h-[calc(100dvh-2rem)] max-w-160 translate-y-0 rounded-xl shadow-[0_24px_64px_color-mix(in_oklab,var(--ui-bg-inverted)_18%,transparent)] ring-0 sm:top-24 sm:max-h-[calc(100dvh-10rem)]'
     }"
   >
     <template #content>
