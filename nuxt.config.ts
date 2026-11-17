@@ -6,7 +6,9 @@ const httpsPlugin = localHttps({
 })
 
 // Canonical, `hreflang`, `llms.txt` and the markdown version of each page need absolute URLs
+// Previews point at their own branch URL, so their links can be tested before they reach production
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL
+  || (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`)
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
   || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined)
 
