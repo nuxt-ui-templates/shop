@@ -11,7 +11,7 @@ Shopify storefront with products, collections, search with filters, cart, custom
 
 ## Features
 
-- **Runs without a store**: Starts on the [VESNA](https://vesna.mock.shop) sample catalog of [mock.shop](https://mock.shop), so it works right after cloning
+- **Runs without a store**: Starts on the sample catalog of [mock.shop](https://mock.shop), so it works right after cloning
 - **Shopify's standard paths**: Products, collections, search with filters, cart, blogs, pages and policies at the paths Shopify links to, plus a sitemap, `robots.txt` and `/discount/<code>` links
 - **Customer accounts**: Log in with the Customer Account API to view your profile, addresses and order history, once your own store is connected
 - **Markets and i18n**: Languages and countries come from your store's markets, with page localizations through Nuxt i18n
@@ -37,7 +37,7 @@ Make sure to install the dependencies:
 pnpm install
 ```
 
-Out of the box, the template runs on the [VESNA](https://vesna.mock.shop) sample catalog of [mock.shop](https://mock.shop), so `pnpm dev` works without a Shopify account or any configuration. mock.shop has no customer accounts and no search filters, so the account menu, the account pages and the filters stay hidden until you connect your own store.
+Out of the box, the template runs on the sample catalog of [mock.shop](https://mock.shop), so `pnpm dev` works without a Shopify account or any configuration. mock.shop has no customer accounts and no search filters, so the account menu, the account pages and the filters stay hidden until you connect your own store.
 
 ### Connect your own store
 

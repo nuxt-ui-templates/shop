@@ -20,7 +20,7 @@ const store = {
   customerAccountClientId: process.env.PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID
 }
 
-// Without a Storefront API token, the template runs on the VESNA catalog of mock.shop, so it works right after cloning
+// Without a Storefront API token, the template runs on the sample catalog of mock.shop, so it works right after cloning
 const mock = !store.publicAccessToken
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PUBLIC_ACCESS_TOKEN
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PRIVATE_ACCESS_TOKEN
@@ -60,7 +60,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     shopify: {
-      name: mock ? 'vesna' : store.name || '',
+      name: mock ? 'mock' : store.name || '',
 
       storefrontId: store.storefrontId || '',
 
@@ -159,7 +159,7 @@ export default defineNuxtConfig({
   shopify: {
     clients: {
       storefront: {
-        mock: mock ? 'vesna' : false
+        mock
       }
     }
   }
