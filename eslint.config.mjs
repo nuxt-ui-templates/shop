@@ -15,12 +15,5 @@ export default withNuxt(
         ]
       }
     }
-  },
-  {
-    // Only one of the customer account layer and its fallback is extended, so ESLint doesn't know the components and pages of the other
-    files: ['customer-account/{,fallback/}app/{components,pages}/**/*.vue'],
-    rules: {
-      'vue/multi-word-component-names': 'off'
-    }
   }
 )

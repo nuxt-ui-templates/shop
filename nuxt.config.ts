@@ -25,15 +25,10 @@ const mock = !store.publicAccessToken
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PUBLIC_ACCESS_TOKEN
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PRIVATE_ACCESS_TOKEN
 
-// mock.shop has no customer accounts, so the account pages and menu only exist once a client ID is set
-const customerAccount = !mock && !!(store.customerAccountClientId || process.env.NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_CLIENT_ID)
-
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: [customerAccount ? './customer-account' : './customer-account/fallback'],
-
   modules: [
     '@nuxt/eslint',
     './modules/markets',
@@ -74,12 +69,11 @@ export default defineNuxtConfig({
           publicAccessToken: store.publicAccessToken || ''
         },
 
-        ...(customerAccount && {
-          customerAccount: {
-            apiVersion: '2026-10',
-            clientId: store.customerAccountClientId || ''
-          }
-        })
+        // Customer accounts stay disabled until a client ID is set, and mock.shop has none
+        customerAccount: {
+          apiVersion: '2026-10',
+          clientId: mock ? '' : store.customerAccountClientId || ''
+        }
       },
 
       analytics: {
@@ -88,6 +82,11 @@ export default defineNuxtConfig({
         }
       }
     }
+  },
+
+  routeRules: {
+    '/account/**': { headers: { 'cache-control': 'no-store' } },
+    '/*/account/**': { headers: { 'cache-control': 'no-store' } }
   },
 
   devServer: httpsPlugin.api.getDevServerConfig(),

@@ -66,7 +66,7 @@ NUXT_SHOPIFY_STOREFRONT_ID="..."
 
 ### Customer accounts
 
-The account menu and pages are only built when the client ID of your store's [Customer Account API](https://shopify.nuxtjs.org/essentials/customer-account) is set, either as `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID` from Hydrogen or as:
+The account menu and pages stay hidden until the client ID of your store's [Customer Account API](https://shopify.nuxtjs.org/essentials/customer-account) is set, either as `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID` from Hydrogen or as:
 
 ```bash
 NUXT_SHOPIFY_CLIENTS_CUSTOMER_ACCOUNT_API_VERSION="2026-10"
