@@ -137,7 +137,7 @@ const pairs = computed(() => [panels.value.slice(0, 2), panels.value.slice(2, 4)
         </p>
       </div>
 
-      <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
         <ProductCard
           v-for="product in data.bestsellers"
           :key="product.id"

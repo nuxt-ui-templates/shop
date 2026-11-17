@@ -119,6 +119,7 @@ const afterSubmit = (event: SubmitEvent) => {
 }
 
 const summary = 'flex h-18 cursor-pointer list-none items-center justify-between gap-4 px-8 text-[15px] font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden'
+const priceInput = { base: 'h-12 text-[15px] ring-accented' }
 const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(--ui-text-dimmed) transition-colors checked:border-inverted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 </script>
 
@@ -149,7 +150,7 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
       <ULink
         v-if="chips.length"
         :to="clearPath"
-        class="text-sm font-medium text-highlighted underline decoration-primary/30 underline-offset-4 transition-[text-decoration-color] hover:decoration-primary"
+        class="text-sm font-medium text-highlighted link-underline"
       >
         {{ $t('filters.clear') }}
       </ULink>
@@ -160,7 +161,7 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
         color="neutral"
         variant="ghost"
         square
-        class="-me-2 size-10 justify-center"
+        class="-me-2"
         :aria-label="$t('filters.close')"
         @click="close"
       />
@@ -180,17 +181,11 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
         </h3>
 
         <div class="flex flex-wrap gap-2">
-          <UButton
+          <CollectionChip
             v-for="chip in chips"
             :key="chip.key"
-            :to="chip.to"
-            :label="chip.label"
-            :aria-label="$t('filters.remove', { filter: chip.label })"
-            color="neutral"
-            variant="outline"
+            :chip="chip"
             icon="i-lucide-x"
-            class="h-9 rounded-full px-3.5 text-[13px] font-normal ring-accented hover:bg-transparent hover:ring-inverted"
-            :ui="{ leadingIcon: 'size-3.5' }"
           />
         </div>
       </section>
@@ -277,9 +272,10 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
               min="0"
               step="any"
               inputmode="decimal"
+              variant="outline"
               size="xl"
               :aria-label="$t('filters.price.minimum', { currency: currencyCode })"
-              :ui="{ base: 'h-12 text-[15px] ring-accented' }"
+              :ui="priceInput"
               @input="schedule"
             >
               <template
@@ -305,9 +301,10 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
               min="0"
               step="any"
               inputmode="decimal"
+              variant="outline"
               size="xl"
               :aria-label="$t('filters.price.maximum', { currency: currencyCode })"
-              :ui="{ base: 'h-12 text-[15px] ring-accented' }"
+              :ui="priceInput"
               @input="schedule"
             >
               <template

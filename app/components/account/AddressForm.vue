@@ -67,17 +67,21 @@ watch([open, () => props.address?.id], async ([value]) => {
 
   await nextTick()
 
-  section.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  section.value?.querySelector('input')?.focus({ preventScroll: true })
+  const el = section.value?.$el as HTMLElement | undefined
+
+  el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  el?.querySelector('input')?.focus({ preventScroll: true })
 }, { immediate: true })
 </script>
 
 <template>
-  <section
+  <UCard
     v-if="open"
     ref="section"
+    as="section"
     aria-labelledby="account-address-form-title"
-    class="mb-8 scroll-mt-24 rounded-lg border border-default p-6 sm:p-8"
+    :ui="{ body: 'p-6 sm:p-8' }"
+    class="mb-8 scroll-mt-24"
   >
     <h3
       id="account-address-form-title"
@@ -95,65 +99,41 @@ watch([open, () => props.address?.id], async ([value]) => {
       <UFormField
         :label="$t('account.addresses.fields.firstName')"
         name="firstName"
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.firstName"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="given-name"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
       <UFormField
         :label="$t('account.addresses.fields.lastName')"
         name="lastName"
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.lastName"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="family-name"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
       <UFormField
         :label="$t('account.addresses.fields.company')"
         name="company"
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.company"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="organization"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
       <UFormField
         :label="$t('account.addresses.fields.phone')"
         name="phoneNumber"
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.phoneNumber"
           type="tel"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="tel"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
@@ -161,34 +141,22 @@ watch([open, () => props.address?.id], async ([value]) => {
         :label="$t('account.addresses.fields.address1')"
         name="address1"
         required
-        :ui="accountFormFieldUi"
         class="md:col-span-2"
       >
         <UInput
           v-model="state.address1"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="address-line1"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
       <UFormField
         :label="$t('account.addresses.fields.address2')"
         name="address2"
-        :ui="accountFormFieldUi"
         class="md:col-span-2"
       >
         <UInput
           v-model="state.address2"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="address-line2"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
@@ -196,16 +164,10 @@ watch([open, () => props.address?.id], async ([value]) => {
         :label="$t('account.addresses.fields.city')"
         name="city"
         required
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.city"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="address-level2"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
@@ -213,16 +175,10 @@ watch([open, () => props.address?.id], async ([value]) => {
         :label="$t('account.addresses.fields.zip')"
         name="zip"
         required
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.zip"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="postal-code"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
@@ -230,18 +186,12 @@ watch([open, () => props.address?.id], async ([value]) => {
         :label="$t('account.addresses.fields.country')"
         name="countryCode"
         required
-        :ui="accountFormFieldUi"
       >
         <USelectMenu
           v-model="state.countryCode"
           :items="countries"
           value-key="value"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="country"
-          :ui="accountInputUi"
-          class="w-full"
           @update:model-value="state.zoneCode = undefined"
         />
       </UFormField>
@@ -250,16 +200,10 @@ watch([open, () => props.address?.id], async ([value]) => {
         :label="$t('account.addresses.fields.zone')"
         name="zoneCode"
         :hint="$t('account.addresses.fields.zoneHint')"
-        :ui="accountFormFieldUi"
       >
         <UInput
           v-model="state.zoneCode"
-          color="neutral"
-          variant="soft"
-          size="xl"
           autocomplete="address-level1"
-          :ui="accountInputUi"
-          class="w-full"
         />
       </UFormField>
 
@@ -289,10 +233,9 @@ watch([open, () => props.address?.id], async ([value]) => {
           :loading="loading"
           :label="$t('account.addresses.save')"
           icon="i-lucide-check"
-          :ui="{ leadingIcon: 'size-4' }"
           class="min-w-40"
         />
       </div>
     </UForm>
-  </section>
+  </UCard>
 </template>

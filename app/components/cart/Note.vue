@@ -24,9 +24,9 @@ const skipUnchanged = (event: SubmitEvent) => {
     class="w-full"
   >
     <UFormField
+      :ui="{ label: 'text-default' }"
       :label="$t('cart.note.label')"
       :error="errors[0]?.message"
-      :ui="{ label: 'text-sm font-medium', container: 'mt-2' }"
     >
       <UTextarea
         v-model="draft"
@@ -43,7 +43,8 @@ const skipUnchanged = (event: SubmitEvent) => {
       v-bind="register('note-update')"
       color="neutral"
       variant="soft"
-      class="mt-2.5 h-9 px-4 text-[13px] transition-opacity"
+      size="sm"
+      class="mt-2.5 px-4 transition-opacity"
       :class="{ 'opacity-50 cursor-default': unchanged && !pending }"
       :aria-disabled="unchanged || undefined"
       :loading="pending"

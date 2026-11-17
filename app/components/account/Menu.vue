@@ -59,7 +59,6 @@ onMounted(() => {
       variant="ghost"
       :icon="isLoggedIn ? 'i-lucide-user-round-check' : 'i-lucide-user-round'"
       square
-      class="size-10 justify-center"
       :aria-label="$t('account.label')"
     />
 
@@ -93,14 +92,9 @@ onMounted(() => {
             <UInput
               v-model="state.email"
               inputmode="email"
-              color="neutral"
-              variant="soft"
-              size="xl"
               autocomplete="email"
               :placeholder="$t('account.profile.email')"
               :aria-label="$t('account.profile.email')"
-              :ui="accountInputUi"
-              class="w-full"
             />
           </UFormField>
 
@@ -150,7 +144,6 @@ onMounted(() => {
             block
             icon="i-lucide-log-out"
             :label="$t('account.logout')"
-            :ui="{ leadingIcon: 'size-4' }"
             class="text-muted hover:text-highlighted"
             @click="logout()"
           />

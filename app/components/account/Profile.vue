@@ -85,7 +85,6 @@ watch(() => props.customer, reset, { immediate: true })
         size="xl"
         icon="i-lucide-pencil"
         :label="$t('account.profile.edit')"
-        :ui="{ leadingIcon: 'size-4' }"
         class="px-4.5"
         @click="edit"
       />
@@ -103,32 +102,20 @@ watch(() => props.customer, reset, { immediate: true })
         <UFormField
           :label="$t('account.profile.firstName')"
           name="firstName"
-          :ui="accountFormFieldUi"
         >
           <UInput
             v-model="state.firstName"
-            color="neutral"
-            variant="soft"
-            size="xl"
             autocomplete="given-name"
-            :ui="accountInputUi"
-            class="w-full"
           />
         </UFormField>
 
         <UFormField
           :label="$t('account.profile.lastName')"
           name="lastName"
-          :ui="accountFormFieldUi"
         >
           <UInput
             v-model="state.lastName"
-            color="neutral"
-            variant="soft"
-            size="xl"
             autocomplete="family-name"
-            :ui="accountInputUi"
-            class="w-full"
           />
         </UFormField>
       </div>

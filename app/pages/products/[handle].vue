@@ -119,10 +119,6 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
           <UBreadcrumb
             :items="breadcrumb"
             separator-icon="i-lucide-slash"
-            :ui="{
-              link: 'text-[13px] font-normal',
-              separatorIcon: 'size-3 text-muted'
-            }"
             class="absolute top-5 left-6 right-6"
           />
         </ProductGallery>
@@ -175,7 +171,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
 
     <UContainer
       v-if="recommendations?.length"
-      class="pt-24 pb-24"
+      class="py-24"
     >
       <h2 class="mb-12 text-center text-4xl font-medium">
         {{ $t('product.recommendations') }}

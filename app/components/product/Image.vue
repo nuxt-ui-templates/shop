@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
     :sizes="props.sizes"
     :loading="props.loading"
     :fetchpriority="props.fetchpriority ?? (props.loading === 'eager' ? 'high' : undefined)"
-    class="size-full select-none object-contain mix-blend-multiply"
+    class="size-full select-none object-contain"
     draggable="false"
   />
 </template>

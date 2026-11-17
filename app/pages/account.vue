@@ -47,11 +47,10 @@ useSeoMeta({
 
 <template>
   <UContainer class="pb-24">
-    <div class="pt-12 pb-7 text-center">
-      <h1 class="text-4xl sm:text-[40px]/[1.1] font-medium text-highlighted">
-        {{ name ? $t('account.greeting', { name }) : $t('account.welcome') }}
-      </h1>
-
+    <UPageHeader
+      :title="name ? $t('account.greeting', { name }) : $t('account.welcome')"
+      :ui="{ root: 'pb-7' }"
+    >
       <form
         method="post"
         action="/account/logout"
@@ -64,11 +63,10 @@ useSeoMeta({
           size="lg"
           icon="i-lucide-log-out"
           :label="$t('account.logout')"
-          :ui="{ leadingIcon: 'size-4' }"
           class="h-9 px-3.5 text-muted hover:text-highlighted"
         />
       </form>
-    </div>
+    </UPageHeader>
 
     <UNavigationMenu
       :items="links"
@@ -77,12 +75,6 @@ useSeoMeta({
       highlight
       highlight-color="primary"
       :aria-label="$t('account.label')"
-      :ui="{
-        root: 'justify-center border-b border-default',
-        list: 'gap-8',
-        item: 'py-0',
-        link: 'px-0 py-3.5 hover:text-highlighted transition-colors after:-bottom-px after:inset-x-0 after:h-0.5 after:rounded-none'
-      }"
     />
 
     <div class="max-w-240 mx-auto pt-12">

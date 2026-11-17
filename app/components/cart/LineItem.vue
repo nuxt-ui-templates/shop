@@ -165,15 +165,16 @@ onBeforeUnmount(() => detachQuantityInput?.())
             />
           </div>
 
-          <button
+          <UButton
             type="submit"
             v-bind="register('remove')"
-            class="text-muted transition-colors hover:text-highlighted hover:underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-75"
+            color="neutral"
+            variant="link"
+            :label="$t('cart.remove')"
+            class="p-0 font-normal link-hover"
             :class="lg ? 'text-sm' : 'text-[13px]'"
             :disabled="optimistic"
-          >
-            {{ $t('cart.remove') }}
-          </button>
+          />
         </div>
 
         <div

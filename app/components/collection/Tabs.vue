@@ -52,28 +52,18 @@ const tabs = computed(() => {
     ...(collections.value ?? []).map(collection => ({ label: collection.title, to: localePath(`/collections/${collection.handle}`) }))
   ]
 })
+
+const items = computed(() => tabs.value.map(tab => ({ ...tab, active: tab.to === props.current })))
 </script>
 
 <template>
-  <nav
-    v-if="tabs.length > 1"
+  <UNavigationMenu
+    v-if="items.length > 1"
+    :items="items"
+    variant="link"
+    color="neutral"
+    highlight
+    highlight-color="primary"
     :aria-label="$t('collection.tabs.label')"
-    class="overflow-x-auto shadow-[inset_0_-1px_0_var(--ui-border)] [scrollbar-width:none]"
-  >
-    <ul class="mx-auto flex w-max gap-8 text-sm font-medium">
-      <li
-        v-for="tab in tabs"
-        :key="tab.to"
-      >
-        <NuxtLink
-          :to="tab.to"
-          :aria-current="tab.to === current ? 'page' : undefined"
-          class="block border-b-2 py-3.5 whitespace-nowrap transition-colors"
-          :class="tab.to === current ? 'border-inverted text-highlighted' : 'border-transparent text-muted hover:text-highlighted'"
-        >
-          {{ tab.label }}
-        </NuxtLink>
-      </li>
-    </ul>
-  </nav>
+  />
 </template>

@@ -45,19 +45,18 @@ watch(variantIndex, index => carousel.value?.emblaApi?.scrollTo(index))
       v-slot="{ item, index }"
       :items="media"
       :start-index="startIndex"
-      :prev="{ color: 'neutral', variant: 'glass' }"
-      :next="{ color: 'neutral', variant: 'glass' }"
+      :prev="carouselArrow"
+      :next="carouselArrow"
       prev-icon="i-lucide-chevron-left"
       next-icon="i-lucide-chevron-right"
       :ui="{
         root: 'size-full',
         viewport: 'size-full',
-        container: 'h-full ms-0',
-        item: 'h-full ps-0 bg-elevated',
-        prev: 'start-4 sm:start-6 size-11 justify-center transition-opacity duration-250 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100',
-        next: 'end-4 sm:end-6 size-11 justify-center transition-opacity duration-250 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100',
-        dots: 'bottom-7 gap-2',
-        dot: 'w-2 h-1 rounded-xs bg-inverted/25 outline-inverted/25 transition-[width,background-color] duration-300 data-[state=active]:w-6 data-[state=active]:bg-inverted'
+        container: 'h-full',
+        item: 'h-full bg-elevated',
+        prev: 'lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100',
+        next: 'lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100',
+        dots: 'bottom-7'
       }"
       arrows
       dots

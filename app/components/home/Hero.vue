@@ -64,19 +64,18 @@ const onFocusOut = (event: FocusEvent) => {
     :duration="40"
     prev-icon="i-lucide-chevron-left"
     next-icon="i-lucide-chevron-right"
-    :prev="{ variant: 'glass', size: 'xl' }"
-    :next="{ variant: 'glass', size: 'xl' }"
+    :prev="carouselArrow"
+    :next="carouselArrow"
     fade
     loop
     class="group h-screen min-h-180 max-h-250 bg-accented"
     :ui="{
       viewport: 'h-full',
-      container: 'h-full ms-0',
-      item: 'h-full ps-0',
-      prev: 'start-6 sm:start-6 size-11 justify-center opacity-0 transition-opacity duration-250 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden',
-      next: 'end-6 sm:end-6 size-11 justify-center opacity-0 transition-opacity duration-250 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden',
-      dots: 'bottom-16 gap-2',
-      dot: 'size-auto w-2 h-1 rounded-xs bg-inverted/25 transition-[width,background-color] duration-300 data-[state=active]:w-6'
+      container: 'h-full',
+      item: 'h-full',
+      prev: 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden',
+      next: 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden',
+      dots: 'bottom-16'
     }"
     @select="selected = $event"
     @pointerenter="pause"
@@ -117,7 +116,7 @@ const onFocusOut = (event: FocusEvent) => {
             v-if="slide.link"
             :to="slide.link.to"
             target="_blank"
-            class="text-toned underline decoration-primary/30 underline-offset-4 transition-[text-decoration-color] hover:text-toned hover:decoration-primary"
+            class="text-toned link-underline"
           >
             {{ slide.link.label }}
           </ULink>

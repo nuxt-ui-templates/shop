@@ -37,7 +37,6 @@ const label = computed(() => {
       :disabled="!addable"
       :label="label"
       :aria-label="`${label}: ${props.product.title}`"
-      class="h-10 text-[13px]"
     />
   </form>
 </template>

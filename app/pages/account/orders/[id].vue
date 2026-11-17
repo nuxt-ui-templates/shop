@@ -95,26 +95,11 @@ useSeoMeta({
           {{ $t('account.orders.detail.placed', { date }) }}
         </p>
 
-        <div
-          v-if="order?.financialStatus || order?.fulfillmentStatus"
-          class="mt-3.5 flex flex-wrap gap-1.5"
-        >
-          <UBadge
-            v-if="order?.financialStatus"
-            :color="orderFinancialColors[order.financialStatus] ?? 'neutral'"
-            variant="soft"
-            :label="$t(`account.orders.status.${order.financialStatus}`)"
-            class="h-6 rounded-full px-2.5 font-medium"
-          />
-
-          <UBadge
-            v-if="order?.fulfillmentStatus"
-            :color="orderFulfillmentColors[order.fulfillmentStatus] ?? 'neutral'"
-            variant="soft"
-            :label="$t(`account.orders.fulfillment.${order.fulfillmentStatus}`)"
-            class="h-6 rounded-full px-2.5 font-medium"
-          />
-        </div>
+        <AccountOrderStatuses
+          v-if="order"
+          :order="order"
+          class="mt-3.5"
+        />
       </div>
 
       <UButton
@@ -126,7 +111,6 @@ useSeoMeta({
         size="xl"
         :label="$t('account.orders.detail.manage')"
         trailing-icon="i-lucide-arrow-up-right"
-        :ui="{ trailingIcon: 'size-4' }"
         class="px-4.5"
       />
     </div>
@@ -205,9 +189,11 @@ useSeoMeta({
         </div>
       </div>
 
-      <section
+      <UCard
+        as="section"
+        variant="soft"
         aria-labelledby="order-summary-title"
-        class="rounded-lg bg-elevated p-6"
+        :ui="{ root: 'bg-elevated' }"
       >
         <h3
           id="order-summary-title"
@@ -233,7 +219,7 @@ useSeoMeta({
             <dd>{{ money(order?.totalPrice) }}</dd>
           </div>
         </dl>
-      </section>
+      </UCard>
     </div>
   </div>
 </template>

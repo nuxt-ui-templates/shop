@@ -20,16 +20,11 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pb-24">
-    <div class="pt-14 pb-10 text-center">
-      <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
-        {{ $t('policies.title') }}
-      </h1>
-
-      <p class="mt-3 mx-auto max-w-130 text-[15px]/[1.6] text-muted">
-        {{ $t('policies.description') }}
-      </p>
-    </div>
+  <UContainer class="pb-30">
+    <ContentHeader
+      :title="$t('policies.title')"
+      :description="$t('policies.description')"
+    />
 
     <ul
       v-if="policies?.length"
@@ -62,11 +57,9 @@ useSeoMeta({
       </li>
     </ul>
 
-    <p
+    <UEmpty
       v-else
-      class="text-center text-[15px] text-muted"
-    >
-      {{ $t('policies.empty') }}
-    </p>
+      :description="$t('policies.empty')"
+    />
   </UContainer>
 </template>

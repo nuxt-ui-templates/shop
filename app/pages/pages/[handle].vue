@@ -52,18 +52,17 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pb-24">
+  <UContainer class="pb-30">
     <article class="mx-auto max-w-170">
-      <header class="pt-14 pb-12 text-center">
-        <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
-          {{ page?.title }}
-        </h1>
-      </header>
+      <ContentHeader
+        as="header"
+        :title="page?.title"
+        :ui="{ root: 'pb-12' }"
+      />
 
       <ShopifyHtml
         v-if="page?.body"
         :value="page.body"
-        class="text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0"
       />
     </article>
   </UContainer>

@@ -82,6 +82,8 @@ const availability = computed(() => {
   return { color: 'bg-success', label: $t('product.inStock') }
 })
 
+const stepper = { color: 'neutral', variant: 'soft', class: 'size-9 justify-center rounded-full' } as const
+
 const openCart = () => {
   open.value = true
 
@@ -91,7 +93,7 @@ const openCart = () => {
 
 <template>
   <div class="flex flex-col">
-    <div class="flex-1 px-6 pt-10 pb-8 sm:px-10">
+    <div class="flex-1 px-10 pt-10 pb-8">
       <div class="text-center">
         <component
           :is="props.heading"
@@ -189,8 +191,8 @@ const openCart = () => {
           variant="none"
           increment-icon="i-lucide-plus"
           decrement-icon="i-lucide-minus"
-          :increment="{ color: 'neutral', variant: 'soft', class: 'size-9 justify-center rounded-full bg-elevated hover:bg-accented' }"
-          :decrement="{ color: 'neutral', variant: 'soft', class: 'size-9 justify-center rounded-full bg-elevated hover:bg-accented' }"
+          :increment="stepper"
+          :decrement="stepper"
           :ui="{ root: 'w-28', base: 'px-10 text-[15px]', increment: 'pe-0', decrement: 'ps-0' }"
         />
       </div>
@@ -198,7 +200,7 @@ const openCart = () => {
       <slot />
     </div>
 
-    <div class="sticky bottom-0 z-10 border-t border-default bg-default/94 px-6 pt-4 pb-6 backdrop-blur-sm sm:px-10">
+    <div class="sticky bottom-0 z-10 border-t border-default bg-default/94 px-10 pt-4 pb-6 backdrop-blur-sm">
       <form v-bind="form.formProps({ beforeSubmit: openCart })">
         <input
           type="hidden"

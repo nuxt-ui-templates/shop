@@ -71,12 +71,11 @@ watch(pageCursor, () => grid.value?.scrollIntoView({ behavior: 'smooth', block: 
       />
     </div>
 
-    <p
+    <UEmpty
       v-else-if="!loading"
-      class="py-24 text-center text-[15px] text-muted"
-    >
-      {{ $t('collection.products.notFound') }}
-    </p>
+      :description="$t('collection.products.notFound')"
+      :ui="{ root: 'py-24 sm:py-24 lg:py-24' }"
+    />
 
     <div
       v-if="pageInfo?.hasNextPage"

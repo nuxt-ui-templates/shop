@@ -89,7 +89,7 @@ useSeoMeta({
 
 <template>
   <UContainer class="pb-24">
-    <CollectionHeader
+    <UPageHeader
       :title="$t('collection.allProducts.title')"
       :description="$t('collection.allProducts.description')"
     />

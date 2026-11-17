@@ -6,6 +6,8 @@ const props = withDefaults(defineProps<{
   loading?: 'eager' | 'lazy'
   /** Shows the add to cart or choose options button over the image */
   quickAdd?: boolean
+  /** Title and price on one row instead of stacked and centered */
+  inline?: boolean
 }>(), {
   loading: 'lazy',
   quickAdd: true
@@ -34,7 +36,10 @@ const formProduct = computed(() => ({
 </script>
 
 <template>
-  <article class="group text-center">
+  <article
+    class="group"
+    :class="{ 'text-center': !props.inline }"
+  >
     <div class="relative aspect-square overflow-hidden rounded-lg bg-elevated">
       <NuxtLink
         :to="url"
@@ -83,7 +88,7 @@ const formProduct = computed(() => ({
 
     <NuxtLink
       :to="url"
-      class="mt-4 block"
+      :class="props.inline ? 'mt-3.5 flex justify-between gap-3' : 'mt-4 block'"
     >
       <h3 class="text-[15px] font-medium text-highlighted">
         {{ props.product.title }}
@@ -94,7 +99,7 @@ const formProduct = computed(() => ({
         :price="price"
         :compare-at-price="compareAtPrice"
         :from="range"
-        class="mt-1 justify-center text-sm text-muted"
+        :class="props.inline ? 'shrink-0 text-[15px] text-muted' : 'mt-1 justify-center text-sm text-muted'"
       />
     </NuxtLink>
   </article>

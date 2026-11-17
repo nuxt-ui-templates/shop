@@ -3,6 +3,8 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const { data: items } = await useMenu('main-menu')
 
+const localePath = useLocalePath()
+
 const route = useRoute()
 
 // The value of the open mega menu item, empty when it is closed
@@ -28,12 +30,18 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
       container: 'max-w-none',
       left: 'flex-1',
       right: 'flex-1 gap-0.5',
-      header: 'px-6 sm:px-6',
+      header: 'px-6',
       body: 'px-4 sm:px-4'
     }"
   >
     <template #left>
-      <AppLogo />
+      <NuxtLink
+        :to="localePath('/')"
+        :aria-label="$t('header.home')"
+        class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
+      >
+        <AppLogo class="w-auto h-6 shrink-0" />
+      </NuxtLink>
     </template>
 
     <AppMegaMenu
@@ -50,7 +58,6 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
           variant="ghost"
           icon="i-lucide-globe"
           square
-          class="size-10 justify-center"
           :aria-label="$t('localization.title')"
         />
       </AppLocaleSelect>

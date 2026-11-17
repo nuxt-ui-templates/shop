@@ -120,7 +120,7 @@ useSeoMeta({
 
 <template>
   <UContainer class="pb-24">
-    <CollectionHeader :title="$t('search.label')">
+    <UPageHeader :title="$t('search.label')">
       <form
         method="get"
         :action="localePath('/search')"
@@ -136,11 +136,9 @@ useSeoMeta({
           :aria-label="$t('search.label')"
           autocomplete="off"
           icon="i-lucide-search"
-          variant="none"
-          size="xl"
           class="grow"
           :ui="{
-            base: 'h-13 rounded-md bg-elevated ps-12 text-base focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary [&::-webkit-search-cancel-button]:appearance-none',
+            base: 'h-13 ps-12 text-base [&::-webkit-search-cancel-button]:appearance-none',
             leading: 'ps-4',
             leadingIcon: 'size-5 text-muted'
           }"
@@ -160,7 +158,7 @@ useSeoMeta({
       >
         {{ results ? $t('search.count', { term, count: results.totalCount }, results.totalCount) : $t('search.prompt') }}
       </p>
-    </CollectionHeader>
+    </UPageHeader>
 
     <CollectionBrowser
       v-if="data && results"

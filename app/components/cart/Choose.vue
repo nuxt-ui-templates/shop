@@ -54,7 +54,6 @@ watch(open, () => {
       block
       :label="$t('product.choose')"
       :aria-label="`${$t('product.choose')}: ${props.product.title}`"
-      class="h-10 text-[13px]"
     />
 
     <template #body>

@@ -236,7 +236,7 @@
         "products": {
             "notFound": "No se han encontrado productos."
         },
-        "all": "Todas las colecciones",
+        "all": "Colecciones",
         "description": "Explora todas las colecciones de la tienda.",
         "allProducts": {
             "title": "Todos los productos",

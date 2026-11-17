@@ -35,7 +35,10 @@ const onDelete = async () => {
 </script>
 
 <template>
-  <article class="flex h-full flex-col gap-4 rounded-lg border border-default p-6">
+  <UCard
+    as="article"
+    :ui="{ body: 'flex h-full flex-col gap-4' }"
+  >
     <div class="flex min-h-6 items-center justify-between gap-3">
       <h3 class="text-[15px] font-medium text-highlighted">
         {{ [address.firstName, address.lastName].filter(Boolean).join(' ') || $t('account.addresses.title') }}
@@ -46,7 +49,6 @@ const onDelete = async () => {
         color="neutral"
         variant="soft"
         :label="$t('account.addresses.default')"
-        class="h-6 rounded-full px-2.5 font-medium text-toned"
       />
     </div>
 
@@ -67,8 +69,7 @@ const onDelete = async () => {
         icon="i-lucide-pencil"
         :label="$t('account.addresses.edit')"
         :aria-label="$t('account.addresses.editLabel', { address: short })"
-        :ui="{ leadingIcon: 'size-3.5' }"
-        class="h-9 px-3 text-[13px]"
+        size="sm"
         @click="emit('edit')"
       />
 
@@ -79,8 +80,8 @@ const onDelete = async () => {
         icon="i-lucide-star"
         :loading="loading"
         :label="$t('account.addresses.setDefault')"
-        :ui="{ leadingIcon: 'size-3.5' }"
-        class="h-9 px-3 text-[13px] text-toned hover:text-highlighted"
+        size="sm"
+        class="text-toned hover:text-highlighted"
         @click="onSetDefault"
       />
 
@@ -90,8 +91,8 @@ const onDelete = async () => {
         icon="i-lucide-trash-2"
         :label="$t('account.addresses.delete')"
         :aria-label="$t('account.addresses.deleteLabel', { address: short })"
-        :ui="{ leadingIcon: 'size-3.5' }"
-        class="h-9 px-3 text-[13px] hover:bg-error/8"
+        size="sm"
+        class="hover:bg-error/8"
         @click="confirming = true"
       />
     </div>
@@ -100,10 +101,7 @@ const onDelete = async () => {
       v-model:open="confirming"
       :title="$t('account.addresses.confirm.title')"
       :description="$t('account.addresses.confirm.description')"
-      :ui="{
-        title: 'text-lg font-medium',
-        description: 'text-sm'
-      }"
+      :ui="{ title: 'text-lg' }"
     >
       <template #footer>
         <div class="flex w-full flex-wrap justify-end gap-3">
@@ -123,12 +121,11 @@ const onDelete = async () => {
             :loading="loading"
             :label="$t('account.addresses.delete')"
             icon="i-lucide-trash-2"
-            :ui="{ leadingIcon: 'size-4' }"
             class="min-w-30"
             @click="onDelete"
           />
         </div>
       </template>
     </UModal>
-  </article>
+  </UCard>
 </template>

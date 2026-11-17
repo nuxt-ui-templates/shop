@@ -130,7 +130,7 @@ useSeoMeta({
 
 <template>
   <UContainer class="pb-24">
-    <CollectionHeader
+    <UPageHeader
       :title="collection?.title"
       :description="collection?.description"
     />

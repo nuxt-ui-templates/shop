@@ -16,15 +16,11 @@ useSeoMeta({
 
 <template>
   <UContainer class="pb-24">
-    <div class="pt-12 pb-10 text-center">
-      <h1 class="text-4xl sm:text-[40px]/[1.1] font-medium text-highlighted">
-        {{ $t('cart.title') }}
-      </h1>
-
-      <p class="mt-2.5 text-[15px]/[1.6] text-muted">
-        {{ $t('cart.description') }}
-      </p>
-    </div>
+    <UPageHeader
+      :title="$t('cart.title')"
+      :description="$t('cart.description')"
+      :ui="{ root: 'pb-10' }"
+    />
 
     <div
       class="grid gap-10 items-start max-w-290 mx-auto"
@@ -32,9 +28,11 @@ useSeoMeta({
     >
       <CartLines size="lg" />
 
-      <aside
+      <UCard
         v-if="lines.length"
-        class="flex flex-col gap-7 p-7 rounded-lg border border-default lg:sticky lg:top-[calc(var(--ui-header-height)+24px)]"
+        as="aside"
+        :ui="{ body: 'flex flex-col gap-7 p-7 sm:p-7' }"
+        class="lg:sticky lg:top-[calc(var(--ui-header-height)+--spacing(6))]"
       >
         <CartDiscounts size="lg" />
 
@@ -44,7 +42,7 @@ useSeoMeta({
           size="lg"
           class="pt-6 border-t border-default"
         />
-      </aside>
+      </UCard>
     </div>
   </UContainer>
 </template>

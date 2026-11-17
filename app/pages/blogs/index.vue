@@ -16,9 +16,6 @@ const { data: blogs, error } = await useStorefrontData(localizedKey('blogs'), `#
         id
         handle
         title
-        seo {
-          description
-        }
         articles(first: $articles) {
           pageInfo {
             hasNextPage
@@ -64,16 +61,11 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pb-24">
-    <div class="pt-14 pb-10 text-center">
-      <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
-        {{ $t('blogs.title') }}
-      </h1>
-
-      <p class="mt-3 mx-auto max-w-130 text-[15px]/[1.6] text-muted">
-        {{ $t('blogs.description') }}
-      </p>
-    </div>
+  <UContainer class="pb-30">
+    <ContentHeader
+      :title="$t('blogs.title')"
+      :description="$t('blogs.description')"
+    />
 
     <ul
       v-if="blogs?.length"
@@ -83,26 +75,22 @@ useSeoMeta({
         v-for="blog in blogs"
         :key="blog.id"
       >
-        <NuxtLink
+        <UPageCard
           :to="localePath(`/blogs/${blog.handle}`)"
-          class="group flex items-center justify-between gap-6 rounded-lg bg-elevated px-6 py-6 sm:px-8 sm:py-7 transition-colors duration-250 hover:bg-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          :title="blog.title"
+          :description="articleCount(blog)"
+          variant="soft"
+          class="group"
+          :ui="{
+            container: 'flex-row lg:flex items-center justify-between gap-6 px-8 py-7 sm:px-8 sm:py-7',
+            wrapper: 'min-w-0',
+            title: 'text-2xl/[1.3]',
+            description: 'text-[15px]'
+          }"
         >
-          <div class="min-w-0">
-            <h2 class="text-2xl/[1.3] font-medium text-highlighted">
-              {{ blog.title }}
-            </h2>
-
-            <span
-              v-if="blog.seo?.description"
-              class="mt-1 block line-clamp-2 text-[15px]/[1.5] text-toned"
-            >
-              {{ blog.seo.description }}
-            </span>
-
-            <span class="mt-1 block text-[15px] text-muted">
-              {{ articleCount(blog) }}
-            </span>
-          </div>
+          <template #title>
+            <h2>{{ blog.title }}</h2>
+          </template>
 
           <span class="grid size-10 shrink-0 place-items-center rounded-full bg-default">
             <UIcon
@@ -110,15 +98,13 @@ useSeoMeta({
               class="size-4 transition-transform duration-250 group-hover:translate-x-0.5"
             />
           </span>
-        </NuxtLink>
+        </UPageCard>
       </li>
     </ul>
 
-    <p
+    <UEmpty
       v-else
-      class="text-center text-[15px] text-muted"
-    >
-      {{ $t('blogs.empty') }}
-    </p>
+      :description="$t('blogs.empty')"
+    />
   </UContainer>
 </template>

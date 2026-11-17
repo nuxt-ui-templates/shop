@@ -20,21 +20,14 @@ const date = computed(() => new Intl.DateTimeFormat(locale.value, {
 }).format(new Date(props.order.processedAt)))
 
 const total = computed(() => formatMoney(props.order.totalPrice, { locale: locale.value }).toString())
-
-const statuses = computed(() => [
-  props.order.financialStatus && {
-    label: $t(`account.orders.status.${props.order.financialStatus}`),
-    color: orderFinancialColors[props.order.financialStatus] ?? 'neutral'
-  },
-  props.order.fulfillmentStatus && {
-    label: $t(`account.orders.fulfillment.${props.order.fulfillmentStatus}`),
-    color: orderFulfillmentColors[props.order.fulfillmentStatus] ?? 'neutral'
-  }
-].filter(status => !!status))
 </script>
 
 <template>
-  <article class="grid grid-cols-1 items-center gap-6 rounded-lg border border-default px-6 py-5 transition-colors hover:border-accented md:grid-cols-[auto_minmax(0,1fr)_auto]">
+  <UCard
+    as="article"
+    :ui="{ body: 'grid grid-cols-1 items-center gap-6 py-5 sm:py-5 md:grid-cols-[auto_minmax(0,1fr)_auto]' }"
+    class="transition-shadow hover:ring-accented"
+  >
     <div class="flex w-34 gap-2">
       <NuxtImg
         v-for="item in items.slice(0, 2)"
@@ -59,19 +52,10 @@ const statuses = computed(() => [
         <time :datetime="order.processedAt">{{ date }}</time> &middot; {{ $t('account.orders.items', { count: items.length }) }}
       </p>
 
-      <div
-        v-if="statuses.length"
-        class="mt-2.5 flex flex-wrap gap-1.5"
-      >
-        <UBadge
-          v-for="status in statuses"
-          :key="status.label"
-          :color="status.color"
-          variant="soft"
-          :label="status.label"
-          class="h-6 rounded-full px-2.5 font-medium"
-        />
-      </div>
+      <AccountOrderStatuses
+        :order="order"
+        class="mt-2.5"
+      />
     </div>
 
     <div class="flex items-center justify-between gap-6 md:justify-end">
@@ -87,9 +71,8 @@ const statuses = computed(() => [
         :label="$t('account.orders.view')"
         :aria-label="$t('account.orders.viewLabel', { name: order.name })"
         trailing-icon="i-lucide-arrow-right"
-        :ui="{ trailingIcon: 'size-4' }"
         class="h-10 px-4"
       />
     </div>
-  </article>
+  </UCard>
 </template>

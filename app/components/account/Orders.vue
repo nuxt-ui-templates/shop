@@ -25,25 +25,11 @@ const localePath = useLocalePath()
       />
     </div>
 
-    <div
+    <UEmpty
       v-else
-      class="flex flex-col items-center gap-4 py-16 text-center"
-    >
-      <UIcon
-        name="i-lucide-package-open"
-        class="size-10 text-dimmed"
-      />
-
-      <p class="text-[15px] text-muted">
-        {{ $t('account.orders.empty') }}
-      </p>
-
-      <UButton
-        :to="localePath('/')"
-        size="xl"
-        :label="$t('account.orders.browse')"
-        class="mt-2 min-w-60"
-      />
-    </div>
+      icon="i-lucide-package-open"
+      :description="$t('account.orders.empty')"
+      :actions="[{ label: $t('account.orders.browse'), to: localePath('/'), size: 'xl', class: 'mt-2 min-w-60' }]"
+    />
   </section>
 </template>

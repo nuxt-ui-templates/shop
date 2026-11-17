@@ -11,17 +11,6 @@ type MutationResult<T> = {
   userErrors: UserError[]
 }
 
-// Account form fields: a 44px `bg-elevated` well with an inset ring on hover and focus
-export const accountFormFieldUi = {
-  label: 'text-sm font-medium text-toned',
-  container: 'mt-2',
-  hint: 'text-[13px]'
-}
-
-export const accountInputUi = {
-  base: 'h-11 ps-3.5 text-[15px] bg-elevated hover:bg-elevated focus:bg-elevated hover:ring hover:ring-inset hover:ring-accented focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-inverted focus-visible:outline-none transition-shadow'
-}
-
 export const orderFinancialColors: Record<string, BadgeProps['color']> = {
   PAID: 'success',
   PENDING: 'warning',

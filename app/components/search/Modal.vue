@@ -67,7 +67,6 @@ watch(() => route.fullPath, () => open.value = false)
     color="neutral"
     variant="ghost"
     square
-    class="size-10 justify-center"
     :aria-label="$t('search.label')"
     aria-haspopup="dialog"
     @click="openSearch"
@@ -78,7 +77,6 @@ watch(() => route.fullPath, () => open.value = false)
     :title="$t('search.label')"
     :description="$t('search.description')"
     :ui="{
-      overlay: 'bg-inverted/40',
       content: 'top-4 max-h-[calc(100dvh-2rem)] max-w-160 translate-y-0 rounded-xl shadow-[0_24px_64px_color-mix(in_oklab,var(--ui-bg-inverted)_18%,transparent)] ring-0 sm:top-24 sm:max-h-[calc(100dvh-10rem)]'
     }"
   >

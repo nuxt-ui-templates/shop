@@ -90,7 +90,7 @@ const links = computed(() => [
             {{ article.excerpt }}
           </span>
 
-          <span class="mt-auto pt-5 text-sm text-toned underline decoration-primary/30 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-primary">
+          <span class="mt-auto pt-5 text-sm text-toned link-underline group-hover:decoration-primary">
             {{ $t('megaMenu.readArticle') }}
           </span>
         </NuxtLink>

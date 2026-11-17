@@ -68,7 +68,6 @@ const lg = computed(() => props.size === 'lg')
         size="xl"
         class="w-full"
         trailing-icon="i-lucide-arrow-right"
-        :ui="{ trailingIcon: 'size-4' }"
         :disabled="pending || !checkoutUrl"
       />
     </div>

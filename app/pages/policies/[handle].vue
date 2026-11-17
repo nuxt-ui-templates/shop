@@ -13,6 +13,11 @@ const { data: policies, error } = await usePolicies()
 
 const policy = computed(() => policies.value?.find(p => p.handle === handle.value))
 
+const links = computed(() => policies.value?.map(item => ({
+  label: item.title,
+  to: localePath(`/policies/${item.handle}`)
+})) ?? [])
+
 if (error.value) {
   throw createError({
     status: error.value.status,
@@ -38,12 +43,12 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pb-24">
-    <header class="py-14 text-center">
-      <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
-        {{ policy?.title }}
-      </h1>
-    </header>
+  <UContainer class="pb-30">
+    <ContentHeader
+      as="header"
+      :title="policy?.title"
+      :ui="{ root: 'pb-14' }"
+    />
 
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,680px)_minmax(0,1fr)] lg:gap-x-16">
       <div class="hidden lg:block justify-self-end w-50">
@@ -59,29 +64,23 @@ useSeoMeta({
             {{ $t('policies.title') }}
           </ULink>
 
-          <ul class="grid gap-0.5">
-            <li
-              v-for="item in policies"
-              :key="item.id"
-            >
-              <ULink
-                :to="localePath(`/policies/${item.handle}`)"
-                raw
-                class="block px-3 py-2 rounded-md text-sm transition-colors duration-250"
-                active-class="bg-elevated font-medium text-highlighted"
-                inactive-class="text-muted hover:bg-elevated hover:text-highlighted"
-              >
-                {{ item.title }}
-              </ULink>
-            </li>
-          </ul>
+          <UNavigationMenu
+            as="div"
+            orientation="vertical"
+            color="neutral"
+            :items="links"
+            :ui="{
+              list: 'grid gap-0.5',
+              link: 'px-3 py-2 text-sm font-normal before:inset-y-0 hover:before:bg-elevated data-active:font-medium'
+            }"
+          />
         </nav>
       </div>
 
       <ShopifyHtml
         v-if="policy?.body"
         :value="policy.body"
-        class="mx-auto w-full max-w-170 text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0 lg:mx-0"
+        class="mx-auto w-full max-w-170 lg:mx-0"
       />
     </div>
   </UContainer>

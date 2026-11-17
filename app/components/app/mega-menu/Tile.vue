@@ -30,7 +30,7 @@ const props = defineProps<{
 
     <NuxtLink
       :to="props.to"
-      class="mt-3.5 block text-[17px] font-medium"
+      class="mt-3.5 block text-[17px]/[1.25] font-medium"
     >
       {{ props.title }}
     </NuxtLink>
@@ -42,7 +42,7 @@ const props = defineProps<{
 
       <NuxtLink
         :to="props.to"
-        class="text-toned underline decoration-primary/30 underline-offset-4 transition-[text-decoration-color] hover:decoration-primary"
+        class="text-toned link-underline"
       >
         {{ props.cta }}
       </NuxtLink>

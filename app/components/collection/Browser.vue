@@ -52,10 +52,7 @@ const navigate = (next: string) => navigateTo(`${route.path}${next}`, { replace:
       v-model:open="open"
       :title="$t('filters.label')"
       :description="$t('filters.description')"
-      :ui="{
-        overlay: 'bg-inverted/42',
-        content: 'sm:max-w-120 sm:ring-0 sm:shadow-none'
-      }"
+      :ui="{ content: 'sm:max-w-120' }"
     >
       <template #content>
         <CollectionFilters

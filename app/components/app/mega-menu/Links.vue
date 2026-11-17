@@ -13,7 +13,7 @@ const props = defineProps<{
       >
         <ULink
           :to="child.to"
-          class="text-[17px] font-medium text-highlighted underline-offset-4 hover:underline"
+          class="text-[17px] font-medium text-highlighted link-hover"
           raw
         >
           {{ child.label }}
@@ -29,7 +29,7 @@ const props = defineProps<{
           >
             <ULink
               :to="grandchild.to"
-              class="block py-1.5 text-[15px] text-muted underline-offset-4 hover:text-highlighted hover:underline"
+              class="block py-1.5 text-[15px] text-muted link-hover hover:text-highlighted"
               raw
             >
               {{ grandchild.label }}

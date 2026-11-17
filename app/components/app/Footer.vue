@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FooterColumn } from '@nuxt/ui'
+
 const { data: menu } = await useMenu('footer')
 
 const { countries } = await useLocaleSelect()
@@ -22,9 +24,9 @@ const country = computed(() => {
   return `${name} · ${active.currency.split(' ')[0]}`
 })
 
-const columns = computed(() => [{
+const columns = computed<FooterColumn[]>(() => [{
   label: t('footer.shop'),
-  links: [
+  children: [
     { label: t('footer.links.allProducts'), to: localePath('/collections/all') },
     { label: t('footer.links.collections'), to: localePath('/collections') },
     { label: t('footer.links.blogs'), to: localePath('/blogs') },
@@ -32,7 +34,7 @@ const columns = computed(() => [{
   ]
 }, {
   label: t('footer.resources'),
-  links: [
+  children: [
     { label: t('footer.links.github'), to: 'https://github.com/nuxt-modules/shopify', target: '_blank' },
     { label: t('footer.links.module'), to: 'https://nuxt.com/modules/shopify', target: '_blank' },
     { label: t('footer.links.documentation'), to: 'https://shopify.nuxtjs.org', target: '_blank' },
@@ -40,10 +42,12 @@ const columns = computed(() => [{
   ]
 }, {
   label: t('footer.policies'),
-  links: menu.value?.length
-    ? menu.value.map(item => ({ label: item.label, to: item.to }))
-    : policies.map(policy => ({ label: policy.title, to: localePath(`/policies/${policy.handle}`) })),
-  cookies: true
+  children: [
+    ...menu.value?.length
+      ? menu.value.map(item => ({ label: item.label, to: item.to }))
+      : policies.map(policy => ({ label: policy.title, to: localePath(`/policies/${policy.handle}`) })),
+    { label: t('footer.cookies'), onClick: showCookiePreferences }
+  ]
 }])
 </script>
 
@@ -54,54 +58,39 @@ const columns = computed(() => [{
       top: 'pt-20 pb-0 lg:pt-20 lg:pb-0',
       container: 'relative mt-16 flex flex-wrap items-center justify-between gap-4 py-6 text-[13px] before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-default/12 lg:gap-4 lg:py-6',
       left: 'order-1 mt-0 justify-start lg:order-1',
+      center: 'hidden',
       right: 'order-2 mt-0 justify-end lg:order-2'
     }"
   >
     <template #top>
-      <UContainer class="grid grid-cols-2 gap-12 lg:grid-cols-[minmax(0,6fr)_repeat(3,minmax(0,2fr))]">
-        <div class="col-span-2 lg:col-span-1">
-          <AppLogo class="text-inverted" />
-
-          <p class="mt-4 max-w-85 text-sm/[1.6]">
-            {{ $t('footer.description') }}
-          </p>
-        </div>
-
-        <nav
-          v-for="column in columns"
-          :key="column.label"
-          :aria-label="column.label"
+      <UContainer>
+        <UFooterColumns
+          :columns="columns"
+          :ui="{
+            root: 'lg:grid lg:grid-cols-[minmax(0,6fr)_repeat(3,minmax(0,2fr))] xl:grid-cols-[minmax(0,6fr)_repeat(3,minmax(0,2fr))] lg:gap-12 xl:gap-12',
+            left: 'mb-12 lg:mb-0',
+            center: 'grid grid-flow-row auto-cols-auto grid-cols-2 gap-12 lg:contents',
+            label: 'text-sm font-medium text-inverted',
+            list: 'mt-4 space-y-2.5',
+            link: 'text-dimmed hover:text-inverted',
+            linkLabelExternalIcon: 'hidden'
+          }"
         >
-          <p class="mb-4 text-sm font-medium text-inverted">
-            {{ column.label }}
-          </p>
-
-          <ul class="flex flex-col gap-2.5 text-sm">
-            <li
-              v-for="link in column.links"
-              :key="link.to"
+          <template #left>
+            <NuxtLink
+              :to="localePath('/')"
+              :aria-label="$t('header.home')"
+              class="inline-flex focus-visible:outline-3 outline-inverted/25 rounded-md p-1 -ms-1"
             >
-              <ULink
-                :to="link.to"
-                :target="'target' in link ? link.target : undefined"
-                class="text-dimmed transition-colors hover:text-inverted"
-                raw
-              >
-                {{ link.label }}
-              </ULink>
-            </li>
+              <!-- The mark is drawn in the primary color, which is the footer's own background -->
+              <AppLogo class="w-auto h-6 shrink-0 text-inverted [--ui-primary:currentColor]" />
+            </NuxtLink>
 
-            <li v-if="'cookies' in column">
-              <button
-                type="button"
-                class="cursor-pointer text-dimmed transition-colors hover:text-inverted"
-                @click="showCookiePreferences"
-              >
-                {{ $t('footer.cookies') }}
-              </button>
-            </li>
-          </ul>
-        </nav>
+            <p class="mt-4 max-w-85 text-sm/[1.6]">
+              {{ $t('footer.description') }}
+            </p>
+          </template>
+        </UFooterColumns>
       </UContainer>
     </template>
 
@@ -125,7 +114,8 @@ const columns = computed(() => [{
           variant="ghost"
           icon="i-lucide-globe"
           :label="country ?? $t('localization.title')"
-          class="-ms-3 h-9 px-3 sm:ms-0 sm:-me-3 text-[13px] font-normal text-inverted/80 hover:bg-transparent hover:text-inverted active:bg-transparent"
+          size="sm"
+          class="-ms-3 sm:ms-0 sm:-me-3 font-normal text-inverted/80 hover:bg-transparent hover:text-inverted active:bg-transparent"
           :ui="{ leadingIcon: 'size-4' }"
         />
       </AppLocaleSelect>

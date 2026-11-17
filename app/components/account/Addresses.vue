@@ -45,7 +45,7 @@ const addresses = computed(() => [...props.addresses].sort((a, b) =>
         :label="$t('account.addresses.add')"
         :aria-expanded="form === true"
         aria-controls="account-address-form"
-        :ui="{ leadingIcon: 'size-4' }"
+        class="px-5"
         @click="form = true"
       />
     </div>
@@ -72,18 +72,10 @@ const addresses = computed(() => [...props.addresses].sort((a, b) =>
       />
     </div>
 
-    <div
+    <UEmpty
       v-else-if="!open"
-      class="flex flex-col items-center gap-4 py-16 text-center"
-    >
-      <UIcon
-        name="i-lucide-map-pin-off"
-        class="size-10 text-dimmed"
-      />
-
-      <p class="text-[15px] text-muted">
-        {{ $t('account.addresses.empty') }}
-      </p>
-    </div>
+      icon="i-lucide-map-pin-off"
+      :description="$t('account.addresses.empty')"
+    />
   </section>
 </template>

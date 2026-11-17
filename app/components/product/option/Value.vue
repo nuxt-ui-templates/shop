@@ -25,7 +25,7 @@ const swatch = computed(() => props.kind === 'color' || props.kind === 'image')
 const state = computed(() => {
   if (swatch.value) {
     return props.value.selected
-      ? 'ring-2 ring-inverted ring-offset-3 ring-offset-(--ui-bg)'
+      ? 'ring-2 ring-inverted ring-offset-3 ring-offset-bg'
       : ''
   }
 

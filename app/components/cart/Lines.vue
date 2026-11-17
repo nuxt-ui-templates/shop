@@ -76,26 +76,23 @@ const lg = computed(() => props.size === 'lg')
       />
     </ul>
 
-    <div
+    <UEmpty
       v-else
-      class="flex flex-col items-center gap-5 text-center"
-      :class="lg ? 'py-18 border-t border-default' : 'my-auto px-6 py-8'"
-    >
-      <p class="text-[15px] text-toned">
-        {{ $t('cart.empty') }}
-      </p>
-
-      <UButton
-        :to="localePath('/collections')"
-        color="neutral"
-        variant="soft"
-        size="xl"
-        :label="$t('cart.continue')"
-        trailing-icon="i-lucide-arrow-right"
-        class="px-5"
-        :ui="{ trailingIcon: 'size-4' }"
-      />
-    </div>
+      :description="$t('cart.empty')"
+      :actions="[{
+        label: $t('cart.continue'),
+        to: localePath('/collections'),
+        color: 'neutral',
+        variant: 'soft',
+        size: 'xl',
+        trailingIcon: 'i-lucide-arrow-right',
+        class: 'px-5'
+      }]"
+      :ui="{
+        root: ['gap-5 rounded-none', lg ? 'py-18 sm:py-18 lg:py-18 border-t border-default' : 'my-auto'],
+        description: 'text-toned'
+      }"
+    />
 
     <ShopifyCartView :cart="cartState" />
   </div>

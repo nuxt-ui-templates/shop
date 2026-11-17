@@ -18,7 +18,7 @@ const change = async (locale: Locale) => {
     :title="$t('localization.title')"
     :description="$t('localization.description')"
     :ui="{
-      header: 'w-full max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8',
+      header: 'w-full max-w-(--ui-container) mx-auto px-6',
       container: 'pb-8 pt-6 lg:pb-20 lg:pt-12'
     }"
   >

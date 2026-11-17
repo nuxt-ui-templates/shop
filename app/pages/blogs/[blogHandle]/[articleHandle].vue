@@ -77,48 +77,34 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pb-24">
+  <UContainer class="pb-30">
     <article class="mx-auto max-w-170">
-      <header class="py-12 text-center">
-        <ContentBreadcrumb
-          :items="[
-            { label: $t('breadcrumb.blogs'), to: localePath('/blogs') },
-            { label: blog?.title, to: localePath(`/blogs/${handle}`), active: false }
-          ]"
-        />
-
-        <h1 class="mt-4 text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
-          {{ articleData?.title }}
-        </h1>
-
-        <p
-          v-if="articleData?.excerpt"
-          class="mt-4 mx-auto max-w-140 text-[19px]/[1.55] text-muted text-pretty"
-        >
-          {{ articleData.excerpt }}
-        </p>
-
-        <p
+      <ContentHeader
+        as="header"
+        :title="articleData?.title"
+        :description="articleData?.excerpt ?? undefined"
+        :breadcrumb="[
+          { label: $t('breadcrumb.blogs'), to: localePath('/blogs') },
+          { label: blog?.title, to: localePath(`/blogs/${handle}`), active: false }
+        ]"
+        :ui="{
+          root: 'border-b pb-12',
+          headline: 'mb-4',
+          description: 'mt-4 max-w-140 text-[19px]/[1.55] text-pretty'
+        }"
+      >
+        <ContentArticleMeta
           v-if="articleData?.publishedAt"
-          class="mt-5 text-sm text-muted"
-        >
-          <NuxtTime
-            :datetime="articleData.publishedAt"
-            :locale="localeProperties.language"
-            year="numeric"
-            month="long"
-            day="numeric"
-          />
-          <template v-if="articleData.authorV2?.name">
-            · {{ articleData.authorV2.name }}
-          </template>
-        </p>
-      </header>
+          :date="articleData.publishedAt"
+          :author="articleData.authorV2?.name"
+          class="mt-5"
+        />
+      </ContentHeader>
 
       <ShopifyHtml
         v-if="articleData?.contentHtml"
         :value="articleData.contentHtml"
-        class="border-t border-default pt-10 text-[17px]/[1.7] text-toned text-pretty *:first:mt-0 *:last:mb-0"
+        class="pt-10"
       />
     </article>
 
@@ -137,47 +123,54 @@ useSeoMeta({
 
         <NuxtLink
           :to="localePath(`/blogs/${handle}`)"
-          class="shrink-0 text-sm font-medium text-muted transition-colors hover:text-toned hover:underline hover:decoration-1 hover:underline-offset-4"
+          class="shrink-0 text-sm font-medium text-muted transition-colors hover:text-toned link-hover"
         >
           {{ $t('article.viewAll') }}
         </NuxtLink>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <NuxtLink
+        <UPageCard
           v-for="item in more"
           :key="item.id"
           :to="localePath(`/blogs/${handle}/${item.handle}`)"
-          class="group flex flex-col rounded-lg bg-elevated p-6 transition-colors duration-250 hover:bg-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          :title="item.title"
+          :description="item.excerpt ?? undefined"
+          variant="soft"
+          class="group"
+          :ui="{
+            container: 'p-6 sm:p-6',
+            header: 'mb-2',
+            title: 'text-[17px]/[1.35]',
+            description: 'mt-2 line-clamp-3 text-sm/[1.6]',
+            footer: 'pt-5'
+          }"
         >
-          <NuxtTime
-            :datetime="item.publishedAt"
-            :locale="localeProperties.language"
-            year="numeric"
-            month="long"
-            day="numeric"
-            class="text-[13px] text-muted"
-          />
-
-          <h3 class="mt-2 text-[17px]/[1.35] font-medium text-highlighted">
-            {{ item.title }}
-          </h3>
-
-          <p
-            v-if="item.excerpt"
-            class="mt-2 line-clamp-3 text-sm/[1.6] text-muted"
-          >
-            {{ item.excerpt }}
-          </p>
-
-          <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-highlighted">
-            {{ $t('blogs.read') }}
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="size-4 transition-transform duration-250 group-hover:translate-x-0.5"
+          <template #header>
+            <NuxtTime
+              :datetime="item.publishedAt"
+              :locale="localeProperties.language"
+              year="numeric"
+              month="long"
+              day="numeric"
+              class="text-[13px] text-muted"
             />
-          </span>
-        </NuxtLink>
+          </template>
+
+          <template #title>
+            <h3>{{ item.title }}</h3>
+          </template>
+
+          <template #footer>
+            <span class="inline-flex items-center gap-1.5 text-sm font-medium text-highlighted">
+              {{ $t('blogs.read') }}
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="size-4 transition-transform duration-250 group-hover:translate-x-0.5"
+              />
+            </span>
+          </template>
+        </UPageCard>
       </div>
     </section>
   </UContainer>

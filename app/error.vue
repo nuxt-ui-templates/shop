@@ -60,7 +60,7 @@ useHead({
       <NuxtLayout>
         <section class="flex flex-col items-center px-6 pt-28 pb-30 text-center">
           <h1 class="font-medium">
-            <span class="block text-[72px] sm:text-8xl leading-none tracking-[-0.02em] text-highlighted">
+            <span class="block text-7xl sm:text-8xl leading-none tracking-[-0.02em] text-highlighted">
               {{ status }}
             </span>
 
@@ -93,25 +93,26 @@ useHead({
           <div class="mb-8 flex items-end justify-between gap-6 border-t border-default pt-12">
             <h2
               id="error-bestsellers"
-              class="text-[32px] font-medium tracking-[-0.01em] text-highlighted"
+              class="text-[32px]/[1.25] font-medium tracking-[-0.01em] text-highlighted"
             >
               {{ $t('home.products.bestsellers') }}
             </h2>
 
             <NuxtLink
               :to="localePath('/collections/all')"
-              class="text-sm font-medium whitespace-nowrap underline underline-offset-4 decoration-primary/30 transition-[text-decoration-color] hover:decoration-primary"
+              class="text-sm font-medium whitespace-nowrap underline underline-offset-4"
             >
               {{ $t('error.viewAll') }}
             </NuxtLink>
           </div>
 
-          <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+          <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
             <ProductCard
               v-for="product in bestsellers"
               :key="product.id"
               :product="product"
               :quick-add="false"
+              inline
             />
           </div>
         </UContainer>

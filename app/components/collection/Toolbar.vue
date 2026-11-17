@@ -38,17 +38,12 @@ const triggers = computed(() => [
         {{ $t('collection.results', { count }, count) }}
       </p>
 
-      <UButton
+      <CollectionChip
         v-for="chip in chips"
         :key="chip.key"
-        :to="chip.to"
-        :label="chip.label"
-        :aria-label="$t('filters.remove', { filter: chip.label })"
-        color="neutral"
-        variant="outline"
+        :chip="chip"
         trailing-icon="i-lucide-x"
-        class="h-9 rounded-full px-3.5 text-[13px] font-normal ring-accented hover:bg-transparent hover:ring-inverted"
-        :ui="{ trailingIcon: 'size-3.5 text-muted' }"
+        :ui="{ trailingIcon: 'text-muted' }"
       />
     </div>
 
@@ -67,19 +62,24 @@ const triggers = computed(() => [
         aria-haspopup="dialog"
         :aria-controls="controls"
         :aria-expanded="expanded"
-        class="h-9 rounded-full px-4 text-[13px]"
+        size="sm"
+        class="rounded-full px-4 gap-2"
         :class="trigger.class"
         :ui="{ leadingIcon: 'size-4' }"
+        :label="$t('filters.label')"
         @click="trigger.onClick?.()"
       >
-        {{ $t('filters.label') }}
-
-        <span
+        <template
           v-if="chips.length"
-          class="grid h-5 min-w-5 place-items-center rounded-full bg-inverted px-1.5 text-[11px] text-inverted"
+          #trailing
         >
-          {{ chips.length }}
-        </span>
+          <UBadge
+            :label="chips.length"
+            color="neutral"
+            size="sm"
+            class="h-5 min-w-5 justify-center rounded-full text-[11px]"
+          />
+        </template>
       </UButton>
     </div>
   </div>
