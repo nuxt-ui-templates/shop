@@ -5,7 +5,7 @@ const httpsPlugin = localHttps({
   enabled: process.env.npm_lifecycle_event === 'dev:https'
 })
 
-// Agents read absolute URLs, so `llms.txt` and the markdown twins need the public URL of the storefront
+// Canonical, `hreflang`, `llms.txt` and the markdown version of each page need absolute URLs
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
   || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined)
@@ -119,7 +119,8 @@ export default defineNuxtConfig({
   },
 
   i18n: {
-    strategy: 'prefix_except_default'
+    strategy: 'prefix_except_default',
+    baseUrl: siteUrl
   },
 
   image: {
