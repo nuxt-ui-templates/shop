@@ -35,9 +35,9 @@ if (error.value?.status === 401) {
 const name = computed(() => [customer.value?.firstName, customer.value?.lastName].filter(Boolean).join(' '))
 
 const links = computed<NavigationMenuItem[]>(() => [
-  { label: t('account.orders.title'), to: localePath('/account/orders'), icon: 'i-lucide-package' },
-  { label: t('account.profile.title'), to: localePath('/account/profile'), icon: 'i-lucide-user-round' },
-  { label: t('account.addresses.title'), to: localePath('/account/addresses'), icon: 'i-lucide-map-pin-house' }
+  { label: t('account.orders.title'), to: localePath('/account/orders') },
+  { label: t('account.profile.title'), to: localePath('/account/profile') },
+  { label: t('account.addresses.title'), to: localePath('/account/addresses') }
 ])
 
 useSeoMeta({
@@ -46,38 +46,47 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-6 lg:py-8">
-    <UBreadcrumb
-      :items="[{ label: $t('account.label'), to: localePath('/account') }]"
-      class="mb-6 lg:mb-8"
-    />
-
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 lg:mb-8">
-      <h1 class="text-4xl lg:text-5xl text-gray-900 font-extrabold">
+  <UContainer class="pb-24">
+    <div class="pt-12 pb-7 text-center">
+      <h1 class="text-4xl sm:text-[40px]/[1.1] font-medium text-highlighted">
         {{ name ? $t('account.greeting', { name }) : $t('account.welcome') }}
       </h1>
 
       <form
         method="post"
         action="/account/logout"
+        class="mt-3.5"
       >
         <UButton
           type="submit"
-          variant="outline"
           color="neutral"
+          variant="ghost"
           size="lg"
-          :label="$t('account.logout')"
           icon="i-lucide-log-out"
+          :label="$t('account.logout')"
+          :ui="{ leadingIcon: 'size-4' }"
+          class="h-9 px-3.5 text-muted hover:text-highlighted"
         />
       </form>
     </div>
 
     <UNavigationMenu
       :items="links"
+      variant="link"
+      color="neutral"
       highlight
-      class="mb-8 lg:mb-10 border-b border-default"
+      highlight-color="primary"
+      :aria-label="$t('account.label')"
+      :ui="{
+        root: 'justify-center border-b border-default',
+        list: 'gap-8',
+        item: 'py-0',
+        link: 'px-0 py-3.5 hover:text-highlighted transition-colors after:-bottom-px after:inset-x-0 after:h-0.5 after:rounded-none'
+      }"
     />
 
-    <NuxtPage />
+    <div class="max-w-240 mx-auto pt-12">
+      <NuxtPage />
+    </div>
   </UContainer>
 </template>

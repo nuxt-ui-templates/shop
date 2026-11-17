@@ -1,0 +1,112 @@
+<script setup lang="ts">
+const props = defineProps<{
+  item: MenuItem
+}>()
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { params: localization } = useLocalization()
+
+const all = computed(() => props.item.kind === 'products')
+
+const { data, status } = useStorefrontData(localizedKey('mega-menu', 'products', () => props.item.handle ?? 'all'), `#graphql
+  query MegaMenuProducts($handle: String!, $all: Boolean!, $language: LanguageCode, $country: CountryCode)
+  @inContext(language: $language, country: $country) {
+    collection(handle: $handle) @skip(if: $all) {
+      title
+      products(first: 6) {
+        nodes {
+          ...MegaMenuProductFields
+        }
+      }
+    }
+    products(first: 6, sortKey: BEST_SELLING) @include(if: $all) {
+      nodes {
+        ...MegaMenuProductFields
+      }
+    }
+    collections(first: 12) {
+      nodes {
+        handle
+        title
+      }
+    }
+  }
+
+  fragment MegaMenuProductFields on Product {
+    id
+    handle
+    title
+    featuredImage {
+      ...ImageFields
+    }
+    priceRange {
+      minVariantPrice {
+        ...PriceFields
+      }
+      maxVariantPrice {
+        ...PriceFields
+      }
+    }
+  }
+`, {
+  variables: computed(() => ({
+    handle: props.item.handle ?? 'all',
+    all: all.value,
+    ...localization.value
+  })),
+  transform: data => ({
+    title: data?.collection?.title,
+    products: data?.collection?.products.nodes ?? data?.products?.nodes ?? [],
+    collections: data?.collections.nodes ?? []
+  }),
+  lazy: true,
+  getCachedData: keepCachedData,
+  cache: 'long'
+})
+
+const links = computed(() => {
+  const title = data.value?.title ?? props.item.label
+  const shopAll = { label: all.value ? t('megaMenu.allProducts') : t('megaMenu.shopAll', { title }), to: props.item.to }
+
+  if (props.item.children.length) return [shopAll, ...props.item.children]
+
+  const others = (data.value?.collections ?? [])
+    .filter(collection => collection.handle !== props.item.handle)
+    .slice(0, 6)
+    .map(collection => ({ label: collection.title, to: localePath(`/collections/${collection.handle}`) }))
+
+  return [shopAll, ...others]
+})
+</script>
+
+<template>
+  <AppMegaMenuLayout
+    :label="props.item.label"
+    :links="links"
+  >
+    <AppMegaMenuSkeleton v-if="status === 'pending' && !data" />
+
+    <ul
+      v-else-if="data?.products.length"
+      class="grid gap-x-8 gap-y-10"
+      :class="data.products.length % 3 && data.products.length % 2 === 0 ? 'grid-cols-2' : 'grid-cols-3'"
+    >
+      <AppMegaMenuTile
+        v-for="product in data.products"
+        :key="product.id"
+        :to="localePath(`/products/${product.handle}`)"
+        :title="product.title"
+        :image="product.featuredImage"
+        :cta="$t('megaMenu.shop')"
+      >
+        <template #meta>
+          <ProductPrice
+            :price="product.priceRange.minVariantPrice"
+            :from="Number(product.priceRange.minVariantPrice.amount) !== Number(product.priceRange.maxVariantPrice.amount)"
+          />
+        </template>
+      </AppMegaMenuTile>
+    </ul>
+  </AppMegaMenuLayout>
+</template>

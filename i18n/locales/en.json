@@ -1,15 +1,22 @@
 {
     "footer": {
         "message": "Published under the MIT License.",
-        "github": "View on GitHub",
         "cookies": "Cookie Preferences",
         "builtWith": "Built with",
         "links": {
-            "github": "Github",
+            "github": "GitHub",
             "module": "Module Page",
             "documentation": "Documentation",
-            "npm": "NPM Package"
-        }
+            "npm": "NPM Package",
+            "allProducts": "All products",
+            "collections": "Collections",
+            "blogs": "Blogs",
+            "search": "Search"
+        },
+        "description": "This is a demo store built with Nuxt 4 and the Shopify Storefront API. It showcases how to build a fully functional e-commerce storefront with Nuxt UI.",
+        "shop": "Shop",
+        "resources": "Resources",
+        "policies": "Policies"
     },
     "breadcrumb": {
         "collections": "Collections",
@@ -29,6 +36,7 @@
         "subtotal": "Subtotal",
         "checkout": "Checkout",
         "open": "Open Cart",
+        "openCount": "Open cart, {count} item | Open cart, {count} items",
         "increase": "Increase quantity",
         "decrease": "Decrease quantity",
         "remove": "Remove item",
@@ -104,6 +112,7 @@
             "empty": "You haven't placed any orders yet.",
             "browse": "Start shopping",
             "view": "View order",
+            "viewLabel": "View order {name}",
             "items": "{count} item | {count} items",
             "status": {
                 "PAID": "Paid",
@@ -118,6 +127,7 @@
             "notFound": "This order could not be found.",
             "detail": {
                 "placed": "Placed on {date}",
+                "title": "Order {name}",
                 "items": "Items",
                 "summary": "Summary",
                 "subtotal": "Subtotal",
@@ -157,7 +167,9 @@
             "description": "Manage the addresses saved to your account",
             "add": "Add address",
             "edit": "Edit",
+            "editLabel": "Edit {address}",
             "delete": "Delete",
+            "deleteLabel": "Delete {address}",
             "save": "Save address",
             "default": "Default",
             "setDefault": "Set as default",
@@ -196,8 +208,8 @@
         "to": "to"
     },
     "product": {
-        "add": "Add",
-        "choose": "Choose",
+        "add": "Add to Cart",
+        "choose": "Choose Options",
         "selectOptions": "Select options",
         "quantity": "Quantity",
         "options": {
@@ -205,8 +217,13 @@
             "description": "Select the options you want to add to your cart."
         },
         "view": "View product",
-        "thumbnail": "{title} thumbnail",
         "recommendations": "You may also like",
+        "configure": "Configure {title}",
+        "price": "Price",
+        "inStock": "In stock",
+        "details": "Details",
+        "vendor": "Brand",
+        "type": "Type",
         "soldOut": "Sold out",
         "unavailable": "Unavailable",
         "giftCard": "Gift card",
@@ -224,6 +241,11 @@
         "allProducts": {
             "title": "All products",
             "description": "Browse every product in the store."
+        },
+        "results": "No results | 1 result | {count} results",
+        "tabs": {
+            "label": "Categories",
+            "all": "All"
         }
     },
     "policies": {
@@ -233,6 +255,10 @@
     },
     "filters": {
         "title": "Filters",
+        "label": "Filters & Sort",
+        "description": "Filter and sort the products.",
+        "applied": "Applied filters",
+        "close": "Close filters",
         "clear": "Clear Filters",
         "apply": "Apply",
         "active": "Filter",
@@ -248,10 +274,22 @@
     "home": {
         "title": "Nuxt Shopify Demo Store",
         "label": "Home",
-        "description": "This is a demo store built with Nuxt 4 and the Shopify Storefront API. It showcases how to build a fully functional e-commerce storefront with Nuxt UI.",
+        "hero": {
+            "label": "Highlights",
+            "text": "Built with Nuxt UI and the Shopify Storefront API.",
+            "source": "View the source",
+            "shop": "Shop Now",
+            "collections": "Explore Collections",
+            "customize": "Customize the {product}",
+            "product": "Shop the {product}"
+        },
+        "collection": {
+            "shop": "Shop {collection}"
+        },
         "products": {
-            "newest": "Newest Products",
-            "bestsellers": "Bestsellers"
+            "bestsellers": "Bestsellers",
+            "description": "Best selling across every collection.",
+            "all": "Shop All Products"
         }
     },
     "logo": "Nuxt Shopify Store Logo",
@@ -266,15 +304,27 @@
         "blog": "Blog not found",
         "article": "Article not found",
         "page": "Page not found",
-        "policy": "Policy not found"
+        "policy": "Policy not found",
+        "unknown": "Something went wrong",
+        "viewAll": "View all"
     },
     "blogs": {
         "title": "Blogs",
         "description": "Stories and news from our store.",
-        "empty": "No blogs have been published yet."
+        "empty": "No blogs have been published yet.",
+        "articles": "No articles | {count} article | {count} articles",
+        "articlesMore": "{count}+ articles",
+        "noArticles": "No articles have been published yet.",
+        "read": "Read",
+        "readLabel": "Read: {title}"
+    },
+    "article": {
+        "more": "More from {blog}",
+        "viewAll": "View all"
     },
     "sort": {
         "label": "Sort by",
+        "sortedBy": "Sorted by {sort}",
         "featured": "Featured",
         "bestSelling": "Best selling",
         "relevance": "Relevance",
@@ -284,5 +334,18 @@
         "priceDescending": "Price, high to low",
         "createdAscending": "Date, old to new",
         "createdDescending": "Date, new to old"
+    },
+    "header": {
+        "home": "Nuxt Shopify, home"
+    },
+    "megaMenu": {
+        "label": "{title} menu",
+        "shop": "Shop",
+        "shopAll": "Shop all {title}",
+        "allProducts": "All products",
+        "allCollections": "All collections",
+        "allBlogs": "All blogs",
+        "collection": "Collection",
+        "readArticle": "Read article"
     }
 }

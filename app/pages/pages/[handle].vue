@@ -4,8 +4,8 @@ definePageMeta({
 })
 
 const { shopify: { shopName } } = useAppConfig()
-const localePath = useLocalePath()
 const route = useRoute()
+const { t } = useI18n()
 
 const handle = computed(() => route.params.handle as string)
 
@@ -39,34 +39,33 @@ if (error.value) {
 if (!page.value) {
   throw createError({
     status: 404,
-    statusText: `${$t('error.notFound')}: ${route.fullPath}`,
-    message: $t('error.page'),
+    statusText: `${t('error.notFound')}: ${route.fullPath}`,
+    message: t('error.page'),
     fatal: true
   })
 }
 
 useSeoMeta({
   title: `${page.value?.seo?.title ?? page.value?.title} | ${shopName}`,
-  description: page.value?.seo?.description ?? page.value?.bodySummary ?? $t('seo.description')
+  description: page.value?.seo?.description ?? page.value?.bodySummary ?? t('seo.description')
 })
 </script>
 
 <template>
-  <UContainer class="py-6 lg:py-8">
-    <UBreadcrumb
-      :items="[
-        { label: page?.title, to: localePath(`/pages/${handle}`) }
-      ]"
-      class="mb-6 lg:mb-8"
-    />
+  <UContainer class="pb-24">
+    <article class="mx-auto max-w-170">
+      <header class="pt-14 pb-12 text-center">
+        <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
+          {{ page?.title }}
+        </h1>
+      </header>
 
-    <div class="prose lg:prose-lg max-w-none">
-      <h1>
-        {{ page?.title }}
-      </h1>
-
-      <!-- eslint-disable-next-line -->
-      <div v-html="page?.body" />
-    </div>
+      <!-- eslint-disable vue/no-v-html -->
+      <div
+        class="prose"
+        v-html="page?.body"
+      />
+      <!-- eslint-enable vue/no-v-html -->
+    </article>
   </UContainer>
 </template>

@@ -9,7 +9,43 @@ export default defineAppConfig({
 
   ui: {
     colors: {
-      primary: 'green'
+      primary: 'neutral',
+      neutral: 'neutral'
+    },
+
+    container: {
+      base: 'w-full max-w-(--ui-container) mx-auto px-6 sm:px-6 lg:px-6'
+    },
+
+    button: {
+      variants: {
+        variant: {
+          glass: ''
+        },
+        size: {
+          xl: {
+            base: 'h-11 px-6 text-sm gap-2 justify-center',
+            leadingIcon: 'size-5',
+            trailingIcon: 'size-5'
+          }
+        }
+      },
+      compoundVariants: [{
+        color: 'primary',
+        variant: 'solid',
+        class: 'text-inverted bg-primary/86 hover:bg-primary active:bg-primary disabled:bg-primary/86 aria-disabled:bg-primary/86'
+      }, {
+        color: 'neutral',
+        variant: 'solid',
+        class: 'text-inverted bg-inverted/86 hover:bg-inverted active:bg-inverted disabled:bg-inverted/86 aria-disabled:bg-inverted/86'
+      }, {
+        color: 'neutral',
+        variant: 'ghost',
+        class: 'hover:bg-inverted/6 active:bg-inverted/6 data-[state=open]:bg-inverted/6'
+      }, {
+        variant: 'glass',
+        class: 'text-highlighted bg-default/72 backdrop-blur-sm hover:bg-default/92 active:bg-default/92 disabled:bg-default/72 aria-disabled:bg-default/72 outline-inverted/25 focus-visible:outline-3'
+      }]
     }
   }
 })

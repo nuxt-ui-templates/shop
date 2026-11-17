@@ -128,8 +128,9 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       {
-        name: 'Source Sans 3',
-        provider: 'google'
+        name: 'Geist',
+        provider: 'google',
+        weights: [400, 500, 600]
       }
     ]
   },

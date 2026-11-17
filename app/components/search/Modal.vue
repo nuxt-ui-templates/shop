@@ -10,7 +10,7 @@ const { params: localization } = useLocalization()
 const { data: suggestions } = useStorefrontData(localizedKey('search-suggestions'), `#graphql
   query FetchSearchSuggestions($language: LanguageCode, $country: CountryCode)
   @inContext(language: $language, country: $country) {
-    products(first: 5, sortKey: BEST_SELLING) {
+    products(first: 4, sortKey: BEST_SELLING) {
       nodes {
         handle
         title
@@ -33,7 +33,7 @@ const { data: suggestions } = useStorefrontData(localizedKey('search-suggestions
         }
       }
     }
-    articles(first: 5, sortKey: PUBLISHED_AT, reverse: true) {
+    articles(first: 3, sortKey: PUBLISHED_AT, reverse: true) {
       nodes {
         handle
         title
@@ -64,13 +64,12 @@ watch(() => route.fullPath, () => open.value = false)
   <UButton
     :to="localePath('/search')"
     icon="i-lucide-search"
-    variant="ghost"
     color="neutral"
-    :label="$t('search.label')"
+    variant="ghost"
+    square
+    class="size-10 justify-center"
+    :aria-label="$t('search.label')"
     aria-haspopup="dialog"
-    :ui="{
-      label: 'sr-only min-[420px]:not-sr-only'
-    }"
     @click="openSearch"
   />
 
@@ -79,7 +78,8 @@ watch(() => route.fullPath, () => open.value = false)
     :title="$t('search.label')"
     :description="$t('search.description')"
     :ui="{
-      content: 'max-w-2xl'
+      overlay: 'bg-inverted/40',
+      content: 'top-4 max-h-[calc(100dvh-2rem)] max-w-160 translate-y-0 rounded-xl shadow-[0_24px_64px_rgb(10_10_10/0.18)] ring-0 sm:top-24 sm:max-h-[calc(100dvh-10rem)]'
     }"
   >
     <template #content>

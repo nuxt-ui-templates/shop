@@ -38,22 +38,52 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-6 lg:py-8">
-    <UBreadcrumb
-      :items="[
-        { label: $t('policies.title'), to: localePath('/policies') },
-        { label: policy?.title, to: localePath(`/policies/${handle}`) }
-      ]"
-      class="mb-6 lg:mb-8"
-    />
-
-    <div class="prose lg:prose-lg max-w-none">
-      <h1>
+  <UContainer class="pb-24">
+    <header class="py-14 text-center">
+      <h1 class="text-[32px]/[1.15] sm:text-[40px]/[1.15] font-medium text-highlighted text-balance">
         {{ policy?.title }}
       </h1>
+    </header>
 
-      <!-- eslint-disable-next-line -->
-      <div v-html="policy?.body" />
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,680px)_minmax(0,1fr)] lg:gap-x-16">
+      <div class="hidden lg:block justify-self-end w-50">
+        <nav
+          :aria-label="$t('policies.title')"
+          class="sticky top-24"
+        >
+          <ULink
+            :to="localePath('/policies')"
+            raw
+            class="block mb-1.5 px-3 py-1.5 rounded-md text-[13px] text-muted transition-colors duration-250 hover:bg-elevated hover:text-highlighted"
+          >
+            {{ $t('policies.title') }}
+          </ULink>
+
+          <ul class="grid gap-0.5">
+            <li
+              v-for="item in policies"
+              :key="item.id"
+            >
+              <ULink
+                :to="localePath(`/policies/${item.handle}`)"
+                raw
+                class="block px-3 py-2 rounded-md text-sm transition-colors duration-250"
+                active-class="bg-elevated font-medium text-highlighted"
+                inactive-class="text-muted hover:bg-elevated hover:text-highlighted"
+              >
+                {{ item.title }}
+              </ULink>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- eslint-disable vue/no-v-html -->
+      <div
+        class="prose mx-auto w-full max-w-170 lg:mx-0"
+        v-html="policy?.body"
+      />
+      <!-- eslint-enable vue/no-v-html -->
     </div>
   </UContainer>
 </template>

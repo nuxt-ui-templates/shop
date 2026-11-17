@@ -1,40 +1,29 @@
 <script setup lang="ts">
 const localePath = useLocalePath()
-
-const { data: logo } = await useStorefrontData('logo', `#graphql
-  query FetchLogo {
-    shop {
-      brand {
-        logo {
-          image {
-            ...ImageFields
-          }
-        }
-      }
-    }
-  }
-`, {
-  transform: data => data?.shop?.brand?.logo?.image
-})
 </script>
 
 <template>
   <NuxtLink
     :to="localePath('/')"
-    class="flex items-center gap-1 mr-4 shrink-0 font-bold"
+    :aria-label="$t('header.home')"
+    class="inline-flex shrink-0 items-center gap-2.5 text-base font-semibold tracking-[0.02em] uppercase"
   >
-    <NuxtImg
-      v-if="logo"
-      :src="logo.url"
-      :alt="logo?.altText || $t('logo')"
-      provider="shopify"
-      class="h-7 w-auto mb-0.5"
-      width="50"
-      height="50"
-      loading="eager"
-      fetchpriority="high"
-    />
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="shrink-0"
+    >
+      <path d="M2 19h7.5L13.5 12 9 4.5 2 19z" />
+      <path d="M13.5 19H22l-4.2-7.3-4.3 7.3" />
+    </svg>
 
-    <span class="text-primary">Nuxt</span> Shopify
+    Nuxt Shopify
   </NuxtLink>
 </template>

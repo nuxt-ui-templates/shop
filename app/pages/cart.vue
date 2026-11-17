@@ -15,34 +15,36 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-6 lg:py-8">
-    <UBreadcrumb
-      :items="[{ label: $t('cart.title') }]"
-      class="mb-6 lg:mb-8"
-    />
+  <UContainer class="pb-24">
+    <div class="pt-12 pb-10 text-center">
+      <h1 class="text-4xl sm:text-[40px]/[1.1] font-medium text-highlighted">
+        {{ $t('cart.title') }}
+      </h1>
 
-    <h1 class="text-4xl lg:text-5xl text-gray-900 font-extrabold mb-8 lg:mb-10">
-      {{ $t('cart.title') }}
-    </h1>
+      <p class="mt-2.5 text-[15px]/[1.6] text-muted">
+        {{ $t('cart.description') }}
+      </p>
+    </div>
 
-    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <CartLines class="lg:col-span-7" />
+    <div
+      class="grid gap-10 items-start max-w-290 mx-auto"
+      :class="{ 'lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16': lines.length }"
+    >
+      <CartLines size="lg" />
 
-      <div
+      <aside
         v-if="lines.length"
-        class="lg:col-span-5"
+        class="flex flex-col gap-7 p-7 rounded-lg border border-default lg:sticky lg:top-[calc(var(--ui-header-height)+24px)]"
       >
-        <UCard
-          class="lg:sticky lg:top-[calc(var(--ui-header-height)+2rem)]"
-          :ui="{ body: 'flex flex-col gap-8' }"
-        >
-          <CartDiscounts />
+        <CartDiscounts size="lg" />
 
-          <CartNote />
+        <CartNote />
 
-          <CartSummary />
-        </UCard>
-      </div>
+        <CartSummary
+          size="lg"
+          class="pt-6 border-t border-default"
+        />
+      </aside>
     </div>
   </UContainer>
 </template>

@@ -25,6 +25,7 @@ const { data: product, error, status } = await useStorefrontData(localizedKey('p
     product(handle: $handle) {
       ...ProductFormFields
       vendor
+      productType
       description
       seo {
         title
@@ -85,6 +86,17 @@ useSeoMeta({
   description: product.value?.seo.description ?? product.value?.description ?? $t('seo.description')
 })
 
+const breadcrumb = computed(() => [
+  { label: $t('home.label'), to: localePath('/') },
+  { label: $t('breadcrumb.products'), to: localePath('/collections/all') },
+  { label: product.value?.title }
+])
+
+const details = computed(() => [
+  { label: $t('product.vendor'), value: product.value?.vendor },
+  { label: $t('product.type'), value: product.value?.productType }
+].filter(detail => detail.value))
+
 const select = (result: ValidProductSelectionResult) => router.replace(productSelectionPath(
   localePath(`/products/${result.selectedVariant?.product?.handle ?? handle.value}`),
   result.selectedOptions,
@@ -94,67 +106,92 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
 </script>
 
 <template>
-  <UContainer class="py-6 pb-12 lg:py-8 lg:pb-16">
-    <UBreadcrumb
-      :items="[
-        { label: $t('breadcrumb.products'), to: localePath('/collections/all') },
-        { label: product?.title, to: localePath(`/products/${handle}`) }
-      ]"
-      class="mb-6 lg:mb-8"
-    />
-
-    <div
-      v-if="product"
-      class="mb-12 lg:grid lg:grid-cols-12 lg:mb-16"
+  <div v-if="product">
+    <ProductProvider
+      :product="product"
+      :on-select="select"
     >
-      <ProductProvider
-        :product="product"
-        :on-select="select"
-      >
+      <div class="lg:grid lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-190 lg:grid-cols-[minmax(0,1fr)_440px]">
         <ProductGallery
           :product="product"
-          class="lg:col-span-6"
-          thumbnails
-        />
+          class="h-105 sm:h-140 lg:h-full"
+        >
+          <UBreadcrumb
+            :items="breadcrumb"
+            separator-icon="i-lucide-slash"
+            :ui="{
+              link: 'text-[13px] font-normal',
+              separatorIcon: 'size-3 text-muted'
+            }"
+            class="absolute top-5 left-6 right-6"
+          />
+        </ProductGallery>
 
-        <div class="lg:col-span-4 lg:col-start-8">
-          <div class="lg:sticky lg:top-[calc(var(--ui-header-height)+3rem)]">
-            <ProductConfigurator
-              :product="product"
-              :query="route.query"
-              :loading="status === 'pending'"
-              class="mb-12 lg:mb-16"
-            />
+        <aside
+          :aria-label="$t('product.configure', { title: product.title })"
+          class="lg:overflow-y-auto lg:border-l lg:border-default"
+        >
+          <ProductConfigurator
+            :product="product"
+            :query="route.query"
+            :loading="status === 'pending'"
+            class="lg:min-h-full"
+          >
+            <template v-if="product.description || details.length">
+              <h2 class="mb-2.5 text-center text-xl font-medium">
+                {{ $t('product.details') }}
+              </h2>
 
-            <p class="mb-6 lg:text-lg lg:mb-8">
-              {{ product.description }}
-            </p>
-          </div>
-        </div>
-      </ProductProvider>
-    </div>
+              <p
+                v-if="product.description"
+                class="mb-5 text-center text-sm/[1.7] text-toned"
+              >
+                {{ product.description }}
+              </p>
 
-    <div v-if="recommendations">
-      <h2 class="text-3xl text-gray-900 font-bold mb-6 lg:mb-8 lg:text-4xl">
+              <dl
+                v-if="details.length"
+                class="divide-y divide-default text-sm"
+              >
+                <div
+                  v-for="detail in details"
+                  :key="detail.label"
+                  class="flex justify-between gap-4 py-3"
+                >
+                  <dt class="text-muted">
+                    {{ detail.label }}
+                  </dt>
+
+                  <dd class="text-end">
+                    {{ detail.value }}
+                  </dd>
+                </div>
+              </dl>
+            </template>
+          </ProductConfigurator>
+        </aside>
+      </div>
+    </ProductProvider>
+
+    <UContainer
+      v-if="recommendations?.length"
+      class="pt-24 pb-24"
+    >
+      <h2 class="mb-12 text-center text-4xl font-medium">
         {{ $t('product.recommendations') }}
       </h2>
 
-      <div class="mb-12 sm:px-12 lg:mb-16">
-        <UCarousel
-          v-slot="{ item }"
-          :items="recommendations"
-          :ui="{ item: 'md:basis-1/2 lg:basis-1/3' }"
-          class="w-full mb-6"
-          arrows
-          loop
-        >
-          <ProductCard :product="item" />
-        </UCarousel>
+      <div class="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
+        <ProductCard
+          v-for="item in recommendations.slice(0, 4)"
+          :key="item.id"
+          :product="item"
+        />
       </div>
-    </div>
+    </UContainer>
 
     <ShopifyProductView
-      v-if="product && variant"
+      v-if="variant"
       :data="{
         products: [{
           id: product.id,
@@ -167,5 +204,5 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
         }]
       }"
     />
-  </UContainer>
+  </div>
 </template>

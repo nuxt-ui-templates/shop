@@ -13,30 +13,85 @@ const localePath = useLocalePath()
 
 const optionNames = computed(() => form.options.map(option => option.name))
 
-const choosable = computed(() => form.options.some(option => option.values.length > 1))
+type Option = typeof form.options[number]
 
-const kindOf = (option: typeof form.options[number]): 'color' | 'image' | 'text' => {
+// Long lists of short values like shoe sizes fit better in a grid than in full width cards
+const kindOf = (option: Option): 'color' | 'image' | 'card' | 'tile' => {
   if (option.values.every(value => value.swatch?.color)) return 'color'
   if (option.values.every(value => value.swatch?.image?.previewImage?.url)) return 'image'
 
-  return 'text'
+  return option.values.length > 5 ? 'tile' : 'card'
 }
 
-const options = computed(() => form.options.map(option => ({ ...option, kind: kindOf(option) })))
+// Single value options still show when another option is choosable, so a "Material: Cotton" isn't lost
+const choosable = computed(() => form.options.some(option => option.values.length > 1))
+
+const options = computed(() => (choosable.value ? form.options : [])
+  .map(option => ({
+    ...option,
+    kind: kindOf(option),
+    selected: option.values.find(value => value.selected)?.name
+  })))
 
 const to = (value: ProductFormOptionValue) =>
   productSelectionPath(localePath(`/products/${value.handle}`), value.selectedOptions, optionNames.value, props.query)
 </script>
 
 <template>
-  <div v-if="choosable">
-    <UFormField
+  <div
+    v-if="options.length"
+    class="flex flex-col gap-9"
+  >
+    <fieldset
       v-for="option in options"
       :key="option.name"
-      :label="option.name"
-      class="mb-6 lg:mb-8"
+      class="min-w-0"
     >
-      <div class="flex flex-wrap gap-2">
+      <legend class="mb-4 w-full text-center text-xl font-medium">
+        {{ option.name }}
+      </legend>
+
+      <template v-if="option.kind === 'color' || option.kind === 'image'">
+        <div class="flex flex-wrap justify-center gap-3">
+          <ProductOptionValue
+            v-for="value in option.values"
+            :key="value.name"
+            :option-name="option.name"
+            :value="value"
+            :kind="option.kind"
+            :to="to(value)"
+            :cross-product="value.handle !== props.product.handle"
+            :replace="!!props.query"
+          >
+            <span
+              v-if="option.kind === 'color'"
+              class="absolute inset-0 rounded-full inset-ring inset-ring-inverted/12"
+              :style="{ background: value.swatch?.color ?? undefined }"
+            />
+
+            <NuxtImg
+              v-else
+              :src="value.swatch?.image?.previewImage?.url ?? undefined"
+              alt=""
+              width="40"
+              height="40"
+              class="size-full object-cover"
+            />
+          </ProductOptionValue>
+        </div>
+
+        <p
+          v-if="option.selected"
+          class="mt-3.5 text-center text-sm text-muted"
+        >
+          {{ option.selected }}
+        </p>
+      </template>
+
+      <div
+        v-else
+        :class="option.kind === 'tile' ? 'grid grid-cols-4 gap-2.5' : 'flex flex-col gap-2.5'"
+      >
         <ProductOptionValue
           v-for="value in option.values"
           :key="value.name"
@@ -47,25 +102,26 @@ const to = (value: ProductFormOptionValue) =>
           :cross-product="value.handle !== props.product.handle"
           :replace="!!props.query"
         >
-          <span
-            v-if="option.kind === 'color'"
-            class="block w-8 h-8 rounded-full"
-            :style="{ background: value.swatch?.color ?? undefined }"
-          />
+          <span :class="{ 'line-through': !value.available }">{{ value.name }}</span>
 
-          <NuxtImg
-            v-else-if="option.kind === 'image'"
-            :src="value.swatch?.image?.previewImage?.url ?? undefined"
-            alt=""
-            width="50"
-            height="50"
-          />
+          <template v-if="option.kind === 'card'">
+            <span
+              v-if="value.exists && !value.available"
+              class="text-sm text-muted"
+              aria-hidden="true"
+            >
+              {{ $t('product.soldOut') }}
+            </span>
 
-          <template v-else>
-            {{ value.name }}
+            <ProductPrice
+              v-else-if="value.variant"
+              :price="value.variant.price"
+              :compare-at-price="value.variant.compareAtPrice"
+              class="font-normal text-muted"
+            />
           </template>
         </ProductOptionValue>
       </div>
-    </UFormField>
+    </fieldset>
   </div>
 </template>

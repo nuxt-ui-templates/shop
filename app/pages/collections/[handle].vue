@@ -102,6 +102,13 @@ if (!data.value?.collection) {
 const collection = computed(() => data.value?.collection)
 const products = computed(() => flattenConnection(collection.value?.products))
 
+const count = computed(() => data.value && getResultCount({
+  dataSearch: data.value.dataSearch,
+  filters: collection.value?.products.filters,
+  pageInfo: collection.value?.products.pageInfo,
+  length: products.value.length
+}))
+
 const defaultSort = getSortByValue('COLLECTION_DEFAULT', false)
 
 const sortOptions = computed(() => [
@@ -122,22 +129,13 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-6 lg:py-8">
-    <UBreadcrumb
-      :items="[
-        { label: $t('breadcrumb.collections'), to: localePath('/collections') },
-        { label: collection?.title, to: localePath(`/collections/${handle}`) }
-      ]"
-      class="mb-6 lg:mb-8"
+  <UContainer class="pb-24">
+    <CollectionHeader
+      :title="collection?.title"
+      :description="collection?.description"
     />
 
-    <h1 class="text-4xl lg:text-5xl text-gray-900 font-extrabold mb-6 lg:mb-8">
-      {{ collection?.title }}
-    </h1>
-
-    <p class="lg:text-lg max-w-md mb-8 lg:mb-10">
-      {{ collection?.description }}
-    </p>
+    <CollectionTabs :current="localePath(`/collections/${handle}`)" />
 
     <CollectionBrowser
       v-if="data && collection"
@@ -147,6 +145,7 @@ useSeoMeta({
       :currency-code="data.currencyCode"
       :sort-options="sortOptions"
       :default-sort="defaultSort"
+      :count="count"
     >
       <CollectionProducts
         :products="products"

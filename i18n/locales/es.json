@@ -1,15 +1,22 @@
 {
     "footer": {
         "message": "Publicado bajo la licencia MIT.",
-        "github": "Ver en GitHub",
         "cookies": "Preferencias de cookies",
         "builtWith": "Creado con",
         "links": {
-            "github": "Github",
+            "github": "GitHub",
             "module": "Página del módulo",
             "documentation": "Documentación",
-            "npm": "Paquete NPM"
-        }
+            "npm": "Paquete NPM",
+            "allProducts": "Todos los productos",
+            "collections": "Colecciones",
+            "blogs": "Blogs",
+            "search": "Buscar"
+        },
+        "description": "Esta es una tienda de demostración creada con Nuxt 4 y la Storefront API de Shopify. Muestra cómo crear una tienda online completa con Nuxt UI.",
+        "shop": "Tienda",
+        "resources": "Recursos",
+        "policies": "Políticas"
     },
     "breadcrumb": {
         "collections": "Colecciones",
@@ -29,6 +36,7 @@
         "subtotal": "Subtotal",
         "checkout": "Finalizar compra",
         "open": "Abrir carrito",
+        "openCount": "Abrir carrito, {count} artículo | Abrir carrito, {count} artículos",
         "increase": "Aumentar cantidad",
         "decrease": "Reducir cantidad",
         "remove": "Eliminar artículo",
@@ -104,6 +112,7 @@
             "empty": "Todavía no has realizado ningún pedido.",
             "browse": "Empezar a comprar",
             "view": "Ver pedido",
+            "viewLabel": "Ver pedido {name}",
             "items": "{count} artículo | {count} artículos",
             "status": {
                 "PAID": "Pagado",
@@ -118,6 +127,7 @@
             "notFound": "No se ha encontrado este pedido.",
             "detail": {
                 "placed": "Realizado el {date}",
+                "title": "Pedido {name}",
                 "items": "Artículos",
                 "summary": "Resumen",
                 "subtotal": "Subtotal",
@@ -157,7 +167,9 @@
             "description": "Gestiona las direcciones guardadas en tu cuenta",
             "add": "Añadir dirección",
             "edit": "Editar",
+            "editLabel": "Editar {address}",
             "delete": "Eliminar",
+            "deleteLabel": "Eliminar {address}",
             "save": "Guardar dirección",
             "default": "Predeterminada",
             "setDefault": "Establecer como predeterminada",
@@ -196,8 +208,8 @@
         "to": "hasta"
     },
     "product": {
-        "add": "Añadir",
-        "choose": "Elegir",
+        "add": "Añadir al carrito",
+        "choose": "Elegir opciones",
         "selectOptions": "Selecciona opciones",
         "quantity": "Cantidad",
         "options": {
@@ -205,8 +217,13 @@
             "description": "Selecciona las opciones que quieres añadir al carrito."
         },
         "view": "Ver producto",
-        "thumbnail": "Miniatura de {title}",
         "recommendations": "También te puede gustar",
+        "configure": "Configurar {title}",
+        "price": "Precio",
+        "inStock": "En stock",
+        "details": "Detalles",
+        "vendor": "Marca",
+        "type": "Tipo",
         "soldOut": "Agotado",
         "unavailable": "No disponible",
         "giftCard": "Tarjeta regalo",
@@ -224,6 +241,11 @@
         "allProducts": {
             "title": "Todos los productos",
             "description": "Explora todos los productos de la tienda."
+        },
+        "results": "Ningún resultado | 1 resultado | {count} resultados",
+        "tabs": {
+            "label": "Categorías",
+            "all": "Todo"
         }
     },
     "policies": {
@@ -233,6 +255,10 @@
     },
     "filters": {
         "title": "Filtros",
+        "label": "Filtros y orden",
+        "description": "Filtra y ordena los productos.",
+        "applied": "Filtros aplicados",
+        "close": "Cerrar filtros",
         "clear": "Borrar filtros",
         "apply": "Aplicar",
         "active": "Filtro",
@@ -248,10 +274,22 @@
     "home": {
         "title": "Nuxt Shopify Demo Store",
         "label": "Inicio",
-        "description": "Esta es una tienda de demostración creada con Nuxt 4 y la Storefront API de Shopify. Muestra cómo crear un storefront de comercio electrónico totalmente funcional con Nuxt UI.",
+        "hero": {
+            "label": "Destacados",
+            "text": "Creada con Nuxt UI y la Storefront API de Shopify.",
+            "source": "Ver el código fuente",
+            "shop": "Comprar ahora",
+            "collections": "Explorar colecciones",
+            "customize": "Personaliza {product}",
+            "product": "Ver {product}"
+        },
+        "collection": {
+            "shop": "Comprar {collection}"
+        },
         "products": {
-            "newest": "Productos más nuevos",
-            "bestsellers": "Más vendidos"
+            "bestsellers": "Más vendidos",
+            "description": "Lo más vendido de todas las colecciones.",
+            "all": "Ver todos los productos"
         }
     },
     "logo": "Logotipo de la tienda Nuxt Shopify",
@@ -266,15 +304,27 @@
         "blog": "Blog no encontrado",
         "article": "Artículo no encontrado",
         "page": "Página no encontrada",
-        "policy": "Política no encontrada"
+        "policy": "Política no encontrada",
+        "unknown": "Algo salió mal",
+        "viewAll": "Ver todo"
     },
     "blogs": {
         "title": "Blogs",
         "description": "Historias y novedades de nuestra tienda.",
-        "empty": "Todavía no se ha publicado ningún blog."
+        "empty": "Todavía no se ha publicado ningún blog.",
+        "articles": "Ningún artículo | {count} artículo | {count} artículos",
+        "articlesMore": "{count}+ artículos",
+        "noArticles": "Todavía no se ha publicado ningún artículo.",
+        "read": "Leer",
+        "readLabel": "Leer: {title}"
+    },
+    "article": {
+        "more": "Más de {blog}",
+        "viewAll": "Ver todo"
     },
     "sort": {
         "label": "Ordenar por",
+        "sortedBy": "Ordenado por: {sort}",
         "featured": "Destacados",
         "bestSelling": "Más vendidos",
         "relevance": "Relevancia",
@@ -284,5 +334,18 @@
         "priceDescending": "Precio, de mayor a menor",
         "createdAscending": "Fecha, de más antiguo a más reciente",
         "createdDescending": "Fecha, de más reciente a más antiguo"
+    },
+    "header": {
+        "home": "Nuxt Shopify, inicio"
+    },
+    "megaMenu": {
+        "label": "Menú {title}",
+        "shop": "Comprar",
+        "shopAll": "Ver todo en {title}",
+        "allProducts": "Todos los productos",
+        "allCollections": "Todas las colecciones",
+        "allBlogs": "Todos los blogs",
+        "collection": "Colección",
+        "readArticle": "Leer artículo"
     }
 }
