@@ -116,6 +116,14 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Lazy chunks, like the search palette, the mega menu panels or the cards that hydrate on scroll, load when they're
+    // needed instead of being prefetched with every page, where they competed with the largest image on slow connections
+    'build:manifest'(manifest) {
+      for (const chunk of Object.values(manifest)) {
+        if (chunk.resourceType === 'script') chunk.prefetch = false
+      }
+    },
+
     // `@nuxtjs/robots` copies its rules to the public runtime config, which inlines them in every page, about 77 KB
     // for 45 markets. Only its server code reads them, from the private copy
     'nitro:config'(nitroConfig) {
