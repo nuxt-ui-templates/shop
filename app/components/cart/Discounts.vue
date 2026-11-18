@@ -102,6 +102,7 @@ const errorId = useId()
     >
       <UInput
         v-model="draft"
+        data-vaul-no-drag
         v-bind="register('discountCode', { defaultValue: '' })"
         :placeholder="$t('cart.discount.placeholder')"
         autocomplete="off"

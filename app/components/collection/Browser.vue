@@ -48,8 +48,10 @@ const navigate = (next: string) => navigateTo(`${route.path}${next}`, { replace:
 
     <slot />
 
-    <USlideover
+    <UDrawer
       v-model:open="open"
+      direction="right"
+      :handle="false"
       :title="$t('filters.label')"
       :description="$t('filters.description')"
       :ui="{ content: 'sm:max-w-120' }"
@@ -62,7 +64,7 @@ const navigate = (next: string) => navigateTo(`${route.path}${next}`, { replace:
           @close="open = false"
         />
       </template>
-    </USlideover>
+    </UDrawer>
 
     <!-- Without JavaScript the toolbar button links here and `:target` shows the same panel -->
     <aside

@@ -266,16 +266,18 @@ export default defineAppConfig({
 
     drawer: {
       slots: {
-        overlay: 'bg-inverted/42'
-      }
-    },
-
-    slideover: {
-      slots: {
-        content: 'sm:ring-0 sm:shadow-none',
         overlay: 'bg-inverted/42',
         title: 'font-medium'
-      }
+      },
+      compoundVariants: [{
+        // Side panels like the cart and the filters: full height, square, a full width sheet on phones
+        direction: ['left' as const, 'right' as const],
+        inset: false,
+        class: {
+          content: 'w-full max-w-full rounded-none ring-0',
+          container: 'p-0 gap-0 overflow-hidden'
+        }
+      }]
     },
 
     button: {

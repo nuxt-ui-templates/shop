@@ -30,6 +30,7 @@ const skipUnchanged = (event: SubmitEvent) => {
     >
       <UTextarea
         v-model="draft"
+        data-vaul-no-drag
         v-bind="register('note', { defaultValue: note })"
         :placeholder="$t('cart.note.placeholder')"
         :rows="3"

@@ -267,6 +267,7 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
           >
             <UInput
               v-model="price.min"
+              data-vaul-no-drag
               type="number"
               name="filter.v.price.gte"
               min="0"
@@ -296,6 +297,7 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
 
             <UInput
               v-model="price.max"
+              data-vaul-no-drag
               type="number"
               name="filter.v.price.lte"
               min="0"

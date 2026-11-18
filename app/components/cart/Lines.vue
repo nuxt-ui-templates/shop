@@ -40,7 +40,7 @@ const lg = computed(() => props.size === 'lg')
       :title="$t('cart.error')"
       :description="messages.join(' ')"
       close
-      :class="lg ? 'mb-6' : 'mx-6 mt-5'"
+      :class="lg ? 'mb-6' : 'mx-6 mt-5 w-auto'"
       @update:open="dismissedAt = errors.lastUpdatedAt"
     />
 

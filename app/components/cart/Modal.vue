@@ -37,17 +37,19 @@ watch(() => route.path, () => open.value = false)
     @click="openDrawer"
   />
 
-  <USlideover
+  <UDrawer
     v-model:open="open"
+    direction="right"
+    :handle="false"
+    close
     :description="$t('cart.description')"
     :ui="{
       content: 'sm:max-w-115',
-      header: 'h-(--ui-header-height) py-0 ps-6 pe-4 sm:ps-6 sm:pe-4 justify-between',
+      header: 'h-(--ui-header-height) min-h-0 shrink-0 border-b border-default ps-6 pe-4',
       title: 'flex items-center gap-2.5 text-xl',
       description: 'sr-only',
-      close: 'static',
-      body: 'flex flex-col p-0 sm:p-0',
-      footer: 'block pt-5 px-6 pb-6 sm:px-6'
+      body: 'flex flex-col overflow-y-auto',
+      footer: 'block shrink-0 border-t border-default pt-5 px-6 pb-6'
     }"
   >
     <template #title>
@@ -81,5 +83,5 @@ watch(() => route.path, () => open.value = false)
         />
       </CartSummary>
     </template>
-  </USlideover>
+  </UDrawer>
 </template>
