@@ -93,9 +93,9 @@ watch(() => route.path, () => open.value = false)
       v-if="hasLines"
       #footer
     >
-      <CartDiscounts />
+      <LazyCartDiscounts />
 
-      <CartSummary class="mt-5">
+      <LazyCartSummary class="mt-5">
         <UButton
           :to="localePath('/cart')"
           color="neutral"
@@ -103,7 +103,7 @@ watch(() => route.path, () => open.value = false)
           size="xl"
           :label="$t('cart.view')"
         />
-      </CartSummary>
+      </LazyCartSummary>
     </template>
   </UDrawer>
 </template>

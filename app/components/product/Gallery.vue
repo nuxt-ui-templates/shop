@@ -30,6 +30,9 @@ const variantIndex = computed(() => {
 
 const startIndex = 0
 
+// The other slides load once the page is idle, after the image the page opens on
+const idle = useWhenIdle()
+
 watch(variantIndex, index => carousel.value?.emblaApi?.scrollTo(index))
 </script>
 
@@ -60,6 +63,7 @@ watch(variantIndex, index => carousel.value?.emblaApi?.scrollTo(index))
       loop
     >
       <ProductMedia
+        v-if="index === startIndex || idle"
         :media="item"
         :sizes="props.sizes"
         :loading="index === startIndex ? 'eager' : 'lazy'"

@@ -28,10 +28,8 @@ const { data: blogs, error } = await useStorefrontData(localizedKey('blogs'), `#
   }
 `, {
   variables: computed(() => ({
-    ...connectionParamsSchema.extend(localizationParamsSchema.shape).parse({
-      first: 50,
-      ...localization.value
-    }),
+    first: 50,
+    ...localization.value,
     articles: articlesLimit
   })),
   transform: data => data?.blogs.nodes,

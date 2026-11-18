@@ -149,17 +149,20 @@ export default defineNuxtConfig({
     }
   },
 
+  // The five languages of `i18n/locales` only need the Latin subsets, the others add `@font-face` rules to every page
   fonts: {
     families: [
       {
         name: 'Hanken Grotesk',
         provider: 'google',
-        weights: [400, 500, 600, 700]
+        weights: [400, 500, 600, 700],
+        subsets: ['latin', 'latin-ext']
       },
       {
         name: 'Bricolage Grotesque',
         provider: 'google',
-        weights: [400, 500, 600, 700]
+        weights: [400, 500, 600, 700],
+        subsets: ['latin', 'latin-ext']
       }
     ]
   },

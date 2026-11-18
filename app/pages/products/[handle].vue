@@ -248,9 +248,10 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
           </h2>
 
           <div class="grid grid-cols-2 gap-x-5 gap-y-12 xl:grid-cols-3">
-            <ProductCard
+            <LazyProductCard
               v-for="item in recommendations.slice(0, 6)"
               :key="item.id"
+              hydrate-on-visible
               :product="item"
             />
           </div>

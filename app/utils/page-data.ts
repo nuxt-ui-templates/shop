@@ -9,7 +9,7 @@ import { parseURL } from 'ufo'
 // That cache is keyed by the query and its variables, so both sides have to build them here
 
 type Storefront = ReturnType<typeof useStorefront>
-type Localization = ReturnType<typeof localizationParamsSchema.parse>
+type Localization = LocalizationParams
 
 export const PRODUCT_QUERY = `#graphql
   query FetchProduct($handle: String, $selectedOptions: [SelectedOptionInput!], $language: LanguageCode, $country: CountryCode)
@@ -35,13 +35,13 @@ export const PRODUCT_QUERY = `#graphql
 `
 
 // The variables of `PRODUCT_QUERY` for a product URL, with the options its query selects
-export const productVariables = (handle: string, query: LocationQuery, localization: Localization) => productInputSchema.parse({
+export const productVariables = (handle: string, query: LocationQuery, localization: Localization) => ({
   handle,
   selectedOptions: getSelectedProductOptions({ searchParams: toSearchParams(query) }),
   ...localization
 })
 
-export const productRecommendationsVariables = (handle: string, localization: Localization) => productInputSchema.parse({
+export const productRecommendationsVariables = (handle: string, localization: Localization) => ({
   handle,
   ...localization
 })

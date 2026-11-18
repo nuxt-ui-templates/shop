@@ -18,7 +18,7 @@ const { data: page, error } = await useStorefrontData(localizedKey('page', handl
     }
   }
 `, {
-  variables: computed(() => pageInputSchema.parse({
+  variables: computed(() => ({
     handle: handle.value,
     ...localization.value
   })),

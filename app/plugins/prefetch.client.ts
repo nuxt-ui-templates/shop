@@ -88,7 +88,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (prefetches.has(route.fullPath) || !locale || !['products-handle', 'collections-handle-type', 'collections-all'].includes(name!)) return
 
     const [language, country] = locale.split('-')
-    const localization = localizationParamsSchema.parse({ language, country })
+    const localization = toLocalizationParams({ language: language!, country: country! })
     const storefront = nuxtApp.runWithContext(() => useStorefront()) as Storefront
 
     const task = name === 'products-handle'
