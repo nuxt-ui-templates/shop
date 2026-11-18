@@ -57,6 +57,14 @@ watch(pageCursor, () => grid.value?.scrollIntoView({ behavior: 'smooth', block: 
       />
     </div>
 
+    <!-- Keeps the heading levels in order between the page title and the product titles -->
+    <h2
+      v-if="products.length"
+      class="sr-only"
+    >
+      {{ $t('breadcrumb.products') }}
+    </h2>
+
     <div
       v-if="products.length"
       class="grid grid-cols-2 gap-x-5 gap-y-12 transition-opacity lg:grid-cols-4"
