@@ -33,7 +33,7 @@ const items: DropdownMenuItem[] = [{
   to: 'https://calendar-template.nuxt.dev/'
 }, {
   label: 'Shop',
-  to: 'https://nuxt-shopify.vercel.app/',
+  to: 'https://shop-template.nuxt.dev/',
   color: 'secondary',
   checked: true,
   type: 'checkbox'

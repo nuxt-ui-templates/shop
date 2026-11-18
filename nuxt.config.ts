@@ -12,7 +12,7 @@ const siteUrl = process.env.NUXT_PUBLIC_SITE_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
   || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined)
 
-// `shopify hydrogen env pull` writes Hydrogen's variable names to `.env`, so they work alongside the module's own
+// Hydrogen's variable names work alongside the module's own
 const store = {
   name: process.env.PUBLIC_STORE_DOMAIN?.replace(/^https?:\/\//, '').replace(/\.myshopify\.com\/?$/, ''),
   storefrontId: process.env.PUBLIC_STOREFRONT_ID,
