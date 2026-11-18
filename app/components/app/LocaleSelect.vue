@@ -75,8 +75,10 @@ const change = async (locale?: Locale) => {
               <span aria-hidden="true">{{ item.flag }}</span>
             </template>
 
-            <template #item-trailing="{ item }">
-              <span class="text-[13px] text-muted">{{ item.currency }}</span>
+            <!-- The currency follows the name, so the check mark keeps the end of the row to itself -->
+            <template #item-label="{ item }">
+              {{ item.label }}
+              <span class="ms-1.5 text-[13px] text-muted">{{ item.currency }}</span>
             </template>
           </USelectMenu>
         </UFormField>

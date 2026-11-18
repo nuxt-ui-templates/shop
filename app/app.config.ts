@@ -200,9 +200,23 @@ export default defineAppConfig({
       }
     },
 
+    // Chevrons turn while their menu is open, like the template menu and the filter sections
+    select: {
+      slots: {
+        trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180'
+      }
+    },
+
+    inputMenu: {
+      slots: {
+        trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180'
+      }
+    },
+
     selectMenu: {
       slots: {
-        base: 'w-full'
+        base: 'w-full',
+        trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180'
       },
       compoundVariants: [{
         color: 'neutral' as const,
