@@ -221,6 +221,7 @@
         "configure": "Configurar {title}",
         "price": "Precio",
         "inStock": "En stock",
+        "description": "Descripción",
         "details": "Detalles",
         "vendor": "Marca",
         "type": "Tipo",
@@ -250,13 +251,11 @@
     },
     "policies": {
         "title": "Políticas",
-        "description": "Las condiciones legales que se aplican cuando compras con nosotros.",
-        "empty": "Todavía no se ha publicado ninguna política."
+        "description": "Las condiciones legales que se aplican cuando compras con nosotros."
     },
     "filters": {
         "title": "Filtros",
         "label": "Filtros y orden",
-        "sort": "Ordenar",
         "description": "Filtra y ordena los productos.",
         "applied": "Filtros aplicados",
         "close": "Cerrar filtros",
@@ -341,7 +340,6 @@
     },
     "megaMenu": {
         "label": "Menú {title}",
-        "shop": "Comprar",
         "shopAll": "Ver todo en {title}",
         "allProducts": "Todos los productos",
         "allCollections": "Todas las colecciones",

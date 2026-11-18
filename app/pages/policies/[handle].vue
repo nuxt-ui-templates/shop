@@ -13,10 +13,13 @@ const { data: policies, error } = await usePolicies()
 
 const policy = computed(() => policies.value?.find(p => p.handle === handle.value))
 
-const links = computed(() => policies.value?.map(item => ({
-  label: item.title,
-  to: localePath(`/policies/${item.handle}`)
-})) ?? [])
+const links = computed(() => [
+  { label: $t('policies.title'), type: 'label' as const },
+  ...policies.value?.map(item => ({
+    label: item.title,
+    to: localePath(`/policies/${item.handle}`)
+  })) ?? []
+])
 
 if (error.value) {
   throw createError({
@@ -52,29 +55,13 @@ useSeoMeta({
 
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,680px)_minmax(0,1fr)] lg:gap-x-16">
       <div class="hidden lg:block justify-self-end w-50">
-        <nav
+        <UNavigationMenu
+          :items="links"
+          orientation="vertical"
+          color="neutral"
           :aria-label="$t('policies.title')"
           class="sticky top-24"
-        >
-          <ULink
-            :to="localePath('/policies')"
-            raw
-            class="block mb-1.5 px-3 py-1.5 rounded-md text-[13px] text-muted transition-colors duration-250 hover:bg-elevated hover:text-highlighted"
-          >
-            {{ $t('policies.title') }}
-          </ULink>
-
-          <UNavigationMenu
-            as="div"
-            orientation="vertical"
-            color="neutral"
-            :items="links"
-            :ui="{
-              list: 'grid gap-0.5',
-              link: 'px-3 py-2 text-sm font-normal before:inset-y-0 hover:before:bg-elevated data-active:font-medium'
-            }"
-          />
-        </nav>
+        />
       </div>
 
       <ShopifyHtml

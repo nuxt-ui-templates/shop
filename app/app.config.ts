@@ -118,14 +118,37 @@ export default defineAppConfig({
       }]
     },
 
-    // Underlined tab bar under a page header, used by the collection tabs and the account tabs
     navigationMenu: {
       compoundVariants: [{
+        // Side navigation like the policy pages: a soft fill on hover, the current page filled and medium
+        orientation: 'vertical' as const,
+        variant: 'pill' as const,
+        class: {
+          list: 'grid gap-0.5',
+          label: 'mb-1.5 px-3 py-1.5 text-[13px] font-normal text-muted',
+          link: 'px-3 py-2 font-normal before:inset-y-0 hover:before:bg-elevated'
+        }
+      }, {
+        orientation: 'vertical' as const,
+        variant: 'pill' as const,
+        active: true,
+        class: {
+          link: 'font-medium'
+        }
+      }, {
+        // Plain list of links like the mega menu side column, underlined on hover
+        orientation: 'vertical' as const,
+        variant: 'link' as const,
+        class: {
+          link: 'px-0 py-2.25 text-[15px]/[1.25] text-highlighted link-hover'
+        }
+      }, {
+        // Underlined tab bar under a page header, used by the collection tabs and the account tabs
         orientation: 'horizontal' as const,
         variant: 'link' as const,
         highlight: true,
         class: {
-          root: 'justify-center overflow-x-auto shadow-[inset_0_-1px_0_var(--ui-border)] [scrollbar-width:none]',
+          root: 'justify-center overflow-x-auto shadow-[inset_0_-1px_0_var(--ui-border)] scrollbar-none',
           list: 'gap-8',
           item: 'shrink-0 py-0',
           link: 'px-0 pt-3.5 pb-4 after:bottom-0 after:inset-x-0 after:h-0.5 after:rounded-none'
@@ -215,6 +238,19 @@ export default defineAppConfig({
       }
     },
 
+    // Their close buttons are bare icons, outside the 40px icon only button size
+    alert: {
+      slots: {
+        close: 'size-auto'
+      }
+    },
+
+    toast: {
+      slots: {
+        close: 'size-auto'
+      }
+    },
+
     modal: {
       slots: {
         title: 'font-medium'
@@ -284,9 +320,7 @@ export default defineAppConfig({
         variant: 'soft' as const,
         class: 'hover:bg-inverted/8 active:bg-inverted/8 focus-visible:bg-inverted/8'
       }, {
-        // 40px icon buttons in the header, drawers and modals
-        color: 'neutral' as const,
-        variant: 'ghost' as const,
+        // 40px icon only buttons in the header, drawers, modals and cart lines
         size: 'md' as const,
         square: true,
         class: 'size-10 justify-center'

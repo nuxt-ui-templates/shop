@@ -97,7 +97,7 @@ const openCart = () => {
   <div class="flex flex-col">
     <div
       class="flex-1 px-10"
-      :class="props.compact ? 'pt-8 pb-6' : 'pt-10 pb-8'"
+      :class="props.compact ? 'pt-8 pb-6' : 'pt-8 pb-8'"
     >
       <div class="text-center">
         <component
@@ -137,7 +137,7 @@ const openCart = () => {
 
       <dl
         v-if="!props.compact"
-        class="mt-9 mb-10 grid text-center"
+        class="mt-5 mb-6 grid text-center"
         :class="['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][stats.length - 1]"
       >
         <div
@@ -183,33 +183,6 @@ const openCart = () => {
         />
         {{ availability.label }}
       </p>
-
-      <div
-        class="flex items-center justify-between border-y border-default py-4"
-        :class="props.compact ? 'mt-6 max-sm:hidden' : 'my-8'"
-      >
-        <label
-          :for="id"
-          class="text-[15px] font-medium"
-        >
-          {{ $t('product.quantity') }}
-        </label>
-
-        <UInputNumber
-          :id="id"
-          v-model="quantity"
-          :min="1"
-          :max="maxQuantity"
-          variant="none"
-          increment-icon="i-lucide-plus"
-          decrement-icon="i-lucide-minus"
-          :increment="stepper"
-          :decrement="stepper"
-          :ui="{ root: 'w-28', base: 'px-10 text-[15px]', increment: 'pe-0', decrement: 'ps-0' }"
-        />
-      </div>
-
-      <slot />
     </div>
 
     <div class="sticky bottom-0 z-10 border-t border-default bg-default/94 px-10 pt-4 pb-6 backdrop-blur-sm">
@@ -234,14 +207,37 @@ const openCart = () => {
           />
         </div>
 
-        <UButton
-          v-bind="form.register('addToCart', {})"
-          size="xl"
-          block
-          :loading="form.pending.value || (!form.selectedVariant && props.loading)"
-          :disabled="!addable"
-          :label="label"
-        />
+        <div class="flex items-center gap-3">
+          <label
+            :for="id"
+            class="sr-only"
+          >
+            {{ $t('product.quantity') }}
+          </label>
+
+          <UInputNumber
+            :id="id"
+            v-model="quantity"
+            :min="1"
+            :max="maxQuantity"
+            variant="none"
+            increment-icon="i-lucide-plus"
+            decrement-icon="i-lucide-minus"
+            :increment="stepper"
+            :decrement="stepper"
+            :ui="{ root: 'w-28 shrink-0', base: 'px-10 text-[15px]', increment: 'pe-0', decrement: 'ps-0' }"
+          />
+
+          <UButton
+            v-bind="form.register('addToCart', {})"
+            size="xl"
+            block
+            :loading="form.pending.value || (!form.selectedVariant && props.loading)"
+            :disabled="!addable"
+            :label="label"
+            class="flex-1"
+          />
+        </div>
 
         <p
           v-for="error in errors"

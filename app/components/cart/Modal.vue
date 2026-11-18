@@ -42,7 +42,7 @@ watch(() => route.path, () => open.value = false)
     :description="$t('cart.description')"
     :ui="{
       content: 'sm:max-w-115',
-      header: 'h-16 min-h-16 py-0 ps-6 pe-4 sm:ps-6 sm:pe-4 justify-between',
+      header: 'h-(--ui-header-height) py-0 ps-6 pe-4 sm:ps-6 sm:pe-4 justify-between',
       title: 'flex items-center gap-2.5 text-xl',
       description: 'sr-only',
       close: 'static',

@@ -16,22 +16,15 @@ defineProps<{
       <slot />
     </div>
 
-    <ul
+    <UNavigationMenu
       v-if="links?.length"
+      :items="links"
+      orientation="vertical"
+      variant="link"
+      color="neutral"
+      :highlight="false"
+      :aria-label="label"
       class="border-s border-default ps-16"
-    >
-      <li
-        v-for="link in links"
-        :key="link.to"
-      >
-        <ULink
-          :to="link.to"
-          class="block py-2.25 text-[15px]/[1.25] font-medium text-highlighted link-hover"
-          raw
-        >
-          {{ link.label }}
-        </ULink>
-      </li>
-    </ul>
+    />
   </div>
 </template>

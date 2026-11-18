@@ -9,7 +9,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <section class="group relative flex min-h-160 flex-col items-center justify-between overflow-hidden bg-accented px-6 pt-18 pb-14 text-center md:min-h-205">
+  <section class="group relative flex min-h-160 flex-col items-center overflow-hidden bg-accented px-6 pt-14 pb-14 text-center md:min-h-205">
     <NuxtImg
       v-if="props.image"
       provider="shopify"
@@ -27,7 +27,7 @@ const props = defineProps<{
       class="absolute inset-0 image-scrim"
     />
 
-    <div class="relative">
+    <div class="relative flex flex-1 flex-col justify-center pb-10">
       <h2 class="text-4xl/[1.1] font-medium text-inverted">
         {{ props.title }}
       </h2>

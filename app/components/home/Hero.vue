@@ -85,7 +85,7 @@ const onFocusOut = (event: FocusEvent) => {
   >
     <div
       :inert="index !== selected"
-      class="relative isolate flex h-full flex-col items-center justify-between overflow-hidden px-6 pt-16 pb-26 text-center"
+      class="relative isolate flex h-full flex-col items-center overflow-hidden px-6 pt-16 pb-26 text-center"
     >
       <NuxtImg
         v-if="slide.image"
@@ -106,7 +106,7 @@ const onFocusOut = (event: FocusEvent) => {
         class="absolute inset-0 -z-10 image-scrim"
       />
 
-      <div>
+      <div class="flex flex-1 flex-col justify-center pb-10">
         <h2 class="text-4xl sm:text-[44px]/[1.1] font-medium tracking-[-0.01em] text-inverted">
           {{ slide.title }}
         </h2>
@@ -121,6 +121,7 @@ const onFocusOut = (event: FocusEvent) => {
             v-if="slide.link"
             :to="slide.link.to"
             target="_blank"
+            raw
             class="text-inverted underline decoration-current/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-current"
           >
             {{ slide.link.label }}

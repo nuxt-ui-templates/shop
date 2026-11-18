@@ -221,6 +221,7 @@
         "configure": "Configure {title}",
         "price": "Price",
         "inStock": "In stock",
+        "description": "Description",
         "details": "Details",
         "vendor": "Brand",
         "type": "Type",
@@ -250,13 +251,11 @@
     },
     "policies": {
         "title": "Policies",
-        "description": "The legal terms that apply when you shop with us.",
-        "empty": "No policies have been published yet."
+        "description": "The legal terms that apply when you shop with us."
     },
     "filters": {
         "title": "Filters",
         "label": "Filters & Sort",
-        "sort": "Sort",
         "description": "Filter and sort the products.",
         "applied": "Applied filters",
         "close": "Close filters",
@@ -341,7 +340,6 @@
     },
     "megaMenu": {
         "label": "{title} menu",
-        "shop": "Shop",
         "shopAll": "Shop all {title}",
         "allProducts": "All products",
         "allCollections": "All collections",

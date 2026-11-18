@@ -7,7 +7,7 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { params: localization } = useLocalization()
 
-const { data, status } = useStorefrontData(localizedKey('mega-menu', 'collections'), `#graphql
+const { data } = useStorefrontData(localizedKey('mega-menu', 'collections'), `#graphql
   query MegaMenuCollections($language: LanguageCode, $country: CountryCode)
   @inContext(language: $language, country: $country) {
     collections(first: 12) {
@@ -54,21 +54,23 @@ const links = computed(() => {
     :label="props.item.label"
     :links="links"
   >
-    <AppMegaMenuSkeleton v-if="status === 'pending' && !data" />
+    <!-- The skeleton stays as an invisible sizer under the tiles, so the panel keeps its height whatever the count -->
+    <div class="grid *:[grid-area:1/1]">
+      <AppMegaMenuSkeleton :class="{ 'invisible *:*:animate-none': data }" />
 
-    <ul
-      v-else-if="tiles.length"
-      class="grid grid-cols-3 gap-x-8 gap-y-10"
-    >
-      <AppMegaMenuTile
-        v-for="collection in tiles"
-        :key="collection.id"
-        :to="localePath(`/collections/${collection.handle}`)"
-        :title="collection.title"
-        :image="collection.image"
-        :meta="$t('megaMenu.collection')"
-        :cta="$t('megaMenu.shop')"
-      />
-    </ul>
+      <ul
+        v-if="tiles.length"
+        class="grid content-start grid-cols-3 gap-x-8 gap-y-10"
+      >
+        <AppMegaMenuTile
+          v-for="collection in tiles"
+          :key="collection.id"
+          :to="localePath(`/collections/${collection.handle}`)"
+          :title="collection.title"
+          :image="collection.image"
+          :meta="$t('megaMenu.collection')"
+        />
+      </ul>
+    </div>
   </AppMegaMenuLayout>
 </template>

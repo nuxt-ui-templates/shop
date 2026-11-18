@@ -27,6 +27,13 @@ const { data: product, error, status } = await useStorefrontData(localizedKey('p
       vendor
       productType
       description
+      tags
+      collections(first: 50) {
+        nodes {
+          handle
+          title
+        }
+      }
       seo {
         title
         description
@@ -86,10 +93,70 @@ useSeoMeta({
   description: product.value?.seo.description ?? product.value?.description ?? $t('seo.description')
 })
 
-const breadcrumb = computed(() => [
-  { label: $t('home.label'), to: localePath('/') },
-  { label: $t('breadcrumb.products'), to: localePath('/collections/all') },
-  { label: product.value?.title }
+const { data: menu } = await useMenu('main-menu')
+
+const collections = computed(() => product.value?.collections.nodes ?? [])
+const types = useCollectionTypes(collections, menu)
+
+// The collection page the visitor came from, read after hydration since the server can't know it
+const from = ref<{ handle: string, type?: string }>()
+
+const readReferrer = () => {
+  const back = router.options.history.state.back
+  const base = `${localePath('/collections')}/`
+  const [collection, type] = typeof back === 'string' && back.startsWith(base)
+    ? back.slice(base.length).split(/[?#]/)[0]!.split('/')
+    : []
+
+  from.value = collection ? { handle: collection, type } : undefined
+}
+
+onMounted(readReferrer)
+
+// Going from one product to another reuses this page, so the referrer is read again
+watch(handle, readReferrer, { flush: 'post' })
+
+const titleOf = (handle?: string) => collections.value.find(collection => collection.handle === handle)?.title
+
+// The trail follows the collection the visitor came from when the product belongs to it, otherwise the product's
+// department from the main menu, like Men, then its type, like Tops. Stores without such collections link all products.
+const breadcrumb = computed(() => {
+  const home = { label: $t('home.label'), to: localePath('/') }
+  const current = { label: product.value?.title }
+
+  if (from.value && titleOf(from.value.handle)) {
+    const base = localePath(`/collections/${from.value.handle}`)
+    const type = titleOf(from.value.type)
+
+    return [
+      home,
+      { label: titleOf(from.value.handle), to: base },
+      ...type ? [{ label: type, to: `${base}/${from.value.type}` }] : [],
+      current
+    ]
+  }
+
+  const department = (menu.value ?? []).find(item => item.kind === 'collection' && collections.value.some(collection => collection.handle === item.handle))
+  const type = types.value[0]
+
+  const trail = [
+    home,
+    ...department ? [{ label: department.label, to: department.to }] : [],
+    ...type
+      ? [{
+          label: type.title,
+          to: department && product.value?.tags.includes(type.handle) ? `${department.to}/${type.handle}` : localePath(`/collections/${type.handle}`)
+        }]
+      : [],
+    current
+  ]
+
+  return trail.length > 2 ? trail : [trail[0]!, { label: $t('breadcrumb.products'), to: localePath('/collections/all') }, trail[1]!]
+})
+
+const info = computed(() => [
+  ...product.value?.description ? [{ label: $t('product.description'), slot: 'description' as const, value: 'description' }] : [],
+  ...details.value.length ? [{ label: $t('product.details'), slot: 'details' as const, value: 'details' }] : []
 ])
 
 const details = computed(() => [
@@ -111,11 +178,11 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
       :product="product"
       :on-select="select"
     >
-      <!-- The page scrolls the options while the gallery stays in view, so the aside needs no scrollbar of its own -->
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start">
+      <!-- The buy panel stays pinned beside the page while the gallery, the details and the recommendations scroll -->
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_1fr]">
         <ProductGallery
           :product="product"
-          class="h-105 sm:h-140 lg:sticky lg:top-(--ui-header-height) lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
+          class="h-105 sm:h-140 lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
         >
           <UBreadcrumb
             :items="breadcrumb"
@@ -126,66 +193,75 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
 
         <aside
           :aria-label="$t('product.configure', { title: product.title })"
-          class="lg:border-l lg:border-default"
+          class="lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:border-l lg:border-default"
         >
-          <ProductConfigurator
-            :product="product"
-            :query="route.query"
-            :loading="status === 'pending'"
-            class="lg:min-h-[calc(100vh-var(--ui-header-height))]"
-          >
-            <template v-if="product.description || details.length">
-              <h2 class="mb-2.5 text-center text-xl font-medium">
-                {{ $t('product.details') }}
-              </h2>
-
-              <p
-                v-if="product.description"
-                class="mb-5 text-center text-sm/[1.7] text-toned"
-              >
-                {{ product.description }}
-              </p>
-
-              <dl
-                v-if="details.length"
-                class="divide-y divide-default text-sm"
-              >
-                <div
-                  v-for="detail in details"
-                  :key="detail.label"
-                  class="flex justify-between gap-4 py-3"
-                >
-                  <dt class="text-muted">
-                    {{ detail.label }}
-                  </dt>
-
-                  <dd class="text-end">
-                    {{ detail.value }}
-                  </dd>
-                </div>
-              </dl>
-            </template>
-          </ProductConfigurator>
+          <!-- Scrolls on its own only when the window is too short for the options -->
+          <div class="lg:sticky lg:top-(--ui-header-height) lg:max-h-[calc(100vh-var(--ui-header-height))] lg:overflow-y-auto">
+            <ProductConfigurator
+              :product="product"
+              :query="route.query"
+              :loading="status === 'pending'"
+              class="lg:min-h-[calc(100vh-var(--ui-header-height))]"
+            />
+          </div>
         </aside>
+
+        <!-- Kept in the HTML while collapsed, for search engines and visitors without JavaScript -->
+        <UAccordion
+          v-if="info.length"
+          :items="info"
+          type="multiple"
+          :unmount-on-hide="false"
+          class="mx-auto max-w-170 border-y border-default px-6 lg:col-start-1 lg:row-start-2 lg:mt-16 lg:w-full lg:px-0"
+          :ui="{ trigger: 'py-5 text-[15px]', trailingIcon: 'size-4 text-muted', body: 'pb-6' }"
+        >
+          <template #description-body>
+            <p class="text-[15px]/[1.7] text-toned text-pretty">
+              {{ product.description }}
+            </p>
+          </template>
+
+          <template #details-body>
+            <dl class="divide-y divide-default text-sm">
+              <div
+                v-for="detail in details"
+                :key="detail.label"
+                class="flex justify-between gap-4 py-3 first:pt-0"
+              >
+                <dt class="text-muted">
+                  {{ detail.label }}
+                </dt>
+
+                <dd class="text-end">
+                  {{ detail.value }}
+                </dd>
+              </div>
+            </dl>
+          </template>
+        </UAccordion>
+
+        <section
+          v-if="recommendations?.length"
+          aria-labelledby="product-recommendations"
+          class="px-6 py-16 lg:col-start-1 lg:row-start-3 lg:pb-24"
+        >
+          <h2
+            id="product-recommendations"
+            class="mb-10 text-center text-4xl font-medium"
+          >
+            {{ $t('product.recommendations') }}
+          </h2>
+
+          <div class="grid grid-cols-2 gap-x-5 gap-y-12 xl:grid-cols-3">
+            <ProductCard
+              v-for="item in recommendations.slice(0, 6)"
+              :key="item.id"
+              :product="item"
+            />
+          </div>
+        </section>
       </div>
     </ProductProvider>
-
-    <UContainer
-      v-if="recommendations?.length"
-      class="py-24"
-    >
-      <h2 class="mb-12 text-center text-4xl font-medium">
-        {{ $t('product.recommendations') }}
-      </h2>
-
-      <div class="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
-        <ProductCard
-          v-for="item in recommendations.slice(0, 4)"
-          :key="item.id"
-          :product="item"
-        />
-      </div>
-    </UContainer>
 
     <ShopifyProductView
       v-if="variant"

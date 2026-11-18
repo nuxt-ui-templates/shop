@@ -139,12 +139,12 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
       :value="term"
     >
 
-    <div class="flex h-18 shrink-0 items-center gap-4 border-b border-default px-8">
+    <div class="flex h-(--ui-header-height) shrink-0 items-center gap-4 border-b border-default px-8">
       <h2
         :id="`${id}-title`"
         class="flex-1 text-xl font-medium"
       >
-        {{ filters.length ? $t('filters.label') : $t('filters.sort') }}
+        {{ $t('filters.label') }}
       </h2>
 
       <ULink

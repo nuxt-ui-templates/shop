@@ -39,6 +39,12 @@ pnpm install
 
 Out of the box, the template runs on the sample catalog of [mock.shop](https://mock.shop), so `pnpm dev` works without a Shopify account or any configuration. mock.shop has no customer accounts and no search filters, so the account menu, the account pages and the filters stay hidden until you connect your own store.
 
+Any other catalog of mock.shop works too. [Choose one](https://mock.shop/guides/#choose), set `MOCK_SHOP_CATALOG` to its name, which is the subdomain of its API URL like `vesna` for `https://vesna.mock.shop/api`, and restart the dev server:
+
+```bash
+MOCK_SHOP_CATALOG=vesna pnpm dev
+```
+
 ### Connect your own store
 
 The template switches from mock.shop to your store as soon as a Storefront API token is set. It decides when the app is built, so restart the dev server after changing `.env`, and set the variables where you build in production, for example in your Vercel project.

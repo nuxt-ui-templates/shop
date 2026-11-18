@@ -122,8 +122,8 @@ onBeforeUnmount(() => detachQuantityInput?.())
           <div
             role="group"
             :aria-label="$t('product.quantity')"
-            class="inline-flex items-center p-0.5 rounded-full bg-elevated transition-opacity"
-            :class="[lg ? 'h-10' : 'h-9', { 'opacity-50': pending }]"
+            class="inline-flex h-10 items-center p-0.5 rounded-full bg-elevated transition-opacity"
+            :class="{ 'opacity-50': pending }"
           >
             <UButton
               type="submit"
@@ -132,8 +132,7 @@ onBeforeUnmount(() => detachQuantityInput?.())
               color="neutral"
               variant="ghost"
               square
-              class="justify-center rounded-full hover:bg-default active:bg-default"
-              :class="lg ? 'size-9' : 'size-8'"
+              class="size-9 justify-center rounded-full hover:bg-default active:bg-default"
               :ui="{ leadingIcon: 'size-3.5' }"
               :aria-label="$t('cart.decrease')"
               :disabled="optimistic"
@@ -157,22 +156,23 @@ onBeforeUnmount(() => detachQuantityInput?.())
               color="neutral"
               variant="ghost"
               square
-              class="justify-center rounded-full hover:bg-default active:bg-default"
-              :class="lg ? 'size-9' : 'size-8'"
+              class="size-9 justify-center rounded-full hover:bg-default active:bg-default"
               :ui="{ leadingIcon: 'size-3.5' }"
               :aria-label="$t('cart.increase')"
               :disabled="optimistic"
             />
           </div>
 
+          <!-- Still a submit button of the line's form, so removing works without JavaScript -->
           <UButton
             type="submit"
             v-bind="register('remove')"
             color="neutral"
-            variant="link"
-            :label="$t('cart.remove')"
-            class="p-0 font-normal link-hover"
-            :class="lg ? 'text-sm' : 'text-[13px]'"
+            variant="soft"
+            icon="i-lucide-trash-2"
+            square
+            :aria-label="$t('cart.remove')"
+            class="text-muted hover:text-highlighted rounded-full"
             :disabled="optimistic"
           />
         </div>

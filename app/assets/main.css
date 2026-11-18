@@ -69,7 +69,14 @@
   }
 }
 
-/* Darkens the top of a photo so white titles stay readable on light images */
+/* Darkens the middle of a photo so a centered white title stays readable on light images */
 @utility image-scrim {
-  background-image: linear-gradient(to bottom, color-mix(in oklab, var(--ui-bg-inverted) 45%, transparent), transparent 60%);
+  background-image: radial-gradient(ellipse 60% 45% at center, color-mix(in oklab, var(--ui-bg-inverted) 45%, transparent), transparent);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

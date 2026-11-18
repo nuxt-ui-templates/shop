@@ -22,8 +22,16 @@ const kindOf = (option: Option): 'color' | 'image' | 'card' | 'tile' => {
   if (option.values.every(value => value.swatch?.color)) return 'color'
   if (option.values.every(value => value.swatch?.image?.previewImage?.url)) return 'image'
 
-  return props.compact || option.values.length > 5 ? 'tile' : 'card'
+  const short = option.values.every(value => value.name.length <= 8)
+
+  return short && (props.compact || option.values.length > 4) ? 'tile' : 'card'
 }
+
+// An option whose every value shows a different variant image is the one that changes the look, like a color
+// without swatch data, so its cards and tiles lead with a small thumbnail of that variant
+const hasImageChips = (option: Option) => option.values.length > 1
+  && option.values.every(value => value.variant?.image?.url)
+  && new Set(option.values.map(value => value.variant?.image?.url)).size === option.values.length
 
 // Single value options still show when another option is choosable, so a "Material: Cotton" isn't lost
 const choosable = computed(() => form.options.some(option => option.values.length > 1))
@@ -32,7 +40,8 @@ const options = computed(() => (choosable.value ? form.options : [])
   .map(option => ({
     ...option,
     kind: kindOf(option),
-    selected: option.values.find(value => value.selected)?.name
+    selected: option.values.find(value => value.selected)?.name,
+    chip: hasImageChips(option)
   })))
 
 const to = (value: ProductFormOptionValue) =>
@@ -42,14 +51,14 @@ const to = (value: ProductFormOptionValue) =>
 <template>
   <div
     v-if="options.length"
-    class="flex flex-col gap-9"
+    class="flex flex-col gap-7"
   >
     <fieldset
       v-for="option in options"
       :key="option.name"
       class="min-w-0"
     >
-      <legend class="mb-4 w-full text-center text-xl font-medium">
+      <legend class="mb-3.5 w-full text-center text-xl font-medium">
         {{ option.name }}
       </legend>
 
@@ -92,7 +101,7 @@ const to = (value: ProductFormOptionValue) =>
 
       <div
         v-else
-        :class="option.kind === 'tile' ? 'grid grid-cols-4 gap-2.5' : 'flex flex-col gap-2.5'"
+        :class="option.kind === 'tile' ? ['grid gap-2.5', option.chip ? 'grid-cols-3' : 'grid-cols-4'] : 'flex flex-col gap-2.5'"
       >
         <ProductOptionValue
           v-for="value in option.values"
@@ -104,7 +113,23 @@ const to = (value: ProductFormOptionValue) =>
           :cross-product="value.handle !== props.product.handle"
           :replace="!!props.query"
         >
-          <span :class="{ 'line-through': !value.available }">{{ value.name }}</span>
+          <span class="inline-flex min-w-0 items-center gap-2.5">
+            <!-- Zoomed onto the middle of the photo, so the chip shows the fabric rather than a tiny product -->
+            <span
+              v-if="option.chip && value.variant?.image"
+              class="relative size-5 shrink-0 overflow-hidden rounded-full bg-elevated after:absolute after:inset-0 after:rounded-full after:inset-ring after:inset-ring-inverted/12"
+            >
+              <NuxtImg
+                :src="value.variant.image.url"
+                alt=""
+                width="80"
+                height="80"
+                class="size-full scale-300 object-cover"
+              />
+            </span>
+
+            <span :class="{ 'line-through': !value.available }">{{ value.name }}</span>
+          </span>
 
           <template v-if="option.kind === 'card'">
             <span

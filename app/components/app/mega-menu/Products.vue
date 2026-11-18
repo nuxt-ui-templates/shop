@@ -11,7 +11,7 @@ const { params: localization } = useLocalization()
 
 const all = computed(() => props.item.kind === 'products')
 
-const { data, status } = useStorefrontData(localizedKey('mega-menu', 'products', () => props.item.handle ?? 'all'), `#graphql
+const { data } = useStorefrontData(localizedKey('mega-menu', 'products', () => props.item.handle ?? 'all'), `#graphql
   query MegaMenuProducts($handle: String!, $all: Boolean!, $language: LanguageCode, $country: CountryCode)
   @inContext(language: $language, country: $country) {
     collection(handle: $handle) @skip(if: $all) {
@@ -73,6 +73,8 @@ const { data, status } = useStorefrontData(localizedKey('mega-menu', 'products',
   cache: 'long'
 })
 
+const wide = computed(() => !!data.value?.products.length && data.value.products.length % 3 !== 0 && data.value.products.length % 2 === 0)
+
 const types = useCollectionTypes(() => data.value?.collections, () => props.menu)
 
 const links = computed(() => {
@@ -98,29 +100,33 @@ const links = computed(() => {
     :label="props.item.label"
     :links="links"
   >
-    <AppMegaMenuSkeleton v-if="status === 'pending' && !data" />
+    <!-- The skeleton stays as an invisible sizer under the tiles, so the panel keeps its height whatever the count -->
+    <div class="grid *:[grid-area:1/1]">
+      <AppMegaMenuSkeleton :class="{ 'invisible *:*:animate-none': data }" />
 
-    <!-- Tiles keep the skeleton's size whatever the count, two per row for 2 or 4 products, so the panel doesn't grow once they load -->
-    <ul
-      v-else-if="data?.products.length"
-      class="grid grid-cols-3 gap-x-8 gap-y-10"
-      :class="{ '[&>li:nth-child(odd)]:col-start-1': data.products.length % 3 && data.products.length % 2 === 0 }"
-    >
-      <AppMegaMenuTile
-        v-for="product in data.products"
-        :key="product.id"
-        :to="localePath(`/products/${product.handle}`)"
-        :title="product.title"
-        :image="product.featuredImage"
-        :cta="$t('megaMenu.shop')"
+      <!-- 2 or 4 products fill two columns with wide tiles as tall as the skeleton's -->
+      <ul
+        v-if="data?.products.length"
+        class="@container grid content-start gap-x-8 gap-y-10"
+        :class="wide ? 'grid-cols-2' : 'grid-cols-3'"
       >
-        <template #meta>
-          <ProductPrice
-            :price="product.priceRange.minVariantPrice"
-            :from="Number(product.priceRange.minVariantPrice.amount) !== Number(product.priceRange.maxVariantPrice.amount)"
-          />
-        </template>
-      </AppMegaMenuTile>
-    </ul>
+        <AppMegaMenuTile
+          v-for="product in data.products"
+          :key="product.id"
+          :to="localePath(`/products/${product.handle}`)"
+          :title="product.title"
+          :image="product.featuredImage"
+          :wide="wide"
+          contain
+        >
+          <template #meta>
+            <ProductPrice
+              :price="product.priceRange.minVariantPrice"
+              :from="Number(product.priceRange.minVariantPrice.amount) !== Number(product.priceRange.maxVariantPrice.amount)"
+            />
+          </template>
+        </AppMegaMenuTile>
+      </ul>
+    </div>
   </AppMegaMenuLayout>
 </template>

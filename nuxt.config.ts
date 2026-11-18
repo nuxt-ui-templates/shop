@@ -25,6 +25,9 @@ const mock = !store.publicAccessToken
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PUBLIC_ACCESS_TOKEN
   && !process.env.NUXT_SHOPIFY_CLIENTS_STOREFRONT_PRIVATE_ACCESS_TOKEN
 
+// `MOCK_SHOP_CATALOG` picks another catalog of the mock.shop directory, like `vesna` or `furniture`
+const mockCatalog = process.env.MOCK_SHOP_CATALOG || undefined
+
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -56,7 +59,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     shopify: {
-      name: mock ? 'mock' : store.name || '',
+      name: mock ? mockCatalog || 'mock' : store.name || '',
 
       storefrontId: store.storefrontId || '',
 
@@ -160,7 +163,7 @@ export default defineNuxtConfig({
   shopify: {
     clients: {
       storefront: {
-        mock
+        mock: mock && (mockCatalog || true)
       }
     }
   }

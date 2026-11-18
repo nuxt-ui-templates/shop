@@ -4,7 +4,10 @@ const props = defineProps<{
   title: string
   image?: ImageFieldsFragment | null
   meta?: string
-  cta: string
+  /** A two column tile as tall as a three column one, inside an `@container` grid with `gap-x-8` */
+  wide?: boolean
+  /** Shows the whole image, for product shots that would lose their top and bottom in a 4:3 frame */
+  contain?: boolean
 }>()
 </script>
 
@@ -14,7 +17,8 @@ const props = defineProps<{
       :to="props.to"
       tabindex="-1"
       aria-hidden="true"
-      class="block aspect-4/3 overflow-hidden rounded-lg bg-elevated"
+      class="block overflow-hidden rounded-lg bg-elevated"
+      :class="props.wide ? 'h-[calc((100cqw-4rem)/4)]' : 'aspect-4/3'"
     >
       <NuxtImg
         v-if="props.image"
@@ -24,7 +28,8 @@ const props = defineProps<{
         :width="480"
         :height="360"
         sizes="320px"
-        class="size-full object-cover transition-transform duration-500 ease-soft group-hover:scale-104"
+        class="size-full transition-transform duration-500 ease-soft group-hover:scale-104"
+        :class="props.contain || props.wide ? 'object-contain' : 'object-cover'"
       />
     </NuxtLink>
 
@@ -35,17 +40,10 @@ const props = defineProps<{
       {{ props.title }}
     </NuxtLink>
 
-    <p class="mt-1.5 flex justify-center gap-4.5 text-sm text-muted">
+    <p class="mt-1.5 flex justify-center text-sm text-muted">
       <slot name="meta">
         <span v-if="props.meta">{{ props.meta }}</span>
       </slot>
-
-      <NuxtLink
-        :to="props.to"
-        class="text-toned link-underline"
-      >
-        {{ props.cta }}
-      </NuxtLink>
     </p>
   </li>
 </template>
