@@ -25,6 +25,12 @@ const { data: blog, error } = await useStorefrontData(localizedKey('article', ha
         authorV2 {
           name
         }
+        image {
+          url
+          altText
+          width
+          height
+        }
       }
       articles(first: 3, sortKey: PUBLISHED_AT, reverse: true) {
         nodes {
@@ -72,7 +78,9 @@ if (!articleData.value) {
 
 useSeoMeta({
   title: `${articleData.value?.seo?.title ?? articleData.value?.title} | ${shopName}`,
-  description: articleData.value?.seo?.description ?? articleData.value?.excerpt ?? t('seo.description')
+  description: articleData.value?.seo?.description ?? articleData.value?.excerpt ?? t('seo.description'),
+  // The cover makes a better preview than the template's own image
+  ogImage: articleData.value?.image?.url
 })
 </script>
 
@@ -100,6 +108,16 @@ useSeoMeta({
           class="mt-5"
         />
       </ContentHeader>
+
+      <NuxtImg
+        v-if="articleData?.image"
+        :src="articleData.image.url"
+        :alt="articleData.image.altText ?? ''"
+        :width="articleData.image.width ?? undefined"
+        :height="articleData.image.height ?? undefined"
+        sizes="100vw sm:680px"
+        class="mt-10 aspect-video w-full rounded-lg bg-elevated object-cover"
+      />
 
       <ShopifyHtml
         v-if="articleData?.contentHtml"
