@@ -115,6 +115,16 @@ export default defineNuxtConfig({
     plugins: [httpsPlugin]
   },
 
+  hooks: {
+    // `@nuxtjs/robots` copies its rules to the public runtime config, which inlines them in every page, about 77 KB
+    // for 45 markets. Only its server code reads them, from the private copy
+    'nitro:config'(nitroConfig) {
+      const runtimeConfig = nitroConfig.runtimeConfig as { public?: Record<string, unknown> } | undefined
+
+      delete runtimeConfig?.public?.['nuxt-robots']
+    }
+  },
+
   agentDiscovery: {
     siteUrl,
     siteName: 'Nuxt Shop Template',
