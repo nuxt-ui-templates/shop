@@ -107,26 +107,26 @@ const onFocusOut = (event: FocusEvent) => {
       />
 
       <div class="flex flex-1 flex-col justify-center pb-10">
-        <h2 class="text-4xl sm:text-[44px]/[1.1] font-medium tracking-[-0.01em] text-inverted">
+        <h2 class="text-5xl/[1.05] sm:text-6xl/[1.05] font-semibold tracking-[-0.02em] text-inverted">
           {{ slide.title }}
         </h2>
 
         <p
-          v-if="slide.text || slide.link"
-          class="mx-auto mt-2.5 max-w-xl text-base text-inverted"
+          v-if="slide.text"
+          class="mx-auto mt-4 max-w-xl text-lg font-medium text-inverted"
         >
           {{ slide.text }}
-
-          <ULink
-            v-if="slide.link"
-            :to="slide.link.to"
-            target="_blank"
-            raw
-            class="text-inverted underline decoration-current/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-current"
-          >
-            {{ slide.link.label }}
-          </ULink>
         </p>
+
+        <ULink
+          v-if="slide.link"
+          :to="slide.link.to"
+          target="_blank"
+          raw
+          class="mt-3 self-center text-[15px] font-medium text-inverted underline decoration-current/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-current"
+        >
+          {{ slide.link.label }}
+        </ULink>
       </div>
 
       <div class="flex w-full max-w-90 flex-col gap-5 md:w-auto md:max-w-none md:flex-row">

@@ -15,7 +15,8 @@ const { params: localization } = useLocalization()
 const { data } = await useStorefrontData(localizedKey('home'), `#graphql
   query FetchHome($language: LanguageCode, $country: CountryCode)
   @inContext(language: $language, country: $country) {
-    collections(first: 12) {
+    # Newest collections first, so a store's latest ones lead the panels
+    collections(first: 12, sortKey: ID, reverse: true) {
       nodes {
         ...CollectionFields
         products(first: 1) {

@@ -28,13 +28,13 @@ const props = defineProps<{
     />
 
     <div class="relative flex flex-1 flex-col justify-center pb-10">
-      <h2 class="text-4xl/[1.1] font-medium text-inverted">
+      <h2 class="text-5xl/[1.05] font-semibold tracking-[-0.02em] text-inverted">
         {{ props.title }}
       </h2>
 
       <p
         v-if="props.text"
-        class="mx-auto mt-2 max-w-md text-[15px] text-inverted"
+        class="mx-auto mt-3 max-w-md text-lg font-medium text-inverted"
       >
         {{ props.text }}
       </p>
