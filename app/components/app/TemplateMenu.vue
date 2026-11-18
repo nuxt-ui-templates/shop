@@ -51,7 +51,6 @@ const templates: DropdownMenuItem[] = [{
 }]
 
 const items: DropdownMenuItem[][] = [
-  [{ type: 'label', label: 'Nuxt UI Templates' }],
   templates,
   [{ label: 'All templates', icon: 'i-lucide-layout-grid', trailingIcon: 'i-lucide-arrow-up-right', to: 'https://ui.nuxt.com/templates', target: '_blank' }]
 ]
@@ -65,7 +64,7 @@ const items: DropdownMenuItem[][] = [
     :items="items"
     :content="{ align: 'start' }"
     :ui="{
-      content: 'min-w-52 dark',
+      content: 'dark',
       label: 'text-xs font-medium text-muted',
       itemLeadingIcon: 'size-4',
       itemTrailingIcon: 'size-3.5'
@@ -75,13 +74,13 @@ const items: DropdownMenuItem[][] = [
     <UButton
       label="Shop"
       color="secondary"
-      variant="subtle"
+      variant="soft"
       trailing-icon="i-lucide-chevron-down"
       size="xs"
-      class="-mb-1.5 font-semibold rounded-full truncate"
-      :class="[open && 'bg-secondary/15']"
+      class="-mb-1.5 gap-1 rounded-full ps-2.5 pe-2 font-semibold"
+      :class="[open && 'bg-secondary/20']"
       :ui="{
-        trailingIcon: ['transition-transform duration-200', open ? 'rotate-180' : undefined].filter(Boolean).join(' ')
+        trailingIcon: ['size-3.5 transition-transform duration-200', open ? 'rotate-180' : undefined].filter(Boolean).join(' ')
       }"
     />
   </UDropdownMenu>
