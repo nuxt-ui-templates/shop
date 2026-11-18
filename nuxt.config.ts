@@ -132,9 +132,14 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       {
-        name: 'Geist',
+        name: 'Hanken Grotesk',
         provider: 'google',
-        weights: [400, 500, 600]
+        weights: [400, 500, 600, 700]
+      },
+      {
+        name: 'Bricolage Grotesque',
+        provider: 'google',
+        weights: [400, 500, 600, 700]
       }
     ]
   },
