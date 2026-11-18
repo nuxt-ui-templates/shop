@@ -189,7 +189,8 @@
                 "country": "Pays",
                 "zone": "État / province",
                 "zoneHint": "Code, par ex. BE",
-                "phone": "Téléphone"
+                "phone": "Téléphone",
+                "required": "Obligatoire"
             },
             "toast": {
                 "created": "Adresse ajoutée.",

@@ -17,10 +17,17 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { createAddress, updateAddress, loading } = useAccount()
 const { country } = useLocalization()
+const { t } = useI18n()
 
-const countries = await useCountries()
+const countries = useCountries()
+
+// Same limits as the shared schema, with messages people can read
+const required = { error: () => t('account.addresses.fields.required') }
+const requiredText = (max: number) => z.string(required).trim().min(1, required).max(max)
 
 const schema = customerAddressInputSchema.extend({
+  address1: requiredText(255),
+  city: requiredText(255),
   defaultAddress: z.boolean().optional()
 })
 
@@ -174,7 +181,6 @@ watch([open, () => props.address?.id], async ([value]) => {
       <UFormField
         :label="$t('account.addresses.fields.zip')"
         name="zip"
-        required
       >
         <UInput
           v-model="state.zip"

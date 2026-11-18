@@ -150,10 +150,14 @@ export const useLocaleSelect = async () => {
   }
 }
 
-export const useCountries = async () => {
-  const localization = await useLocalizations()
+export const useCountries = () => {
+  const { language } = useLocalization()
 
-  return computed(() => (localization.value?.availableCountries ?? [])
-    .map(({ isoCode, name }) => ({ label: name, value: String(isoCode) }))
-    .sort((a, b) => a.label.localeCompare(b.label)))
+  return computed(() => {
+    const names = new Intl.DisplayNames([language.value], { type: 'region' })
+
+    return countryCodes
+      .map(code => ({ label: names.of(code) ?? code, value: code as string }))
+      .sort((a, b) => a.label.localeCompare(b.label, language.value))
+  })
 }

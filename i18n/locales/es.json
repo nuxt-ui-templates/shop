@@ -189,7 +189,8 @@
                 "country": "País",
                 "zone": "Provincia / estado",
                 "zoneHint": "Código, p. ej. BE",
-                "phone": "Teléfono"
+                "phone": "Teléfono",
+                "required": "Obligatorio"
             },
             "toast": {
                 "created": "Dirección añadida.",

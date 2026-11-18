@@ -189,7 +189,8 @@
                 "country": "Country",
                 "zone": "State / province",
                 "zoneHint": "Code, e.g. BE",
-                "phone": "Phone"
+                "phone": "Phone",
+                "required": "Required"
             },
             "toast": {
                 "created": "Address added.",
