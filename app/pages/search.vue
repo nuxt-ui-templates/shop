@@ -113,8 +113,7 @@ const sortOptions = computed(() => [
 
 usePageSeo({
   title: () => term.value ? t('search.results', { term: term.value }) : t('search.label'),
-  description: () => t('search.description'),
-  robots: 'noindex, follow'
+  description: () => t('search.description')
 })
 </script>
 

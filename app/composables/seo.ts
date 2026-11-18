@@ -16,7 +16,6 @@ export const usePageSeo = (input: {
   description?: MaybeRefOrGetter<string | null | undefined>
   image?: MaybeRefOrGetter<string | null | undefined>
   type?: 'website' | 'article'
-  robots?: string
 }) => {
   const { shopify: { shopName } } = useAppConfig()
 
@@ -29,8 +28,7 @@ export const usePageSeo = (input: {
     description,
     ogDescription: description,
     ogImage: () => toValue(input.image) || undefined,
-    ogType: input.type,
-    robots: input.robots
+    ogType: input.type
   })
 }
 

@@ -7,8 +7,7 @@ const lines = useCart(state => state.data.lines.nodes)
 
 usePageSeo({
   title: () => $t('cart.title'),
-  description: () => $t('cart.description'),
-  robots: 'noindex, nofollow'
+  description: () => $t('cart.description')
 })
 </script>
 

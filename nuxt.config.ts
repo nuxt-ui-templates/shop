@@ -38,6 +38,8 @@ export default defineNuxtConfig({
     '@nuxtjs/shopify',
     '@nuxtjs/critters',
     '@nuxtjs/i18n',
+    '@nuxtjs/robots',
+    '@nuxtjs/sitemap',
     '@nuxt/image',
     '@nuxt/ui',
     '@comark/vue',
@@ -46,6 +48,11 @@ export default defineNuxtConfig({
   ],
 
   css: ['~/assets/main.css'],
+
+  site: {
+    url: siteUrl,
+    name: 'Nuxt Shop Template'
+  },
 
   ui: {
     colorMode: false
@@ -118,11 +125,7 @@ export default defineNuxtConfig({
       `${prefix}/policies/*`,
       `${prefix}/blogs/*`,
       `${prefix}/blogs/*/*`
-    ]).concat('/'),
-    // The template's own `robots.txt` already disallows the cart, account and search pages of every market
-    robots: {
-      aiPolicy: false
-    }
+    ]).concat('/')
   },
 
   eslint: {
@@ -178,11 +181,26 @@ export default defineNuxtConfig({
     prerender: false
   },
 
+  // Every market's prefix is added to these paths
+  robots: {
+    disallow: ['/cart', '/account', '/search', '/checkout', '/discount/', '/collections/*sort_by*', '/collections/*filter*&*filter*'],
+    // Google's ads crawler ignores the `*` group
+    groups: [{
+      userAgent: ['AdsBot-Google'],
+      disallow: ['/cart', '/account', '/search']
+    }]
+  },
+
   shopify: {
     clients: {
       storefront: {
         mock: mock && (mockCatalog || true)
       }
     }
+  },
+
+  // The store's resources come from Shopify, the template's own pages are found in `app/pages`
+  sitemap: {
+    sources: ['/api/__sitemap__/urls']
   }
 })
