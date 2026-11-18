@@ -26,7 +26,7 @@ const total = computed(() => formatMoney(props.order.totalPrice, { locale: local
   <UCard
     as="article"
     :ui="{ body: 'grid grid-cols-1 items-center gap-6 py-5 sm:py-5 md:grid-cols-[auto_minmax(0,1fr)_auto]' }"
-    class="transition-shadow hover:ring-accented"
+    class="relative transition-shadow hover:ring-accented has-focus-visible:ring-2 has-focus-visible:ring-inverted"
   >
     <div class="flex w-34 gap-2">
       <NuxtImg
@@ -43,7 +43,11 @@ const total = computed(() => formatMoney(props.order.totalPrice, { locale: local
 
     <div class="min-w-0">
       <h3 class="text-[15px] font-medium text-highlighted">
-        <NuxtLink :to="to">
+        <!-- Stretched over the card, so the whole card opens the order -->
+        <NuxtLink
+          :to="to"
+          class="outline-none after:absolute after:inset-0"
+        >
           {{ order.name }}
         </NuxtLink>
       </h3>
@@ -71,7 +75,7 @@ const total = computed(() => formatMoney(props.order.totalPrice, { locale: local
         :label="$t('account.orders.view')"
         :aria-label="$t('account.orders.viewLabel', { name: order.name })"
         trailing-icon="i-lucide-arrow-right"
-        class="h-10 px-4"
+        class="relative h-10 px-4"
       />
     </div>
   </UCard>
