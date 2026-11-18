@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DrawerProps } from '@nuxt/ui'
 import type { Locale } from '#i18n'
 
 const { countries, languages, select } = await useLocaleSelect()
@@ -7,11 +8,27 @@ const { locale: current } = useI18n()
 const open = ref(false)
 
 // The drawer rises to the footer's height, so it reads as the footer turning into the settings
-watch(open, (value) => {
-  const height = document.querySelector('footer')?.offsetHeight
+const footerHeight = ref<number>()
 
-  if (value && height) document.documentElement.style.setProperty('--footer-height', `${height}px`)
+const measure = () => {
+  footerHeight.value = document.querySelector('footer')?.offsetHeight
+}
+
+watch(open, (value) => {
+  if (!value) return
+
+  measure()
+  window.addEventListener('resize', measure)
 })
+
+watch(open, (value) => {
+  if (!value) window.removeEventListener('resize', measure)
+})
+
+onBeforeUnmount(() => window.removeEventListener('resize', measure))
+
+// `DrawerContent` passes extra attributes to the element, so the height can live on the drawer itself
+const content = computed(() => (footerHeight.value ? { style: { '--footer-height': `${footerHeight.value}px` } } : {}) as DrawerProps['content'])
 
 const country = computed(() => countries.value.find(item => item.active)?.locale)
 const language = computed(() => languages.value.find(item => item.active)?.locale)
@@ -28,10 +45,11 @@ const change = async (locale?: Locale) => {
 <template>
   <UDrawer
     v-model:open="open"
+    :content="content"
     :title="$t('localization.title')"
     :description="$t('localization.description')"
     :ui="{
-      content: 'h-[var(--footer-height,auto)]',
+      content: footerHeight ? 'h-(--footer-height)' : undefined,
       container: 'w-full max-w-(--ui-container) mx-auto px-6 pt-10 pb-12',
       title: 'text-xl font-medium',
       description: 'text-[15px]'

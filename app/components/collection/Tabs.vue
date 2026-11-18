@@ -8,41 +8,29 @@ const props = defineProps<{
 
 const localePath = useLocalePath()
 const { t } = useI18n()
-const { params: localization } = useLocalization()
 
 const { data: menu } = await useMenu('main-menu')
 const { data: collections } = await useStoreCollections()
 
 const types = useCollectionTypes(collections, menu)
-const department = computed(() => departmentHandles(menu.value ?? []).has(props.handle))
 
-// The tags of a department's products tell which types it has, so Women doesn't link to an empty Shoes tab
-const { data: tags } = await useStorefrontData(localizedKey('department-tags', () => props.handle), `#graphql
-  query FetchDepartmentTags($handle: String!, $language: LanguageCode, $country: CountryCode)
-  @inContext(language: $language, country: $country) {
-    collection(handle: $handle) {
-      products(first: 250) {
-        nodes {
-          tags
-        }
-      }
-    }
-  }
-`, {
-  variables: computed(() => ({ handle: props.handle, ...localization.value })),
-  transform: data => [...new Set(data.collection?.products.nodes.flatMap(product => product.tags))],
-  cache: 'long'
-})
+// The main menu item of a department, like Men, whose sub-items become the tabs
+const department = computed(() => menu.value?.find(item => item.kind === 'collection' && item.handle === props.handle))
+
+// Only departments without nested menu items need their products' tags
+const { data: tags } = await useDepartmentTags(() => department.value && !department.value.children.length ? props.handle : undefined)
 
 const items = computed(() => {
   if (department.value) {
-    const base = localePath(`/collections/${props.handle}`)
+    const base = department.value.to
 
     return [
       { label: t('collection.tabs.all'), to: base, active: !props.type },
-      ...types.value
-        .filter(item => tags.value?.includes(item.handle))
-        .map(item => ({ label: item.title, to: `${base}/${item.handle}`, active: item.handle === props.type }))
+      ...departmentLinks(department.value, types.value, tags.value, localePath).map(link => ({
+        label: link.label,
+        to: link.to,
+        active: 'handle' in link ? link.handle === props.type : false
+      }))
     ]
   }
 

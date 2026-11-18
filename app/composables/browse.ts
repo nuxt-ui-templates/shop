@@ -39,6 +39,73 @@ export const useCollectionTypes = (
   })
 }
 
+/**
+ * The tags a department's products carry, which tell what types it has, like Shoes in Men but not in Women.
+ * Stores with a tag filter in Search & Discovery list them in the filter values, so one product is enough.
+ * Otherwise, like on mock.shop, they are read from up to 250 products. Without a handle nothing is fetched.
+ */
+export const useDepartmentTags = (handle: MaybeRefOrGetter<string | undefined>, options: { lazy?: boolean } = {}) => {
+  const { params: localization } = useLocalization()
+  const storefront = useStorefront()
+
+  return useAsyncData(localizedKey('department-tags', () => toValue(handle) ?? 'none'), async () => {
+    const value = toValue(handle)
+
+    if (!value) return []
+
+    const variables = { handle: value, ...localization.value }
+
+    const { data } = await storefront.request(`#graphql
+      query FetchDepartmentFilters($handle: String!, $language: LanguageCode, $country: CountryCode)
+      @inContext(language: $language, country: $country) {
+        collection(handle: $handle) {
+          products(first: 1) {
+            filters {
+              id
+              values {
+                input
+              }
+            }
+          }
+        }
+      }
+    `, { variables, cache: 'long' })
+
+    const tagFilter = data?.collection?.products.filters.find(filter => filter.id === 'filter.p.tag')
+
+    if (tagFilter) return tagFilter.values.flatMap(item => (JSON.parse(String(item.input)) as { tag?: string }).tag ?? [])
+
+    const { data: tagged } = await storefront.request(`#graphql
+      query FetchDepartmentTags($handle: String!, $language: LanguageCode, $country: CountryCode)
+      @inContext(language: $language, country: $country) {
+        collection(handle: $handle) {
+          products(first: 250) {
+            nodes {
+              tags
+            }
+          }
+        }
+      }
+    `, { variables, cache: 'long' })
+
+    return [...new Set(tagged?.collection?.products.nodes.flatMap(product => product.tags))]
+  }, {
+    lazy: options.lazy,
+    getCachedData: keepCachedData,
+    watch: [() => toValue(handle)]
+  })
+}
+
+/**
+ * The sub-items of a department: its children in the main menu when the merchant nested some,
+ * otherwise the types its products are tagged with
+ */
+export const departmentLinks = (item: MenuItem, types: CollectionLink[], tags: string[] | null | undefined, localePath: (path: string) => string) => item.children.length
+  ? item.children.map(child => ({ label: child.label, to: child.to }))
+  : types
+      .filter(type => type.handle !== item.handle && tags?.includes(type.handle))
+      .map(type => ({ label: type.title, to: `${localePath(`/collections/${item.handle}`)}/${type.handle}`, handle: type.handle }))
+
 /** Every collection of the store with its title, shared by the category tabs and the collection pages */
 export const useStoreCollections = async () => {
   const { params: localization } = useLocalization()
@@ -67,8 +134,9 @@ export const useRouteSearch = () => {
 }
 
 /**
- * The number of products of a collection page, which the Storefront API only gives through the availability filter counts.
- * Without that filter it is only known when every product fits on one page.
+ * The number of products of a collection page. The Storefront API has no total, so it is known when every product
+ * fits on one page, or from the availability filter count when exactly one availability value is applied.
+ * Summing both values would count twice a product that has variants in and out of stock.
  */
 export const getResultCount = (options: {
   dataSearch: string
@@ -78,12 +146,10 @@ export const getResultCount = (options: {
 }) => {
   const availability = options.filters?.find(filter => filter.id === 'filter.v.availability')
 
-  if (availability?.values.length) {
-    const { filters } = parseCollectionParams(new URLSearchParams(options.dataSearch))
-    const active = availability.values.filter(value => isFilterInputActive(filters, value.input))
+  const { filters } = parseCollectionParams(new URLSearchParams(options.dataSearch))
+  const active = availability?.values.filter(value => isFilterInputActive(filters, value.input)) ?? []
 
-    return (active.length ? active : availability.values).reduce((sum, value) => sum + value.count, 0)
-  }
+  if (active.length === 1) return active[0]!.count
 
   if (options.pageInfo && !options.pageInfo.hasNextPage && !options.pageInfo.hasPreviousPage) return options.length
 }

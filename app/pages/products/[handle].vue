@@ -137,7 +137,8 @@ const breadcrumb = computed(() => {
   }
 
   const department = (menu.value ?? []).find(item => item.kind === 'collection' && collections.value.some(collection => collection.handle === item.handle))
-  const type = types.value[0]
+  // A product in several types, like sneakers in Accessories and Shoes, gets none rather than an arbitrary one
+  const type = types.value.length === 1 ? types.value[0] : undefined
 
   const trail = [
     home,

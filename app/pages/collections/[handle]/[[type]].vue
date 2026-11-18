@@ -39,7 +39,7 @@ const { data, error, status } = await useAsyncData(localizedKey('collection', ha
   const { filters, sortKey, reverse } = parseCollectionParams(params)
   const before = params.get('before')
 
-  const { data } = await storefront.request(`#graphql
+  const fetchPage = (page: { first?: number, last?: number, after?: string, before?: string }) => storefront.request(`#graphql
     query FetchCollection(
       $handle: String!,
       $first: Int,
@@ -86,7 +86,7 @@ const { data, error, status } = await useAsyncData(localizedKey('collection', ha
   `, {
     variables: {
       handle: handle.value,
-      ...(before ? { last: perPage, before } : { first: perPage, after: params.get('after') ?? undefined }),
+      ...page,
       sortKey,
       reverse,
       filters: [...filters as ProductFilter[], ...(type.value ? [{ tag: type.value }] : [])],
@@ -95,17 +95,29 @@ const { data, error, status } = await useAsyncData(localizedKey('collection', ha
     cache: 'long'
   })
 
+  let { data } = await fetchPage(before ? { last: perPage, before } : { first: perPage, after: params.get('after') ?? undefined })
+
+  // Stores without a tag filter in Search & Discovery, like mock.shop, ignore the type and return the whole collection.
+  // A type is then picked from up to 250 products at once, so the count and the pages match what is shown.
+  let clientFiltered = false
+
+  if (type.value && data?.collection && !data.collection.products.filters.some(filter => filter.id === 'filter.p.tag')) {
+    ;({ data } = await fetchPage({ first: 250 }))
+    clientFiltered = true
+  }
+
   const collection = data?.collection
 
-  // Stores that ignore the tag filter, like mock.shop, still return the whole collection
-  if (collection && type.value) {
+  if (collection && clientFiltered) {
     collection.products.edges = collection.products.edges.filter(({ node }) => node.tags.includes(type.value!))
+    collection.products.pageInfo = { ...collection.products.pageInfo, hasNextPage: false, hasPreviousPage: false }
   }
 
   return {
     dataSearch,
     currencyCode: data?.localization.country.currency.isoCode,
-    collection
+    collection,
+    clientFiltered
   }
 }, {
   watch: [search]
@@ -132,7 +144,8 @@ const products = computed(() => flattenConnection(collection.value?.products))
 
 const count = computed(() => data.value && getResultCount({
   dataSearch: data.value.dataSearch,
-  filters: collection.value?.products.filters,
+  // Filter counts describe the whole collection when the type was picked out here
+  filters: data.value.clientFiltered ? undefined : collection.value?.products.filters,
   pageInfo: collection.value?.products.pageInfo,
   length: products.value.length
 }))
