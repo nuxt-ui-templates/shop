@@ -29,13 +29,35 @@ watch(() => route.path, () => open.value = false)
     icon="i-lucide-shopping-bag"
     color="neutral"
     variant="ghost"
-    :label="totalQuantity ? String(totalQuantity) : undefined"
     :aria-label="totalQuantity ? $t('cart.openCount', totalQuantity) : $t('cart.open')"
     aria-haspopup="dialog"
-    class="h-10 tabular-nums"
-    :class="totalQuantity ? 'px-2.5' : 'w-10 justify-center'"
+    class="h-10 gap-0 px-2.5 tabular-nums"
     @click="openDrawer"
-  />
+  >
+    <!-- The count slides the button wider instead of jumping, then each new count blurs in over the old one -->
+    <Transition
+      enter-active-class="overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none"
+      enter-from-class="max-w-0 ps-0 opacity-0 blur-xs"
+      enter-to-class="max-w-8"
+      leave-active-class="overflow-hidden transition-all duration-200 ease-in motion-reduce:transition-none"
+      leave-from-class="max-w-8"
+      leave-to-class="max-w-0 ps-0 opacity-0 blur-xs"
+    >
+      <span
+        v-if="totalQuantity"
+        class="relative inline-flex justify-end ps-1.5"
+      >
+        <Transition
+          enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
+          enter-from-class="opacity-0 scale-50 blur-xs"
+          leave-active-class="absolute right-0 transition duration-200 ease-in motion-reduce:transition-none"
+          leave-to-class="opacity-0 scale-75 blur-xs"
+        >
+          <span :key="totalQuantity">{{ totalQuantity }}</span>
+        </Transition>
+      </span>
+    </Transition>
+  </UButton>
 
   <UDrawer
     v-model:open="open"

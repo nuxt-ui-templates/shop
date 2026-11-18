@@ -10,9 +10,13 @@ const { localeProperties } = useI18n()
 const { language } = useLocalization()
 const route = useRoute()
 
+// Fetched on the server once a cart exists, so the header renders its count, while pages for visitors without
+// one stay cacheable. The module marks a response that reads the cart as personalized
+const cartId = useCookie('cart')
+
 const { data: cart } = await useFetch<CartGetData<CartDataFromHandlers<CartServerHandlers>>>('/api/cart', {
   key: 'cart',
-  immediate: !!route.meta.cart
+  immediate: !!route.meta.cart || !!cartId.value
 })
 
 if (import.meta.server && route.meta.cart) useResponseHeader('cache-control').value = 'private, no-store'
