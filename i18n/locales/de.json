@@ -163,7 +163,7 @@
         },
         "cancel": "Abbrechen",
         "addresses": {
-            "title": "Adressbuch",
+            "title": "Adressen",
             "description": "Verwalten Sie die in Ihrem Konto gespeicherten Adressen",
             "add": "Adresse hinzufügen",
             "edit": "Bearbeiten",

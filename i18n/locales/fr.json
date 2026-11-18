@@ -163,7 +163,7 @@
         },
         "cancel": "Annuler",
         "addresses": {
-            "title": "Carnet d'adresses",
+            "title": "Adresses",
             "description": "Gérez les adresses enregistrées dans votre compte",
             "add": "Ajouter une adresse",
             "edit": "Modifier",

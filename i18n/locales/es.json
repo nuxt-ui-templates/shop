@@ -163,7 +163,7 @@
         },
         "cancel": "Cancelar",
         "addresses": {
-            "title": "Libreta de direcciones",
+            "title": "Direcciones",
             "description": "Gestiona las direcciones guardadas en tu cuenta",
             "add": "Añadir dirección",
             "edit": "Editar",

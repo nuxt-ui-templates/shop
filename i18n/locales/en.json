@@ -163,7 +163,7 @@
         },
         "cancel": "Cancel",
         "addresses": {
-            "title": "Address book",
+            "title": "Addresses",
             "description": "Manage the addresses saved to your account",
             "add": "Add address",
             "edit": "Edit",

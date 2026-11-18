@@ -163,7 +163,7 @@
         },
         "cancel": "Annulla",
         "addresses": {
-            "title": "Rubrica indirizzi",
+            "title": "Indirizzi",
             "description": "Gestisci gli indirizzi salvati nel tuo account",
             "add": "Aggiungi indirizzo",
             "edit": "Modifica",
