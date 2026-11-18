@@ -53,8 +53,9 @@ const { data: suggestions, status, execute } = useStorefrontData(localizedKey('s
   immediate: false
 })
 
+// Again after a failure, the next time the search opens
 const loadSuggestions = () => {
-  if (status.value === 'idle') execute()
+  if (status.value === 'idle' || status.value === 'error') execute()
 }
 
 watch(open, value => value && loadSuggestions())

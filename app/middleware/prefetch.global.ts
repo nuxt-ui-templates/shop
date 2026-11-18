@@ -3,7 +3,8 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   if (import.meta.server) return
 
-  const prefetching = useNuxtApp().$prefetching?.(to.fullPath)
+  // Prefetches are keyed without the hash, which never changes what a page loads
+  const prefetching = useNuxtApp().$prefetching?.(to.fullPath.split('#')[0]!)
 
   if (prefetching) await Promise.race([prefetching, new Promise(resolve => setTimeout(resolve, 1000))])
 })

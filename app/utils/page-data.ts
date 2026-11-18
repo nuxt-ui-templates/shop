@@ -1,6 +1,8 @@
+import type { LocationQuery } from 'vue-router'
 import type { ProductFilter } from '#shopify/storefront'
 
-import { parseCollectionParams } from '@shopify/hydrogen'
+import { getSelectedProductOptions, normalizeCollectionSearch, parseCollectionParams } from '@shopify/hydrogen'
+import { parseURL } from 'ufo'
 
 // The queries of the product and collection pages. `plugins/prefetch.client.ts` runs the same ones as soon as a visitor
 // points at a link, so the page reads them from the browser cache of `useStorefront()` instead of waiting on Shopify.
@@ -31,6 +33,21 @@ export const PRODUCT_QUERY = `#graphql
     }
   }
 `
+
+// The variables of `PRODUCT_QUERY` for a product URL, with the options its query selects
+export const productVariables = (handle: string, query: LocationQuery, localization: Localization) => productInputSchema.parse({
+  handle,
+  selectedOptions: getSelectedProductOptions({ searchParams: toSearchParams(query) }),
+  ...localization
+})
+
+export const productRecommendationsVariables = (handle: string, localization: Localization) => productInputSchema.parse({
+  handle,
+  ...localization
+})
+
+// The filters, sort and cursor of a collection URL, as `loadCollection` and `loadAllProducts` read them
+export const collectionSearch = (fullPath: string) => normalizeCollectionSearch(parseURL(fullPath).search)
 
 export const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
   query FetchProductRecommendations($handle: String!, $language: LanguageCode, $country: CountryCode)

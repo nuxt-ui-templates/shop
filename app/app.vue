@@ -53,8 +53,7 @@ useJsonLd('site', () => [{
   '@id': absolute('/#organization'),
   'name': shopName,
   'description': t('seo.description'),
-  'url': absolute(localePath('/')),
-  'logo': absolute('/favicon.ico')
+  'url': absolute(localePath('/'))
 }, {
   '@type': 'WebSite',
   '@id': absolute('/#website'),

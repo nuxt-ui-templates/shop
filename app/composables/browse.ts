@@ -1,8 +1,7 @@
 import type { ProductFilter } from '@shopify/hydrogen'
 
-import { formatMoney, getFilterRemovalUrl, getSearchResultUrl, getSortByValue, isFilterInputActive, normalizeCollectionSearch, parseCollectionParams } from '@shopify/hydrogen'
+import { formatMoney, getFilterRemovalUrl, getSearchResultUrl, getSortByValue, isFilterInputActive, parseCollectionParams } from '@shopify/hydrogen'
 import { useCollection } from '@shopify/hydrogen/vue'
-import { parseURL } from 'ufo'
 
 export interface BrowseOptions {
   filters: FilterFieldsFragment[]
@@ -85,7 +84,7 @@ export const useStoreCollections = async () => {
 export const useRouteSearch = () => {
   const route = useRoute()
 
-  return computed(() => normalizeCollectionSearch(parseURL(route.fullPath).search))
+  return computed(() => collectionSearch(route.fullPath))
 }
 
 /**

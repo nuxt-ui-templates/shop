@@ -19,11 +19,7 @@ const selectedOptions = computed(() => getSelectedProductOptions({ searchParams:
 const { params: localization } = useLocalization()
 
 const { data: product, error, status } = await useStorefrontData(localizedKey('product', handle), PRODUCT_QUERY, {
-  variables: computed(() => productInputSchema.parse({
-    handle: handle.value,
-    selectedOptions: selectedOptions.value,
-    ...localization.value
-  })),
+  variables: computed(() => productVariables(handle.value, route.query, localization.value)),
   transform: data => data?.product,
   watch: [selectedOptions],
   cache: 'long'
@@ -48,10 +44,7 @@ if (!product.value) {
 }
 
 const { data: recommendations } = await useStorefrontData(localizedKey('product-recommendations', handle), PRODUCT_RECOMMENDATIONS_QUERY, {
-  variables: computed(() => productInputSchema.parse({
-    handle: handle.value,
-    ...localization.value
-  })),
+  variables: computed(() => productRecommendationsVariables(handle.value, localization.value)),
   transform: data => data?.productRecommendations,
   cache: 'long'
 })
