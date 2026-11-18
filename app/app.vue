@@ -4,7 +4,7 @@ import type { CartDataFromHandlers, CartGetData, CartServerHandlers } from '@sho
 import { CartProvider } from '~/utils/cart'
 
 const { shopify: { shopName } } = useAppConfig()
-const { localeProperties } = useI18n()
+const { t, localeProperties } = useI18n()
 const route = useRoute()
 
 // Fetched on the server once a cart exists, so the header renders its count, while pages for visitors without
@@ -52,6 +52,7 @@ useJsonLd('site', () => [{
   '@type': 'Organization',
   '@id': absolute('/#organization'),
   'name': shopName,
+  'description': t('seo.description'),
   'url': absolute(localePath('/')),
   'logo': absolute('/favicon.ico')
 }, {
