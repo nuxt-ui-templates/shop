@@ -24,7 +24,7 @@ export const usePageSeo = (input: {
   const description = () => toValue(input.description) || undefined
 
   useSeoMeta({
-    title: () => [title(), shopName].filter(Boolean).join(' | '),
+    title: () => [...new Set([title(), shopName])].filter(Boolean).join(' | '),
     ogTitle: title,
     description,
     ogDescription: description,

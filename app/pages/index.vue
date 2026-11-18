@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { HomeSlide } from '~/components/home/Hero.vue'
 
+const { shopify: { shopName } } = useAppConfig()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
+// The store's name alone, which is also what link previews show
 usePageSeo({
-  title: () => t('home.label'),
+  title: shopName,
   description: () => t('seo.description')
 })
 
