@@ -3,7 +3,7 @@ const formWell = 'h-11 ps-3.5 text-[15px] bg-elevated hover:bg-elevated focus:bg
 
 export default defineAppConfig({
   shopify: {
-    shopName: 'Nuxt Shopify Demo Store',
+    shopName: 'Nuxt Shop Template',
 
     collection: {
       perPage: 12,

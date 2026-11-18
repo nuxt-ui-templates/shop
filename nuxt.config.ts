@@ -103,7 +103,7 @@ export default defineNuxtConfig({
 
   agentDiscovery: {
     siteUrl,
-    siteName: 'Nuxt Shopify Demo Store',
+    siteName: 'Nuxt Shop Template',
     source: '~~/server/utils/agent-source',
     // Only the pages the Shopify source can answer, so agents never get a markdown 404 for the cart or the account
     routes: ['', '/*'].flatMap(prefix => [
@@ -155,7 +155,7 @@ export default defineNuxtConfig({
 
   llms: {
     domain: siteUrl,
-    title: 'Nuxt Shopify Demo Store',
+    title: 'Nuxt Shop Template',
     description: 'A Shopify storefront built with Nuxt UI. Every product, collection, page and policy is available as markdown.',
     full: {
       title: 'Full catalog',

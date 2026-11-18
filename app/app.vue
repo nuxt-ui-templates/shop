@@ -35,18 +35,13 @@ useHead({
 
   link: () => localeHead.value.link,
 
-  meta: () => [
-    ...localeHead.value.meta,
-    { property: 'og:image', content: 'https://shopify.nuxtjs.org/logo-readme.jpg' },
-    { property: 'og:image:type', content: 'image/jpeg' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:image', content: 'https://shopify.nuxtjs.org/logo-readme.jpg' },
-    { name: 'twitter:image:src', content: 'https://shopify.nuxtjs.org/logo-readme.jpg' },
-    { property: 'og:image:width', content: '1200' },
-    { name: 'twitter:image:width', content: '1200' },
-    { property: 'og:image:height', content: '600' },
-    { name: 'twitter:image:height', content: '600' }
-  ]
+  meta: () => localeHead.value.meta
+})
+
+// The same preview as the other templates, hosted with theirs on ui.nuxt.com
+useSeoMeta({
+  ogImage: 'https://ui.nuxt.com/assets/templates/nuxt/shop-light.png',
+  twitterCard: 'summary_large_image'
 })
 </script>
 

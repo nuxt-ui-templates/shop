@@ -30,10 +30,10 @@ const columns = computed<FooterColumn[]>(() => [{
 }, {
   label: t('footer.resources'),
   children: [
-    { label: t('footer.links.github'), to: 'https://github.com/nuxt-modules/shopify', target: '_blank' },
-    { label: t('footer.links.module'), to: 'https://nuxt.com/modules/shopify', target: '_blank' },
-    { label: t('footer.links.documentation'), to: 'https://shopify.nuxtjs.org', target: '_blank' },
-    { label: t('footer.links.npm'), to: 'https://npmx.dev/package/@nuxtjs/shopify', target: '_blank' }
+    { label: t('footer.links.github'), to: 'https://github.com/nuxt-ui-templates/shop', target: '_blank' },
+    { label: 'Nuxt UI', to: 'https://ui.nuxt.com', target: '_blank' },
+    { label: 'Nuxt Shopify', to: 'https://shopify.nuxtjs.org', target: '_blank' },
+    { label: t('footer.links.templates'), to: 'https://ui.nuxt.com/templates', target: '_blank' }
   ]
 }, {
   label: t('footer.policies'),
@@ -98,11 +98,11 @@ const columns = computed<FooterColumn[]>(() => [{
       <p>
         {{ $t('footer.builtWith') }}
         <ULink
-          to="https://github.com/nuxt-modules/shopify/tree/main/template"
+          to="https://ui.nuxt.com"
           target="_blank"
           class="text-dimmed transition-colors hover:text-inverted"
           raw
-        >Nuxt Shopify</ULink>.
+        >Nuxt UI</ULink>.
         {{ $t('footer.message') }}
       </p>
     </template>

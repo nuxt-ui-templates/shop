@@ -62,7 +62,7 @@ const slides = computed<HomeSlide[]>(() => {
   const slides: HomeSlide[] = [{
     title: t('home.title'),
     text: t('home.hero.text'),
-    link: { label: t('home.hero.source'), to: 'https://github.com/nuxt-modules/shopify/tree/main/template' },
+    link: { label: t('home.hero.source'), to: 'https://github.com/nuxt-ui-templates/shop' },
     image: intro?.image ?? undefined,
     primary: { label: t('home.hero.shop'), to: localePath('/collections/all') },
     secondary: { label: t('home.hero.collections'), to: localePath('/collections') }
