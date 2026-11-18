@@ -64,8 +64,8 @@ usePageSeo({
       </div>
 
       <ShopifyHtml
-        v-if="policy?.body"
-        :value="policy.body"
+        type="policy"
+        :handle="handle"
         class="mx-auto w-full max-w-170 lg:mx-0"
       />
     </div>

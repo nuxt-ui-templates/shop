@@ -120,8 +120,9 @@ usePageSeo({
       />
 
       <ShopifyHtml
-        v-if="articleData?.contentHtml"
-        :value="articleData.contentHtml"
+        type="article"
+        :blog="handle"
+        :handle="article"
         class="pt-10"
       />
     </article>

@@ -60,8 +60,8 @@ usePageSeo({
       />
 
       <ShopifyHtml
-        v-if="page?.body"
-        :value="page.body"
+        type="page"
+        :handle="handle"
       />
     </article>
   </UContainer>
