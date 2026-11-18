@@ -333,7 +333,7 @@ export default defineAppConfig({
         // The quick add bar over product cards
         variant: 'glass' as const,
         block: true,
-        class: 'h-10 bg-default/86 text-[13px] hover:bg-inverted hover:text-inverted active:bg-inverted active:text-inverted'
+        class: 'h-10 bg-default/86 text-[13px] hover:bg-default active:bg-default hover:ring hover:ring-inset hover:ring-inverted/15'
       }]
     },
 
