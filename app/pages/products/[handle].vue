@@ -18,28 +18,7 @@ const selectedOptions = computed(() => getSelectedProductOptions({ searchParams:
 
 const { params: localization } = useLocalization()
 
-const { data: product, error, status } = await useStorefrontData(localizedKey('product', handle), `#graphql
-  query FetchProduct($handle: String, $selectedOptions: [SelectedOptionInput!], $language: LanguageCode, $country: CountryCode)
-  @inContext(language: $language, country: $country) {
-    product(handle: $handle) {
-      ...ProductFormFields
-      vendor
-      productType
-      description
-      tags
-      collections(first: 50) {
-        nodes {
-          handle
-          title
-        }
-      }
-      seo {
-        title
-        description
-      }
-    }
-  }
-`, {
+const { data: product, error, status } = await useStorefrontData(localizedKey('product', handle), PRODUCT_QUERY, {
   variables: computed(() => productInputSchema.parse({
     handle: handle.value,
     selectedOptions: selectedOptions.value,
@@ -68,14 +47,7 @@ if (!product.value) {
   })
 }
 
-const { data: recommendations } = await useStorefrontData(localizedKey('product-recommendations', handle), `#graphql
-  query FetchProductRecommendations($handle: String!, $language: LanguageCode, $country: CountryCode)
-  @inContext(language: $language, country: $country) {
-    productRecommendations(productHandle: $handle) {
-      ...ProductFields
-    }
-  }
-`, {
+const { data: recommendations } = await useStorefrontData(localizedKey('product-recommendations', handle), PRODUCT_RECOMMENDATIONS_QUERY, {
   variables: computed(() => productInputSchema.parse({
     handle: handle.value,
     ...localization.value

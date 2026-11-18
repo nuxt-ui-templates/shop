@@ -57,7 +57,7 @@ const formProduct = computed(() => ({
           :alt="image.altText ?? props.product.title"
           :width="image.width ?? undefined"
           :height="image.height ?? undefined"
-          sizes="xs:50vw lg:25vw"
+          :sizes="PRODUCT_CARD_IMAGE_SIZES"
           :loading="props.loading"
           :fetchpriority="props.loading === 'eager' ? 'high' : undefined"
           :style="{ viewTransitionName: transition === props.product.handle ? productTransitionName(props.product.handle) : undefined }"

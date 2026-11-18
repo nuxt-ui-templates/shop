@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import type { ProductFilter } from '#shopify/storefront'
-
-import { getSortByValue, parseCollectionParams } from '@shopify/hydrogen'
+import { getSortByValue } from '@shopify/hydrogen'
 
 definePageMeta({
   validate: route => typeof route.params.handle === 'string' && ['string', 'undefined'].includes(typeof route.params.type)
@@ -33,93 +31,13 @@ if (type.value && (!typeCollection.value || type.value === handle.value)) {
   })
 }
 
-const { data, error, status } = await useAsyncData(localizedKey('collection', handle, type), async () => {
-  const dataSearch = search.value
-  const params = new URLSearchParams(dataSearch)
-  const { filters, sortKey, reverse } = parseCollectionParams(params)
-  const before = params.get('before')
-
-  const fetchPage = (page: { first?: number, last?: number, after?: string, before?: string }) => storefront.request(`#graphql
-    query FetchCollection(
-      $handle: String!,
-      $first: Int,
-      $last: Int,
-      $after: String,
-      $before: String,
-      $sortKey: ProductCollectionSortKeys,
-      $reverse: Boolean,
-      $filters: [ProductFilter!],
-      $language: LanguageCode,
-      $country: CountryCode
-    )
-    @inContext(language: $language, country: $country) {
-      localization {
-        country {
-          currency {
-            isoCode
-          }
-        }
-      }
-      collection(handle: $handle) {
-        ...CollectionFields
-        products(
-          first: $first,
-          last: $last,
-          after: $after,
-          before: $before,
-          sortKey: $sortKey,
-          reverse: $reverse,
-          filters: $filters
-        ) {
-          ...ProductConnectionFields
-          edges {
-            node {
-              tags
-            }
-          }
-          filters {
-            ...FilterFields
-          }
-        }
-      }
-    }
-  `, {
-    variables: {
-      handle: handle.value,
-      ...page,
-      sortKey,
-      reverse,
-      filters: [...filters as ProductFilter[], ...(type.value ? [{ tag: type.value }] : [])],
-      ...localization.value
-    },
-    cache: 'long'
-  })
-
-  let { data } = await fetchPage(before ? { last: perPage, before } : { first: perPage, after: params.get('after') ?? undefined })
-
-  // Stores without a tag filter in Search & Discovery, like mock.shop, ignore the type and return the whole collection.
-  // A type is then picked from up to 250 products at once, so the count and the pages match what is shown.
-  let clientFiltered = false
-
-  if (type.value && data?.collection && !data.collection.products.filters.some(filter => filter.id === 'filter.p.tag')) {
-    ;({ data } = await fetchPage({ first: 250 }))
-    clientFiltered = true
-  }
-
-  const collection = data?.collection
-
-  if (collection && clientFiltered) {
-    collection.products.edges = collection.products.edges.filter(({ node }) => node.tags.includes(type.value!))
-    collection.products.pageInfo = { ...collection.products.pageInfo, hasNextPage: false, hasPreviousPage: false }
-  }
-
-  return {
-    dataSearch,
-    currencyCode: data?.localization.country.currency.isoCode,
-    collection,
-    clientFiltered
-  }
-}, {
+const { data, error, status } = await useAsyncData(localizedKey('collection', handle, type), () => loadCollection(storefront, {
+  handle: handle.value,
+  type: type.value,
+  search: search.value,
+  perPage,
+  localization: localization.value
+}), {
   watch: [search]
 })
 

@@ -7,10 +7,6 @@ const props = defineProps<{
 const selection = useProduct()
 const carousel = useTemplateRef('carousel')
 
-const mediaUrl = (item: MediaFieldsFragment) => item.__typename === 'MediaImage'
-  ? item.image?.url
-  : item.previewImage?.url
-
 // The variant image the page was loaded with goes first, so it shows before hydration and without JS.
 // The order then stays fixed for this product and later variant changes scroll to their slide.
 const leadUrl = ref(selection.selectedVariant?.image?.url)
