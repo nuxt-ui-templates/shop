@@ -1,0 +1,16 @@
+diff --git a/dist/runtime/utils/clients/transport.js b/dist/runtime/utils/clients/transport.js
+index 4764b30ee39aae6b42061d2626cd6c1c1c7bd427..52524f6b7cd84b847e1cced6b91180776deb9019 100644
+--- a/dist/runtime/utils/clients/transport.js
++++ b/dist/runtime/utils/clients/transport.js
+@@ -59,9 +59,8 @@ export function createTransport(config, transportOptions = {}) {
+   };
+   const fetchApi = transportOptions.fetch ?? ((url, init) => globalThis.fetch(url, init));
+   const customFetchApi = import.meta.client ? transportOptions.fetch : async (url, init) => {
+-    const deadline = new AbortController();
+-    setTimeout(() => deadline.abort(new DOMException("The operation was aborted due to timeout", "TimeoutError")), REQUEST_TIMEOUT_MS).unref?.();
+-    const response = await fetchApi(url, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, deadline.signal]) : deadline.signal });
++    const deadline = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
++    const response = await fetchApi(url, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline });
+     await transportOptions.onResponseHeaders?.(response.headers);
+     return response;
+   };
