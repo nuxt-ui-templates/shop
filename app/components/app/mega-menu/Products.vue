@@ -100,10 +100,11 @@ const links = computed(() => {
   >
     <AppMegaMenuSkeleton v-if="status === 'pending' && !data" />
 
+    <!-- Tiles keep the skeleton's size whatever the count, two per row for 2 or 4 products, so the panel doesn't grow once they load -->
     <ul
       v-else-if="data?.products.length"
-      class="grid gap-x-8 gap-y-10"
-      :class="data.products.length % 3 && data.products.length % 2 === 0 ? 'grid-cols-2' : 'grid-cols-3'"
+      class="grid grid-cols-3 gap-x-8 gap-y-10"
+      :class="{ '[&>li:nth-child(odd)]:col-start-1': data.products.length % 3 && data.products.length % 2 === 0 }"
     >
       <AppMegaMenuTile
         v-for="product in data.products"

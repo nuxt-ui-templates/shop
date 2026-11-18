@@ -68,7 +68,7 @@ const onFocusOut = (event: FocusEvent) => {
     :next="carouselArrow"
     fade
     loop
-    class="group h-[calc(100svh-var(--ui-header-height))] min-h-160 max-h-240 bg-accented"
+    class="group h-[calc(100svh-var(--ui-header-height))] min-h-120 bg-accented"
     :ui="{
       viewport: 'h-full',
       container: 'h-full',
