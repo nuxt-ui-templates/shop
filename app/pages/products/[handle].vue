@@ -9,7 +9,6 @@ definePageMeta({
   validate: route => typeof route.params.handle === 'string'
 })
 
-const { shopify: { shopName } } = useAppConfig()
 const localePath = useLocalePath()
 const router = useRouter()
 const route = useRoute()
@@ -87,10 +86,10 @@ const { data: recommendations } = await useStorefrontData(localizedKey('product-
 
 const variant = computed(() => product.value?.selectedOrFirstAvailableVariant)
 
-useSeoMeta({
-  title: `${product.value?.seo.title ?? product.value?.title} | ${shopName}`,
-  ogTitle: product.value?.seo.title ?? product.value?.title,
-  description: product.value?.seo.description ?? product.value?.description ?? $t('seo.description')
+usePageSeo({
+  title: () => product.value?.seo.title || product.value?.title,
+  description: () => product.value?.seo.description || product.value?.description || $t('seo.description'),
+  image: () => variant.value?.image?.url ?? flattenConnection(product.value?.media).find(media => media.previewImage)?.previewImage?.url
 })
 
 const { data: menu } = await useMenu('main-menu')
@@ -153,6 +152,36 @@ const breadcrumb = computed(() => {
   ]
 
   return trail.length > 2 ? trail : [trail[0]!, { label: $t('breadcrumb.products'), to: localePath('/collections/all') }, trail[1]!]
+})
+
+const absolute = useAbsoluteUrl()
+
+// The price and the stock of the variant in the URL, so agents and rich results don't have to read them off the page
+useJsonLd('product', () => {
+  if (!product.value) return
+
+  const url = absolute(localePath(`/products/${product.value.handle}`))
+
+  return [{
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    'name': product.value.title,
+    'description': product.value.description || undefined,
+    'url': url,
+    'image': flattenConnection(product.value.media).map(media => media.previewImage?.url).filter(Boolean),
+    'brand': product.value.vendor ? { '@type': 'Brand', 'name': product.value.vendor } : undefined,
+    'category': product.value.productType || undefined,
+    'offers': variant.value
+      ? {
+          '@type': 'Offer',
+          'url': absolute(route.fullPath),
+          'price': variant.value.price.amount,
+          'priceCurrency': variant.value.price.currencyCode,
+          'availability': `https://schema.org/${variant.value.availableForSale ? 'InStock' : 'OutOfStock'}`,
+          'itemCondition': 'https://schema.org/NewCondition'
+        }
+      : undefined
+  }, toBreadcrumbList(breadcrumb.value, absolute, url)]
 })
 
 const info = computed(() => [

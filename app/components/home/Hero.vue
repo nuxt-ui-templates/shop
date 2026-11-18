@@ -97,6 +97,7 @@ const onFocusOut = (event: FocusEvent) => {
         sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw 2xl:100vw"
         :loading="index === 0 ? 'eager' : 'lazy'"
         :fetchpriority="index === 0 ? 'high' : undefined"
+        :preload="index === 0 ? { fetchPriority: 'high' } : undefined"
         class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-6000 ease-out motion-reduce:transition-none"
         :class="index === selected ? 'scale-100' : 'scale-104'"
       />

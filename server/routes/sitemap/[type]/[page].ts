@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const siteUrl = getSiteUrl(event)
   const storefront = useStorefront(event)
 
-  const entries = path === 'blogs'
+  const entries: Array<{ path: string, lastmod?: string }> = path === 'blogs'
     ? await storefront.request(`#graphql
         query SitemapBlogs {
           blogs(first: 250) {
@@ -45,6 +45,25 @@ export default defineEventHandler(async (event) => {
         path: `/${path}/${handle}`,
         lastmod: updatedAt
       })))
+
+  // The first page of pages also lists the template's own pages and the store's policies, which no Shopify sitemap has
+  if (path === 'pages' && page === 1) {
+    const { data } = await storefront.request(`#graphql
+      query SitemapPolicies {
+        shop {
+          privacyPolicy { handle }
+          refundPolicy { handle }
+          shippingPolicy { handle }
+          termsOfService { handle }
+        }
+      }
+    `)
+
+    entries.unshift(
+      ...['/', '/collections', '/collections/all', '/blogs'].map(path => ({ path })),
+      ...Object.values(data?.shop ?? {}).flatMap(policy => policy?.handle ? [{ path: `/policies/${policy.handle}` }] : [])
+    )
+  }
 
   setResponseHeaders(event, {
     'content-type': 'application/xml; charset=utf-8',

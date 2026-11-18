@@ -7,7 +7,7 @@ definePageMeta({
   validate: route => typeof route.params.handle === 'string' && ['string', 'undefined'].includes(typeof route.params.type)
 })
 
-const { shopify: { shopName, collection: { perPage } } } = useAppConfig()
+const { shopify: { collection: { perPage } } } = useAppConfig()
 const { params: localization } = useLocalization()
 const storefront = useStorefront()
 const search = useRouteSearch()
@@ -163,9 +163,33 @@ const sortOptions = computed(() => [
   { label: t('sort.createdDescending'), value: getSortByValue('CREATED', true) }
 ])
 
-useSeoMeta({
-  title: () => [typeCollection.value?.title, collection.value?.seo?.title ?? collection.value?.title, shopName].filter(Boolean).join(' | '),
-  description: () => collection.value?.seo?.description ?? collection.value?.description ?? t('seo.description')
+usePageSeo({
+  title: () => [typeCollection.value?.title, collection.value?.seo?.title || collection.value?.title].filter(Boolean).join(' | '),
+  description: () => collection.value?.seo?.description || collection.value?.description || t('seo.description'),
+  image: () => collection.value?.image?.url
+})
+
+const localePath = useLocalePath()
+const absolute = useAbsoluteUrl()
+
+useJsonLd('collection', () => {
+  if (!collection.value) return
+
+  const base = localePath(`/collections/${handle.value}`)
+  const url = absolute(type.value ? `${base}/${type.value}` : base)
+
+  return [{
+    '@type': 'CollectionPage',
+    '@id': url,
+    'name': typeCollection.value?.title ?? collection.value.title,
+    'description': collection.value.description || undefined,
+    'url': url,
+    'mainEntity': toItemList(products.value, product => absolute(localePath(`/products/${product.handle}`)))
+  }, toBreadcrumbList([
+    { label: t('home.label'), to: localePath('/') },
+    { label: collection.value.title, to: base },
+    ...typeCollection.value ? [{ label: typeCollection.value.title }] : []
+  ], absolute, url)]
 })
 </script>
 

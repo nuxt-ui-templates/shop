@@ -5,7 +5,6 @@ definePageMeta({
     && typeof route.params.articleHandle === 'string'
 })
 
-const { shopify: { shopName } } = useAppConfig()
 const localePath = useLocalePath()
 const route = useRoute()
 const { t, localeProperties } = useI18n()
@@ -76,11 +75,12 @@ if (!articleData.value) {
   })
 }
 
-useSeoMeta({
-  title: `${articleData.value?.seo?.title ?? articleData.value?.title} | ${shopName}`,
-  description: articleData.value?.seo?.description ?? articleData.value?.excerpt ?? t('seo.description'),
+usePageSeo({
+  title: () => articleData.value?.seo?.title || articleData.value?.title,
+  description: () => articleData.value?.seo?.description || articleData.value?.excerpt || t('seo.description'),
   // The cover makes a better preview than the template's own image
-  ogImage: articleData.value?.image?.url
+  image: () => articleData.value?.image?.url,
+  type: 'article'
 })
 </script>
 

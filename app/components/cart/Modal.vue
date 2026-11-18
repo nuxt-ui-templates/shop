@@ -86,7 +86,7 @@ watch(() => route.path, () => open.value = false)
     </template>
 
     <template #body>
-      <CartLines class="grow" />
+      <LazyCartLines class="grow" />
     </template>
 
     <template

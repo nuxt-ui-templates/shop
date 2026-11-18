@@ -3,7 +3,6 @@ definePageMeta({
   validate: route => typeof route.params.handle === 'string'
 })
 
-const { shopify: { shopName } } = useAppConfig()
 const localePath = useLocalePath()
 const route = useRoute()
 
@@ -39,9 +38,9 @@ if (!policy.value) {
   })
 }
 
-useSeoMeta({
-  title: `${policy.value?.title} | ${shopName}`,
-  description: $t('policies.description')
+usePageSeo({
+  title: () => policy.value?.title,
+  description: () => $t('policies.description')
 })
 </script>
 

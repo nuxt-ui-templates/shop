@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getSortByValue, parseCollectionParams } from '@shopify/hydrogen'
 
-const { shopify: { shopName, collection: { perPage } } } = useAppConfig()
+const { shopify: { collection: { perPage } } } = useAppConfig()
 const { params: localization } = useLocalization()
 const storefront = useStorefront()
 const search = useRouteSearch()
@@ -80,10 +80,21 @@ const sortOptions = computed(() => [
   { label: t('sort.priceDescending'), value: getSortByValue('PRICE', true) }
 ])
 
-useSeoMeta({
-  title: `${t('collection.allProducts.title')} | ${shopName}`,
-  description: t('collection.allProducts.description')
+usePageSeo({
+  title: () => t('collection.allProducts.title'),
+  description: () => t('collection.allProducts.description')
 })
+
+const localePath = useLocalePath()
+const absolute = useAbsoluteUrl()
+
+useJsonLd('collection', () => ({
+  '@type': 'CollectionPage',
+  '@id': absolute(localePath('/collections/all')),
+  'name': t('collection.allProducts.title'),
+  'url': absolute(localePath('/collections/all')),
+  'mainEntity': toItemList(products.value, product => absolute(localePath(`/products/${product.handle}`)))
+}))
 </script>
 
 <template>

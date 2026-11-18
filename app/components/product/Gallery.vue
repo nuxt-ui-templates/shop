@@ -68,6 +68,8 @@ watch(variantIndex, index => carousel.value?.emblaApi?.scrollTo(index))
         :sizes="props.sizes"
         :loading="index === startIndex ? 'eager' : 'lazy'"
         :fetchpriority="index === startIndex ? 'high' : 'low'"
+        :preload="index === startIndex"
+        :style="index === 0 ? { viewTransitionName: productTransitionName(props.product.handle) } : undefined"
         :title="`${props.product.title}${index !== 0 ? ` (${index})` : ''}`"
       />
     </UCarousel>
@@ -78,6 +80,8 @@ watch(variantIndex, index => carousel.value?.emblaApi?.scrollTo(index))
       :sizes="props.sizes"
       :title="props.product.title"
       loading="eager"
+      preload
+      :style="{ viewTransitionName: productTransitionName(props.product.handle) }"
     />
 
     <slot />

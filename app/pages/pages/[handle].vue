@@ -3,7 +3,6 @@ definePageMeta({
   validate: route => typeof route.params.handle === 'string'
 })
 
-const { shopify: { shopName } } = useAppConfig()
 const route = useRoute()
 const { t } = useI18n()
 
@@ -45,9 +44,9 @@ if (!page.value) {
   })
 }
 
-useSeoMeta({
-  title: `${page.value?.seo?.title ?? page.value?.title} | ${shopName}`,
-  description: page.value?.seo?.description ?? page.value?.bodySummary ?? t('seo.description')
+usePageSeo({
+  title: () => page.value?.seo?.title || page.value?.title,
+  description: () => page.value?.seo?.description || page.value?.bodySummary || t('seo.description')
 })
 </script>
 

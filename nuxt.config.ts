@@ -95,6 +95,11 @@ export default defineNuxtConfig({
 
   devServer: httpsPlugin.api.getDevServerConfig(),
 
+  // View transitions between pages, which Nuxt skips when the visitor prefers reduced motion
+  experimental: {
+    viewTransition: true
+  },
+
   compatibilityDate: '2026-08-09',
 
   vite: {
@@ -157,6 +162,14 @@ export default defineNuxtConfig({
     domain: siteUrl,
     title: 'Nuxt Shop Template',
     description: 'A Shopify storefront built with Nuxt UI. Every product, collection, page and policy is available as markdown.',
+    sections: [{
+      title: 'When to use',
+      description: [
+        'Use this store to find products, compare their options, prices and stock, and read its shipping, refund and privacy policies.',
+        'Prices and availability follow the market in the URL, like `/de-de/products/hoodie.md` in euros for a store that sells in Germany.',
+        'Search with `/search?q=<terms>`. Checkout runs on Shopify and has to be completed by the buyer.'
+      ].join(' ')
+    }],
     full: {
       title: 'Full catalog',
       description: 'Every page of the storefront as markdown in a single file.'

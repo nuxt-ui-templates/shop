@@ -15,7 +15,10 @@ export default defineEventHandler(async (event) => {
       variables: { type }
     })
 
-    const count = Math.min(data?.sitemap.pagesCount?.count ?? 0, path === 'blogs' ? 1 : Infinity)
+    // The first page of pages always exists, since it also lists the homepage and the policies
+    const count = path === 'pages'
+      ? Math.max(data?.sitemap.pagesCount?.count ?? 0, 1)
+      : Math.min(data?.sitemap.pagesCount?.count ?? 0, path === 'blogs' ? 1 : Infinity)
 
     return Array.from({ length: count }, (_, index) => ({
       loc: `${siteUrl}/sitemap/${path}/${index + 1}.xml`

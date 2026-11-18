@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { HomeSlide } from '~/components/home/Hero.vue'
 
-const { shopify: { shopName } } = useAppConfig()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
-useSeoMeta({
-  title: `${t('home.label')} | ${shopName}`,
-  description: t('seo.description')
+usePageSeo({
+  title: () => t('home.label'),
+  description: () => t('seo.description')
 })
 
 const { params: localization } = useLocalization()
