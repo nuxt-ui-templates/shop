@@ -72,14 +72,19 @@ const columns = computed<FooterColumn[]>(() => [{
           }"
         >
           <template #left>
-            <NuxtLink
-              :to="localePath('/')"
-              :aria-label="$t('header.home')"
-              class="inline-flex focus-visible:outline-3 outline-inverted/25 rounded-md p-1 -ms-1"
-            >
-              <!-- The mark is drawn in the primary color, which is black in this store -->
-              <AppLogo class="w-auto h-6 shrink-0 text-inverted [--ui-primary:var(--ui-secondary)]" />
-            </NuxtLink>
+            <div class="flex items-center gap-2">
+              <NuxtLink
+                to="https://ui.nuxt.com"
+                target="_blank"
+                aria-label="Nuxt UI"
+                class="inline-flex focus-visible:outline-3 outline-inverted/25 rounded-md p-1 -ms-1"
+              >
+                <!-- The mark is drawn in the primary color, which is black in this store -->
+                <AppLogo class="w-auto h-6 shrink-0 text-inverted [--ui-primary:var(--ui-secondary)]" />
+              </NuxtLink>
+
+              <AppTemplateMenu />
+            </div>
 
             <p class="mt-4 max-w-85 text-sm/[1.6]">
               {{ $t('footer.description') }}

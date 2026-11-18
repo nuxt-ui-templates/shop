@@ -40,13 +40,14 @@ const items: DropdownMenuItem[] = [{
 }]
 </script>
 
+<!-- eslint-disable better-tailwindcss/no-unknown-classes -->
 <template>
   <UDropdownMenu
     v-slot="{ open }"
     :modal="false"
     :items="items"
     :content="{ align: 'start' }"
-    :ui="{ content: 'min-w-fit' }"
+    :ui="{ content: 'min-w-fit dark' }"
     size="xs"
   >
     <UButton
@@ -55,7 +56,7 @@ const items: DropdownMenuItem[] = [{
       variant="subtle"
       trailing-icon="i-lucide-chevron-down"
       size="xs"
-      class="-mb-[6px] font-semibold rounded-full truncate"
+      class="-mb-1.5 font-semibold rounded-full truncate"
       :class="[open && 'bg-secondary/15']"
       :ui="{
         trailingIcon: ['transition-transform duration-200', open ? 'rotate-180' : undefined].filter(Boolean).join(' ')

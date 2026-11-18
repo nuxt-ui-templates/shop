@@ -32,13 +32,12 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
       <NuxtLink
         :to="localePath('/')"
         :aria-label="$t('header.home')"
-        class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
+        class="flex items-end gap-0.5 focus-visible:outline-3 outline-primary/25 rounded-md"
       >
-        <!-- The mark is drawn in the primary color, which is black in this store -->
-        <AppLogo class="w-auto h-6 shrink-0 [--ui-primary:var(--ui-secondary)]" />
+        <!-- The Nuxt mark with the template's name, like the other templates -->
+        <AppMark class="w-auto h-8 shrink-0 text-highlighted" />
+        <span class="font-heading text-xl font-bold text-highlighted">Shop</span>
       </NuxtLink>
-
-      <AppTemplateMenu />
     </template>
 
     <AppMegaMenu
@@ -49,7 +48,7 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
     <template #right>
       <SearchModal />
 
-      <!-- On phones the footer holds the country and language settings, which leaves room for the template menu -->
+      <!-- On phones the footer holds the country and language settings, which keeps the header light -->
       <AppLocaleSelect>
         <UButton
           color="neutral"
