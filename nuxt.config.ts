@@ -51,7 +51,9 @@ export default defineNuxtConfig({
 
   site: {
     url: siteUrl,
-    name: 'Nuxt Shop Template'
+    name: 'Nuxt Shop Template',
+    // Vercel previews stay out of search engines, the robots module would otherwise replace their `noindex` header
+    env: process.env.VERCEL_ENV
   },
 
   ui: {
