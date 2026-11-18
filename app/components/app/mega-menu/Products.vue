@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{
   item: MenuItem
+  /** Every item of the main menu, to tell departments from types */
+  menu: MenuItem[]
 }>()
 
 const { t } = useI18n()
@@ -17,6 +19,11 @@ const { data, status } = useStorefrontData(localizedKey('mega-menu', 'products',
       products(first: 6) {
         nodes {
           ...MegaMenuProductFields
+        }
+      }
+      tagged: products(first: 250) {
+        nodes {
+          tags
         }
       }
     }
@@ -58,12 +65,15 @@ const { data, status } = useStorefrontData(localizedKey('mega-menu', 'products',
   transform: data => ({
     title: data?.collection?.title,
     products: data?.collection?.products.nodes ?? data?.products?.nodes ?? [],
-    collections: data?.collections.nodes ?? []
+    collections: data?.collections.nodes ?? [],
+    tags: [...new Set(data?.collection?.tagged.nodes.flatMap(product => product.tags))]
   }),
   lazy: true,
   getCachedData: keepCachedData,
   cache: 'long'
 })
+
+const types = useCollectionTypes(() => data.value?.collections, () => props.menu)
 
 const links = computed(() => {
   const title = data.value?.title ?? props.item.label
@@ -71,10 +81,13 @@ const links = computed(() => {
 
   if (props.item.children.length) return [shopAll, ...props.item.children]
 
-  const others = (data.value?.collections ?? [])
-    .filter(collection => collection.handle !== props.item.handle)
+  // A department links to the types its products carry, like Men's Tops, other items to every type
+  const department = departmentHandles(props.menu).has(props.item.handle ?? '')
+
+  const others = types.value
+    .filter(type => type.handle !== props.item.handle && (!department || data.value?.tags.includes(type.handle)))
     .slice(0, 6)
-    .map(collection => ({ label: collection.title, to: localePath(`/collections/${collection.handle}`) }))
+    .map(type => ({ label: type.title, to: department ? `${props.item.to}/${type.handle}` : localePath(`/collections/${type.handle}`) }))
 
   return [shopAll, ...others]
 })

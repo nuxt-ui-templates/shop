@@ -16,7 +16,7 @@ const shape = computed(() => ({
   color: 'size-10 rounded-full',
   image: 'size-10 rounded-full overflow-hidden',
   card: 'h-14 w-full justify-between px-5 rounded-md text-[15px] text-highlighted',
-  tile: 'h-12 w-full justify-center px-3 rounded-md text-[15px] text-highlighted'
+  tile: 'h-12 w-full justify-center px-1.5 rounded-md text-sm whitespace-nowrap text-highlighted'
 })[props.kind])
 
 const swatch = computed(() => props.kind === 'color' || props.kind === 'image')

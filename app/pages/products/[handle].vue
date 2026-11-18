@@ -111,10 +111,11 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
       :product="product"
       :on-select="select"
     >
-      <div class="lg:grid lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-190 lg:grid-cols-[minmax(0,1fr)_440px]">
+      <!-- The page scrolls the options while the gallery stays in view, so the aside needs no scrollbar of its own -->
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start">
         <ProductGallery
           :product="product"
-          class="h-105 sm:h-140 lg:h-full"
+          class="h-105 sm:h-140 lg:sticky lg:top-(--ui-header-height) lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
         >
           <UBreadcrumb
             :items="breadcrumb"
@@ -125,13 +126,13 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
 
         <aside
           :aria-label="$t('product.configure', { title: product.title })"
-          class="lg:overflow-y-auto lg:border-l lg:border-default"
+          class="lg:border-l lg:border-default"
         >
           <ProductConfigurator
             :product="product"
             :query="route.query"
             :loading="status === 'pending'"
-            class="lg:min-h-full"
+            class="lg:min-h-[calc(100vh-var(--ui-header-height))]"
           >
             <template v-if="product.description || details.length">
               <h2 class="mb-2.5 text-center text-xl font-medium">

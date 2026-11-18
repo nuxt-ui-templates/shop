@@ -68,7 +68,7 @@ const onFocusOut = (event: FocusEvent) => {
     :next="carouselArrow"
     fade
     loop
-    class="group h-screen min-h-180 max-h-250 bg-accented"
+    class="group h-[calc(100svh-var(--ui-header-height))] min-h-160 max-h-240 bg-accented"
     :ui="{
       viewport: 'h-full',
       container: 'h-full',
@@ -85,7 +85,7 @@ const onFocusOut = (event: FocusEvent) => {
   >
     <div
       :inert="index !== selected"
-      class="relative isolate flex h-full flex-col items-center justify-between overflow-hidden px-6 pt-30 pb-26 text-center"
+      class="relative isolate flex h-full flex-col items-center justify-between overflow-hidden px-6 pt-16 pb-26 text-center"
     >
       <NuxtImg
         v-if="slide.image"
@@ -101,14 +101,19 @@ const onFocusOut = (event: FocusEvent) => {
         :class="index === selected ? 'scale-100' : 'scale-104'"
       />
 
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 image-scrim"
+      />
+
       <div>
-        <h2 class="text-4xl sm:text-[44px]/[1.1] font-medium tracking-[-0.01em] text-highlighted">
+        <h2 class="text-4xl sm:text-[44px]/[1.1] font-medium tracking-[-0.01em] text-inverted">
           {{ slide.title }}
         </h2>
 
         <p
           v-if="slide.text || slide.link"
-          class="mx-auto mt-2.5 max-w-xl text-base text-toned"
+          class="mx-auto mt-2.5 max-w-xl text-base text-inverted"
         >
           {{ slide.text }}
 
@@ -116,7 +121,7 @@ const onFocusOut = (event: FocusEvent) => {
             v-if="slide.link"
             :to="slide.link.to"
             target="_blank"
-            class="text-toned link-underline"
+            class="text-inverted underline decoration-current/50 underline-offset-4 transition-[text-decoration-color] hover:decoration-current"
           >
             {{ slide.link.label }}
           </ULink>

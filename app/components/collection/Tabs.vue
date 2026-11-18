@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const props = defineProps<{
-  /** The localized path of the current page */
-  current: string
+  /** The current collection handle, `all` for every product */
+  handle: string
+  /** The current type within a department, like `tops` on `/collections/men/tops` */
+  type?: string
 }>()
 
 const localePath = useLocalePath()
@@ -9,51 +11,46 @@ const { t } = useI18n()
 const { params: localization } = useLocalization()
 
 const { data: menu } = await useMenu('main-menu')
+const { data: collections } = await useStoreCollections()
 
-const { data: collections } = await useStorefrontData(localizedKey('collection-tabs'), `#graphql
-  query FetchCollectionTabs($language: LanguageCode, $country: CountryCode)
+const types = useCollectionTypes(collections, menu)
+const department = computed(() => departmentHandles(menu.value ?? []).has(props.handle))
+
+// The tags of a department's products tell which types it has, so Women doesn't link to an empty Shoes tab
+const { data: tags } = await useStorefrontData(localizedKey('department-tags', () => props.handle), `#graphql
+  query FetchDepartmentTags($handle: String!, $language: LanguageCode, $country: CountryCode)
   @inContext(language: $language, country: $country) {
-    collections(first: 20) {
-      nodes {
-        handle
-        title
+    collection(handle: $handle) {
+      products(first: 250) {
+        nodes {
+          tags
+        }
       }
     }
   }
 `, {
-  variables: localization,
-  transform: data => data.collections.nodes,
+  variables: computed(() => ({ handle: props.handle, ...localization.value })),
+  transform: data => [...new Set(data.collection?.products.nodes.flatMap(product => product.tags))],
   cache: 'long'
 })
 
-const find = (items: MenuItem[]): MenuItem | undefined => {
-  for (const item of items) {
-    if (item.to === props.current) return item
+const items = computed(() => {
+  if (department.value) {
+    const base = localePath(`/collections/${props.handle}`)
 
-    const child = find(item.children)
-
-    if (child) return child
-  }
-}
-
-// The sub-items of the current collection in the main menu, or every collection of the store
-const tabs = computed(() => {
-  const item = find(menu.value ?? [])
-
-  if (item?.children.length) {
     return [
-      { label: t('collection.tabs.all'), to: item.to },
-      ...item.children.map(child => ({ label: child.label, to: child.to }))
+      { label: t('collection.tabs.all'), to: base, active: !props.type },
+      ...types.value
+        .filter(item => tags.value?.includes(item.handle))
+        .map(item => ({ label: item.title, to: `${base}/${item.handle}`, active: item.handle === props.type }))
     ]
   }
 
   return [
-    { label: t('collection.allProducts.title'), to: localePath('/collections/all') },
-    ...(collections.value ?? []).map(collection => ({ label: collection.title, to: localePath(`/collections/${collection.handle}`) }))
+    { label: t('collection.allProducts.title'), to: localePath('/collections/all'), active: props.handle === 'all' },
+    ...types.value.map(item => ({ label: item.title, to: localePath(`/collections/${item.handle}`), active: item.handle === props.handle }))
   ]
 })
-
-const items = computed(() => tabs.value.map(tab => ({ ...tab, active: tab.to === props.current })))
 </script>
 
 <template>

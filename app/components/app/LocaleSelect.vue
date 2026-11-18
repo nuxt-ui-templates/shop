@@ -2,10 +2,23 @@
 import type { Locale } from '#i18n'
 
 const { countries, languages, select } = await useLocaleSelect()
+const { locale: current } = useI18n()
 
 const open = ref(false)
 
-const change = async (locale: Locale) => {
+// The drawer rises to the footer's height, so it reads as the footer turning into the settings
+watch(open, (value) => {
+  const height = document.querySelector('footer')?.offsetHeight
+
+  if (value && height) document.documentElement.style.setProperty('--footer-height', `${height}px`)
+})
+
+const country = computed(() => countries.value.find(item => item.active)?.locale)
+const language = computed(() => languages.value.find(item => item.active)?.locale)
+
+const change = async (locale?: Locale) => {
+  if (!locale || locale === current.value) return
+
   open.value = false
 
   await select(locale)
@@ -18,67 +31,48 @@ const change = async (locale: Locale) => {
     :title="$t('localization.title')"
     :description="$t('localization.description')"
     :ui="{
-      header: 'w-full max-w-(--ui-container) mx-auto px-6',
-      container: 'pb-8 pt-6 lg:pb-20 lg:pt-12'
+      content: 'h-[var(--footer-height,auto)]',
+      container: 'w-full max-w-(--ui-container) mx-auto px-6 pt-10 pb-12',
+      title: 'text-xl font-medium',
+      description: 'text-[15px]'
     }"
   >
     <slot />
 
     <template #body>
-      <UContainer>
-        <div class="flex flex-col gap-6 pb-4 w-full">
-          <div>
-            <h3 class="text-sm font-medium text-highlighted mb-2">
-              {{ $t('localization.country') }}
-            </h3>
+      <div class="grid gap-6 sm:grid-cols-2 lg:max-w-200">
+        <UFormField :label="$t('localization.country')">
+          <USelectMenu
+            :model-value="country"
+            :items="countries"
+            value-key="locale"
+            :search-input="countries.length > 8 ? { placeholder: $t('localization.country') } : false"
+            @update:model-value="change"
+          >
+            <template #leading>
+              <span aria-hidden="true">{{ countries.find(item => item.active)?.flag }}</span>
+            </template>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              <UButton
-                v-for="item in countries"
-                :key="item.code"
-                :variant="item.active ? 'subtle' : 'outline'"
-                :color="item.active ? 'primary' : 'neutral'"
-                :trailing-icon="item.active ? 'i-lucide-check' : ''"
-                :aria-pressed="item.active"
-                class="justify-between"
-                :ui="{
-                  trailingIcon: 'ms-auto'
-                }"
-                @click="change(item.locale)"
-              >
-                <span>{{ item.flag }}</span>
-                <span>{{ item.label }}</span>
+            <template #item-leading="{ item }">
+              <span aria-hidden="true">{{ item.flag }}</span>
+            </template>
 
-                <span class="text-dimmed text-xs me-auto">
-                  {{ item.currency }}
-                </span>
-              </UButton>
-            </div>
-          </div>
+            <template #item-trailing="{ item }">
+              <span class="text-[13px] text-muted">{{ item.currency }}</span>
+            </template>
+          </USelectMenu>
+        </UFormField>
 
-          <div>
-            <h3 class="text-sm font-medium text-highlighted mb-2">
-              {{ $t('localization.language') }}
-            </h3>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              <UButton
-                v-for="item in languages"
-                :key="item.code"
-                :variant="item.active ? 'subtle' : 'outline'"
-                :color="item.active ? 'primary' : 'neutral'"
-                :trailing-icon="item.active ? 'i-lucide-check' : ''"
-                :aria-pressed="item.active"
-                :label="item.label"
-                :ui="{
-                  trailingIcon: 'ms-auto'
-                }"
-                @click="change(item.locale)"
-              />
-            </div>
-          </div>
-        </div>
-      </UContainer>
+        <UFormField :label="$t('localization.language')">
+          <USelectMenu
+            :model-value="language"
+            :items="languages"
+            value-key="locale"
+            :search-input="false"
+            @update:model-value="change"
+          />
+        </UFormField>
+      </div>
     </template>
   </UDrawer>
 </template>

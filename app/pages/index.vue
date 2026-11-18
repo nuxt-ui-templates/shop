@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type { HomeSlide } from '~/components/home/Hero.vue'
 
-definePageMeta({
-  transparentHeader: true
-})
-
 const { shopify: { shopName } } = useAppConfig()
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -57,11 +53,11 @@ const tagline = (collection: HomeCollection) => (collection.seo.description || c
 const ratio = (collection: HomeCollection) => (collection.image?.width ?? 1) / (collection.image?.height ?? 1)
 
 // The widest images suit the full-bleed hero best, the remaining collections fill the panels
-const hero = computed(() => [...data.value?.collections ?? []].sort((a, b) => ratio(b) - ratio(a)).slice(0, 2))
+const hero = computed(() => [...data.value?.collections ?? []].sort((a, b) => ratio(b) - ratio(a)).slice(0, 4))
 const panels = computed(() => (data.value?.collections ?? []).filter(collection => !hero.value.includes(collection)).slice(0, 4))
 
 const slides = computed<HomeSlide[]>(() => {
-  const [intro, featured] = hero.value
+  const [intro, ...featured] = hero.value
 
   const slides: HomeSlide[] = [{
     title: t('home.title'),
@@ -72,15 +68,16 @@ const slides = computed<HomeSlide[]>(() => {
     secondary: { label: t('home.hero.collections'), to: localePath('/collections') }
   }]
 
-  if (featured) {
-    const product = featured.products.nodes[0]
+  // Each following slide features a collection and its first product
+  for (const collection of featured) {
+    const product = collection.products.nodes[0]
     const customizable = product?.options.some(option => option.optionValues.length > 1)
 
     slides.push({
-      title: featured.title,
-      text: tagline(featured),
-      image: featured.image ?? undefined,
-      primary: { label: t('home.collection.shop', { collection: featured.title }), to: localePath(`/collections/${featured.handle}`) },
+      title: collection.title,
+      text: tagline(collection),
+      image: collection.image ?? undefined,
+      primary: { label: t('home.collection.shop', { collection: collection.title }), to: localePath(`/collections/${collection.handle}`) },
       secondary: product
         ? { label: t(customizable ? 'home.hero.customize' : 'home.hero.product', { product: product.title }), to: localePath(`/products/${product.handle}`) }
         : undefined

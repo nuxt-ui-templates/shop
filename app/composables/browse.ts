@@ -12,6 +12,54 @@ export interface BrowseOptions {
   term?: string
 }
 
+interface CollectionLink {
+  handle: string
+  title: string
+}
+
+/** The collections linked from the main menu, like Men or Women, which the other collections subdivide */
+export const departmentHandles = (menu?: MenuItem[] | null) =>
+  new Set((menu ?? []).flatMap(item => item.kind === 'collection' && item.handle ? [item.handle] : []))
+
+/**
+ * The collections that subdivide departments, like Tops or Shoes: every collection that is neither a department
+ * nor listed in `shopify.collection.hidden`. A product belongs to one when it is tagged with its handle,
+ * the way mock.shop tags its catalog.
+ */
+export const useCollectionTypes = (
+  collections: MaybeRefOrGetter<CollectionLink[] | null | undefined>,
+  menu: MaybeRefOrGetter<MenuItem[] | null | undefined>
+) => {
+  const { shopify: { collection: { hidden } } } = useAppConfig()
+
+  return computed(() => {
+    const departments = departmentHandles(toValue(menu))
+
+    return (toValue(collections) ?? []).filter(collection => !departments.has(collection.handle) && !hidden.includes(collection.handle))
+  })
+}
+
+/** Every collection of the store with its title, shared by the category tabs and the collection pages */
+export const useStoreCollections = async () => {
+  const { params: localization } = useLocalization()
+
+  return await useStorefrontData(localizedKey('store-collections'), `#graphql
+    query FetchStoreCollections($language: LanguageCode, $country: CountryCode)
+    @inContext(language: $language, country: $country) {
+      collections(first: 50) {
+        nodes {
+          handle
+          title
+        }
+      }
+    }
+  `, {
+    variables: localization,
+    transform: data => data.collections.nodes,
+    cache: 'long'
+  })
+}
+
 export const useRouteSearch = () => {
   const route = useRoute()
 

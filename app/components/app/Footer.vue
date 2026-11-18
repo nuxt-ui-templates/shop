@@ -5,7 +5,7 @@ const { data: menu } = await useMenu('footer')
 
 const { countries } = await useLocaleSelect()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 
 // Stores without a `footer` menu still link to their policies
@@ -16,12 +16,7 @@ const showCookiePreferences = () => window.privacyBanner?.showPreferences()
 const country = computed(() => {
   const active = countries.value.find(country => country.active)
 
-  if (!active) return
-
-  // Some stores, like mock.shop, return countries without a name
-  const name = active.label || new Intl.DisplayNames([localeProperties.value.language ?? 'en'], { type: 'region' }).of(active.code)
-
-  return `${name} · ${active.currency.split(' ')[0]}`
+  return active ? `${active.label} · ${active.currency.split(' ')[0]}` : undefined
 })
 
 const columns = computed<FooterColumn[]>(() => [{
@@ -82,8 +77,8 @@ const columns = computed<FooterColumn[]>(() => [{
               :aria-label="$t('header.home')"
               class="inline-flex focus-visible:outline-3 outline-inverted/25 rounded-md p-1 -ms-1"
             >
-              <!-- The mark is drawn in the primary color, which is the footer's own background -->
-              <AppLogo class="w-auto h-6 shrink-0 text-inverted [--ui-primary:currentColor]" />
+              <!-- The mark is drawn in the primary color, which is black in this store -->
+              <AppLogo class="w-auto h-6 shrink-0 text-inverted [--ui-primary:var(--ui-secondary)]" />
             </NuxtLink>
 
             <p class="mt-4 max-w-85 text-sm/[1.6]">
@@ -115,7 +110,7 @@ const columns = computed<FooterColumn[]>(() => [{
           icon="i-lucide-globe"
           :label="country ?? $t('localization.title')"
           size="sm"
-          class="-ms-3 sm:ms-0 sm:-me-3 font-normal text-inverted/80 hover:bg-transparent hover:text-inverted active:bg-transparent"
+          class="-ms-3 sm:ms-0 sm:-me-3 font-normal text-inverted/80 hover:bg-default/10 hover:text-inverted active:bg-default/10 data-[state=open]:bg-default/10"
           :ui="{ leadingIcon: 'size-4' }"
         />
       </AppLocaleSelect>

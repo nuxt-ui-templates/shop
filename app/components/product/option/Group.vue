@@ -6,6 +6,8 @@ import type { ProductFormOptionValue } from '~/utils/product-form'
 const props = defineProps<{
   product: ProductFormFieldsFragment
   query?: LocationQuery
+  /** Text options as a tile grid instead of full width cards, to fit the options modal */
+  compact?: boolean
 }>()
 
 const form = useProductForm()
@@ -20,7 +22,7 @@ const kindOf = (option: Option): 'color' | 'image' | 'card' | 'tile' => {
   if (option.values.every(value => value.swatch?.color)) return 'color'
   if (option.values.every(value => value.swatch?.image?.previewImage?.url)) return 'image'
 
-  return option.values.length > 5 ? 'tile' : 'card'
+  return props.compact || option.values.length > 5 ? 'tile' : 'card'
 }
 
 // Single value options still show when another option is choosable, so a "Material: Cotton" isn't lost

@@ -4,20 +4,36 @@ import type { ProductFilter } from '#shopify/storefront'
 import { getSortByValue, parseCollectionParams } from '@shopify/hydrogen'
 
 definePageMeta({
-  validate: route => typeof route.params.handle === 'string'
+  validate: route => typeof route.params.handle === 'string' && ['string', 'undefined'].includes(typeof route.params.type)
 })
 
 const { shopify: { shopName, collection: { perPage } } } = useAppConfig()
 const { params: localization } = useLocalization()
-const localePath = useLocalePath()
 const storefront = useStorefront()
 const search = useRouteSearch()
 const route = useRoute()
 const { t } = useI18n()
 
 const handle = computed(() => route.params.handle as string)
+// A type subdivides the collection, like `/collections/men/tops`
+const type = computed(() => (route.params.type as string | undefined) || undefined)
 
-const { data, error, status } = await useAsyncData(localizedKey('collection', handle), async () => {
+const { data: menu } = await useMenu('main-menu')
+const { data: storeCollections } = await useStoreCollections()
+
+const types = useCollectionTypes(storeCollections, menu)
+const typeCollection = computed(() => type.value ? types.value.find(item => item.handle === type.value) : undefined)
+
+if (type.value && (!typeCollection.value || type.value === handle.value)) {
+  throw createError({
+    status: 404,
+    statusText: `${t('error.notFound')}: ${route.fullPath}`,
+    message: t('error.collection'),
+    fatal: true
+  })
+}
+
+const { data, error, status } = await useAsyncData(localizedKey('collection', handle, type), async () => {
   const dataSearch = search.value
   const params = new URLSearchParams(dataSearch)
   const { filters, sortKey, reverse } = parseCollectionParams(params)
@@ -56,6 +72,11 @@ const { data, error, status } = await useAsyncData(localizedKey('collection', ha
           filters: $filters
         ) {
           ...ProductConnectionFields
+          edges {
+            node {
+              tags
+            }
+          }
           filters {
             ...FilterFields
           }
@@ -68,16 +89,23 @@ const { data, error, status } = await useAsyncData(localizedKey('collection', ha
       ...(before ? { last: perPage, before } : { first: perPage, after: params.get('after') ?? undefined }),
       sortKey,
       reverse,
-      filters: filters as ProductFilter[],
+      filters: [...filters as ProductFilter[], ...(type.value ? [{ tag: type.value }] : [])],
       ...localization.value
     },
     cache: 'long'
   })
 
+  const collection = data?.collection
+
+  // Stores that ignore the tag filter, like mock.shop, still return the whole collection
+  if (collection && type.value) {
+    collection.products.edges = collection.products.edges.filter(({ node }) => node.tags.includes(type.value!))
+  }
+
   return {
     dataSearch,
     currencyCode: data?.localization.country.currency.isoCode,
-    collection: data?.collection
+    collection
   }
 }, {
   watch: [search]
@@ -123,7 +151,7 @@ const sortOptions = computed(() => [
 ])
 
 useSeoMeta({
-  title: () => `${collection.value?.seo?.title ?? collection.value?.title} | ${shopName}`,
+  title: () => [typeCollection.value?.title, collection.value?.seo?.title ?? collection.value?.title, shopName].filter(Boolean).join(' | '),
   description: () => collection.value?.seo?.description ?? collection.value?.description ?? t('seo.description')
 })
 </script>
@@ -135,7 +163,10 @@ useSeoMeta({
       :description="collection?.description"
     />
 
-    <CollectionTabs :current="localePath(`/collections/${handle}`)" />
+    <CollectionTabs
+      :handle="handle"
+      :type="type"
+    />
 
     <CollectionBrowser
       v-if="data && collection"

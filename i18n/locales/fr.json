@@ -256,6 +256,7 @@
     "filters": {
         "title": "Filtres",
         "label": "Filtres et tri",
+        "sort": "Trier",
         "description": "Filtrez et triez les produits.",
         "applied": "Filtres appliqués",
         "close": "Fermer les filtres",

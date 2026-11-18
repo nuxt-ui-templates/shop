@@ -3,7 +3,6 @@ import { getSortByValue, parseCollectionParams } from '@shopify/hydrogen'
 
 const { shopify: { shopName, collection: { perPage } } } = useAppConfig()
 const { params: localization } = useLocalization()
-const localePath = useLocalePath()
 const storefront = useStorefront()
 const search = useRouteSearch()
 const { t } = useI18n()
@@ -94,7 +93,7 @@ useSeoMeta({
       :description="$t('collection.allProducts.description')"
     />
 
-    <CollectionTabs :current="localePath('/collections/all')" />
+    <CollectionTabs handle="all" />
 
     <CollectionBrowser
       v-if="data"

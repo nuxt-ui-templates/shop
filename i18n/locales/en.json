@@ -256,6 +256,7 @@
     "filters": {
         "title": "Filters",
         "label": "Filters & Sort",
+        "sort": "Sort",
         "description": "Filter and sort the products.",
         "applied": "Applied filters",
         "close": "Close filters",

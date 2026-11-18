@@ -66,7 +66,7 @@ const triggers = computed(() => [
         class="rounded-full px-4 gap-2"
         :class="trigger.class"
         :ui="{ leadingIcon: 'size-4' }"
-        :label="$t('filters.label')"
+        :label="filters.length ? $t('filters.label') : $t('filters.sort')"
         @click="trigger.onClick?.()"
       >
         <template

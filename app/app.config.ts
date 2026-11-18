@@ -6,13 +6,16 @@ export default defineAppConfig({
     shopName: 'Nuxt Shopify Demo Store',
 
     collection: {
-      perPage: 12
+      perPage: 12,
+      // Merchandising collections kept out of the category tabs
+      hidden: ['featured', 'frontpage']
     }
   },
 
   ui: {
     colors: {
       primary: 'neutral',
+      secondary: 'green',
       warning: 'amber',
       neutral: 'neutral'
     },
@@ -160,6 +163,12 @@ export default defineAppConfig({
         variant: 'soft' as const,
         size: 'xl' as const,
         class: formWell
+      }, {
+        color: 'neutral' as const,
+        variant: 'soft' as const,
+        size: 'xl' as const,
+        leading: true,
+        class: 'ps-10'
       }],
       defaultVariants: {
         color: 'neutral' as const,
@@ -177,6 +186,12 @@ export default defineAppConfig({
         variant: 'soft' as const,
         size: 'xl' as const,
         class: formWell
+      }, {
+        color: 'neutral' as const,
+        variant: 'soft' as const,
+        size: 'xl' as const,
+        leading: true,
+        class: 'ps-10'
       }],
       defaultVariants: {
         color: 'neutral' as const,
@@ -210,6 +225,12 @@ export default defineAppConfig({
             overlay: 'bg-inverted/42'
           }
         }
+      }
+    },
+
+    drawer: {
+      slots: {
+        overlay: 'bg-inverted/42'
       }
     },
 
@@ -258,6 +279,11 @@ export default defineAppConfig({
         variant: 'ghost' as const,
         class: 'hover:bg-inverted/6 active:bg-inverted/6 data-[state=open]:bg-inverted/6'
       }, {
+        // The boards' soft hover, #ebebeb on white
+        color: 'neutral' as const,
+        variant: 'soft' as const,
+        class: 'hover:bg-inverted/8 active:bg-inverted/8 focus-visible:bg-inverted/8'
+      }, {
         // 40px icon buttons in the header, drawers and modals
         color: 'neutral' as const,
         variant: 'ghost' as const,
@@ -271,7 +297,7 @@ export default defineAppConfig({
         // The quick add bar over product cards
         variant: 'glass' as const,
         block: true,
-        class: 'h-10 bg-default/86 text-[13px]'
+        class: 'h-10 bg-default/86 text-[13px] hover:bg-inverted hover:text-inverted active:bg-inverted active:text-inverted'
       }]
     },
 

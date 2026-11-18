@@ -22,14 +22,19 @@ const props = defineProps<{
       class="absolute inset-0 size-full object-cover transition-transform duration-1200 ease-soft group-hover:scale-103"
     />
 
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 image-scrim"
+    />
+
     <div class="relative">
-      <h2 class="text-4xl/[1.1] font-medium text-highlighted">
+      <h2 class="text-4xl/[1.1] font-medium text-inverted">
         {{ props.title }}
       </h2>
 
       <p
         v-if="props.text"
-        class="mx-auto mt-2 max-w-md text-[15px] text-toned"
+        class="mx-auto mt-2 max-w-md text-[15px] text-inverted"
       >
         {{ props.text }}
       </p>

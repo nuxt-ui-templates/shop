@@ -11,6 +11,8 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   /** The title is the page heading on the product page and a section heading in the options modal */
   heading?: 'h1' | 'h2'
+  /** Drops the stats row and tightens the layout so the options modal fits the screen */
+  compact?: boolean
 }>(), {
   heading: 'h1'
 })
@@ -93,11 +95,15 @@ const openCart = () => {
 
 <template>
   <div class="flex flex-col">
-    <div class="flex-1 px-10 pt-10 pb-8">
+    <div
+      class="flex-1 px-10"
+      :class="props.compact ? 'pt-8 pb-6' : 'pt-10 pb-8'"
+    >
       <div class="text-center">
         <component
           :is="props.heading"
-          class="text-4xl font-medium text-highlighted sm:text-[40px]/[1.1]"
+          class="font-medium text-highlighted"
+          :class="props.compact ? 'text-3xl' : 'text-4xl sm:text-[40px]/[1.1]'"
         >
           {{ props.product.title }}
         </component>
@@ -130,6 +136,7 @@ const openCart = () => {
       </div>
 
       <dl
+        v-if="!props.compact"
         class="mt-9 mb-10 grid text-center"
         :class="['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][stats.length - 1]"
       >
@@ -161,6 +168,8 @@ const openCart = () => {
       <ProductOptionGroup
         :product="props.product"
         :query="props.query"
+        :compact="props.compact"
+        :class="{ 'mt-8': props.compact }"
       />
 
       <p
@@ -175,7 +184,10 @@ const openCart = () => {
         {{ availability.label }}
       </p>
 
-      <div class="my-8 flex items-center justify-between border-y border-default py-4">
+      <div
+        class="flex items-center justify-between border-y border-default py-4"
+        :class="props.compact ? 'mt-6 max-sm:hidden' : 'my-8'"
+      >
         <label
           :for="id"
           class="text-[15px] font-medium"

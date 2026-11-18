@@ -50,7 +50,7 @@ const navigate = (next: string) => navigateTo(`${route.path}${next}`, { replace:
 
     <USlideover
       v-model:open="open"
-      :title="$t('filters.label')"
+      :title="filters.length ? $t('filters.label') : $t('filters.sort')"
       :description="$t('filters.description')"
       :ui="{ content: 'sm:max-w-120' }"
     >

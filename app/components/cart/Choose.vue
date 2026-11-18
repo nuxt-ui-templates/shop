@@ -43,8 +43,12 @@ watch(open, () => {
     v-model:open="open"
     :title="$t('product.options.title')"
     :description="$t('product.options.description')"
+    :close="{ variant: 'glass' }"
     :ui="{
-      content: 'max-w-5xl',
+      content: 'max-w-5xl divide-y-0',
+      header: 'p-0 sm:p-0 min-h-0',
+      wrapper: 'sr-only',
+      close: 'z-10',
       body: 'p-0 sm:p-0'
     }"
   >
@@ -66,13 +70,14 @@ watch(open, () => {
           <ProductGallery
             :product="data"
             sizes="xs:100vw sm:100vw md:100vw lg:50vw xl:50vw 2xl:50vw"
-            class="h-80 sm:h-105 lg:h-auto lg:min-h-140"
+            class="h-48 sm:h-105 lg:h-auto lg:min-h-140"
           />
 
           <ProductConfigurator
             :product="data"
             :loading="status === 'pending'"
             heading="h2"
+            compact
             @submit="open = false"
           />
         </div>

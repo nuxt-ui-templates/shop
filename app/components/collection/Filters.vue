@@ -144,7 +144,7 @@ const control = 'size-5 shrink-0 cursor-pointer appearance-none border border-(-
         :id="`${id}-title`"
         class="flex-1 text-xl font-medium"
       >
-        {{ $t('filters.label') }}
+        {{ filters.length ? $t('filters.label') : $t('filters.sort') }}
       </h2>
 
       <ULink

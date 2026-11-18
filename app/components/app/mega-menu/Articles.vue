@@ -54,7 +54,7 @@ const links = computed(() => [
         v-for="index in 3"
         :key="index"
       >
-        <USkeleton class="h-56 rounded-lg" />
+        <USkeleton class="h-64 rounded-lg" />
       </li>
     </ul>
 
@@ -68,7 +68,7 @@ const links = computed(() => [
       >
         <NuxtLink
           :to="localePath(`/blogs/${props.item.handle}/${article.handle}`)"
-          class="group flex h-full flex-col rounded-lg bg-elevated p-7"
+          class="group flex h-64 flex-col rounded-lg bg-elevated p-7"
         >
           <NuxtTime
             :datetime="article.publishedAt"
@@ -79,7 +79,7 @@ const links = computed(() => [
             class="text-[13px] text-muted"
           />
 
-          <span class="mt-3 text-[19px]/[1.3] font-medium">
+          <span class="mt-3 line-clamp-2 text-[19px]/[1.3] font-medium">
             {{ article.title }}
           </span>
 

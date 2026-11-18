@@ -5,13 +5,8 @@ const { data: items } = await useMenu('main-menu')
 
 const localePath = useLocalePath()
 
-const route = useRoute()
-
 // The value of the open mega menu item, empty when it is closed
 const active = ref('')
-
-// A page sets `definePageMeta({ transparentHeader: true })` to lay the header over its hero
-const transparent = computed(() => !!route.meta.transparentHeader && !active.value)
 
 const toNavigation = (item: MenuItem): NavigationMenuItem => ({
   label: item.label,
@@ -24,9 +19,8 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
 
 <template>
   <UHeader
-    :class="{ 'absolute inset-x-0': route.meta.transparentHeader }"
     :ui="{
-      root: ['border-none transition-colors duration-300', transparent ? 'bg-transparent backdrop-blur-none' : active ? 'bg-default' : 'bg-default/94 backdrop-blur-md'],
+      root: 'border-none bg-default backdrop-blur-none',
       container: 'max-w-none',
       left: 'flex-1',
       right: 'flex-1 gap-0.5',
@@ -40,8 +34,11 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
         :aria-label="$t('header.home')"
         class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
       >
-        <AppLogo class="w-auto h-6 shrink-0" />
+        <!-- The mark is drawn in the primary color, which is black in this store -->
+        <AppLogo class="w-auto h-6 shrink-0 [--ui-primary:var(--ui-secondary)]" />
       </NuxtLink>
+
+      <AppTemplateMenu />
     </template>
 
     <AppMegaMenu
@@ -52,6 +49,7 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
     <template #right>
       <SearchModal />
 
+      <!-- On phones the footer holds the country and language settings, which leaves room for the template menu -->
       <AppLocaleSelect>
         <UButton
           color="neutral"
@@ -59,6 +57,7 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
           icon="i-lucide-globe"
           square
           :aria-label="$t('localization.title')"
+          class="max-sm:hidden"
         />
       </AppLocaleSelect>
 

@@ -5,6 +5,19 @@
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
 
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* The Nuxt green of the other templates, used by the logo and the template menu */
+  --color-green-50: #EFFDF5;
+  --color-green-100: #D9FBE8;
+  --color-green-200: #B3F5D1;
+  --color-green-300: #75EDAE;
+  --color-green-400: #00DC82;
+  --color-green-500: #00C16A;
+  --color-green-600: #00A155;
+  --color-green-700: #007F45;
+  --color-green-800: #016538;
+  --color-green-900: #0A5331;
+  --color-green-950: #052E16;
 }
 
 :root {
@@ -54,4 +67,9 @@
   &:hover {
     text-decoration-line: underline;
   }
+}
+
+/* Darkens the top of a photo so white titles stay readable on light images */
+@utility image-scrim {
+  background-image: linear-gradient(to bottom, color-mix(in oklab, var(--ui-bg-inverted) 45%, transparent), transparent 60%);
 }

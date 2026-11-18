@@ -41,6 +41,7 @@ watch(() => route.fullPath, () => {
       <AppMegaMenuProducts
         v-if="item.menu.kind === 'collection' || item.menu.kind === 'products'"
         :item="item.menu"
+        :menu="props.items"
       />
 
       <AppMegaMenuCollections

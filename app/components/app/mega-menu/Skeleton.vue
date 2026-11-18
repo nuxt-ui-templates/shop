@@ -14,8 +14,8 @@ withDefaults(defineProps<{
       class="flex flex-col items-center"
     >
       <USkeleton class="aspect-4/3 w-full rounded-lg" />
-      <USkeleton class="mt-4 h-4 w-1/2" />
-      <USkeleton class="mt-2.5 h-3.5 w-1/3" />
+      <USkeleton class="mt-3.5 h-lh w-1/2 text-[17px]/[1.25]" />
+      <USkeleton class="mt-1.5 h-lh w-1/3 text-sm" />
     </li>
   </ul>
 </template>
