@@ -138,13 +138,12 @@ onMounted(() => {
           />
 
           <UButton
-            color="neutral"
-            variant="ghost"
+            color="error"
+            variant="soft"
             size="xl"
             block
             icon="i-lucide-log-out"
             :label="$t('account.logout')"
-            class="text-muted hover:text-highlighted"
             @click="logout()"
           />
         </div>

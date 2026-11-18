@@ -40,12 +40,11 @@ const addresses = computed(() => [...props.addresses].sort((a, b) =>
       </div>
 
       <UButton
-        size="xl"
+        size="lg"
         icon="i-lucide-plus"
         :label="$t('account.addresses.add')"
         :aria-expanded="form === true"
         aria-controls="account-address-form"
-        class="px-5"
         @click="form = true"
       />
     </div>

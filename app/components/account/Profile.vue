@@ -73,7 +73,7 @@ watch(() => props.customer, reset, { immediate: true })
 
 <template>
   <section>
-    <div class="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <h2 class="text-2xl/[1.25] font-medium text-highlighted">
         {{ $t('account.profile.title') }}
       </h2>
@@ -82,10 +82,9 @@ watch(() => props.customer, reset, { immediate: true })
         v-if="!editing"
         color="neutral"
         variant="soft"
-        size="xl"
+        size="lg"
         icon="i-lucide-pencil"
         :label="$t('account.profile.edit')"
-        class="px-4.5"
         @click="edit"
       />
     </div>

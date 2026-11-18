@@ -35,7 +35,8 @@ if (error.value?.status === 401) {
 const name = computed(() => [customer.value?.firstName, customer.value?.lastName].filter(Boolean).join(' '))
 
 const links = computed<NavigationMenuItem[]>(() => [
-  { label: t('account.orders.title'), to: localePath('/account/orders') },
+  // Stays selected on an order's page
+  { label: t('account.orders.title'), to: localePath('/account/orders'), active: route.path.startsWith(localePath('/account/orders')) },
   { label: t('account.profile.title'), to: localePath('/account/profile') },
   { label: t('account.addresses.title'), to: localePath('/account/addresses') }
 ])
@@ -58,12 +59,11 @@ useSeoMeta({
       >
         <UButton
           type="submit"
-          color="neutral"
-          variant="ghost"
-          size="lg"
+          color="error"
+          variant="soft"
+          size="sm"
           icon="i-lucide-log-out"
           :label="$t('account.logout')"
-          class="h-9 px-3.5 text-muted hover:text-highlighted"
         />
       </form>
     </UPageHeader>

@@ -108,10 +108,9 @@ useSeoMeta({
         target="_blank"
         color="neutral"
         variant="soft"
-        size="xl"
+        size="lg"
         :label="$t('account.orders.detail.manage')"
         trailing-icon="i-lucide-arrow-up-right"
-        class="px-4.5"
       />
     </div>
 
