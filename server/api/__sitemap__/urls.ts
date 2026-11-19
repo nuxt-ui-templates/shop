@@ -89,6 +89,8 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
   ].map(entry => ({ ...entry, _i18nTransform: true }))
 }, {
   name: 'sitemap-store-urls',
+  // Shared between instances on Vercel, see `nuxt.config.ts`, so a cold one doesn't walk the whole catalog again
+  base: 'storefront-cache',
   maxAge: 60 * 60,
   getKey: () => 'all'
 })

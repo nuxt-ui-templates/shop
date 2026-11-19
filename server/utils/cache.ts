@@ -1,23 +1,15 @@
 import { getCache, invalidateByTag } from '@vercel/functions'
 
 // The homepage of each market and the catalog look the same for every visitor, so the CDN caches them. The cart and
-// the customer load in the browser there. The market prefix of these sections is loose, a URL with an unknown one
-// renders the 404 page
+// the customer load in the browser there. The market prefix of these sections is loose like their `/*/products/**`
+// ISR rules in `modules/cache.ts`, which would take one rule per market and section otherwise. A URL with an unknown
+// prefix renders the 404 page
 const SECTION = /^(?:\/(?!api\/|_)[^/]+)?\/(products|collections|pages|policies|blogs)(?=\/|$)(?:\/([^/]+))?(?:\/([^/]+))?/
-
-// Product links in a rendered page, so a product's change reaches the cards and the menus that show it
-const PRODUCT_LINK = /href="(?:\/[a-z]{2}-[a-z]{2})?\/products\/([^"?#/]+)/g
 
 // A cached page has at most 128 tags
 const MAX_TAGS = 128
 
-let markets: Set<string> | undefined
-
-const isMarketHome = (pathname: string) => {
-  markets ??= new Set(useRuntimeConfig().public.i18n.locales.map(locale => `/${(locale as { code: string }).code}`))
-
-  return pathname === '/' || markets.has(pathname.replace(/\/$/, ''))
-}
+const isMarketHome = (pathname: string) => pathname === '/' || getMarketCodes().has(pathname.slice(1).replace(/\/$/, ''))
 
 export const isCachedPage = (pathname: string) => isMarketHome(pathname) || SECTION.test(pathname)
 
@@ -37,7 +29,14 @@ export const getPageCacheTags = (pathname: string) => {
   return ['all', 'content']
 }
 
-export const getLinkedProductTags = (html: string) => [...html.matchAll(PRODUCT_LINK)].map(([, handle]) => `product-${handle}`)
+let productLink: RegExp | undefined
+
+// The product links of a rendered page, so a product's change reaches the cards and the menus that show it
+export const getLinkedProductTags = (html: string) => {
+  productLink ??= new RegExp(`href="(?:/(?:${[...getMarketCodes()].join('|')}))?/products/([^"?#/]+)`, 'g')
+
+  return [...html.matchAll(productLink)].map(([, handle]) => `product-${handle}`)
+}
 
 // A tag has at most 256 bytes and no comma, which separates the tags of the header
 export const limitCacheTags = (tags: Iterable<string>) => [...new Set(tags)]

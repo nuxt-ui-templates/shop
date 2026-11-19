@@ -4,7 +4,13 @@ import { parseURL } from 'ufo'
 // Links to `/collections` from Shopify, like menus or emails, land on every product of the market.
 export default defineEventHandler((event) => {
   const { pathname, search } = parseURL(event.path)
-  const match = pathname.match(/^(\/[a-z]{2}(?:-[a-z]{2})?)?\/collections\/?$/)
+  const match = pathname.match(/^(?:\/([^/]+))?\/collections\/?$/)
 
-  if (match) return sendRedirect(event, `${match[1] ?? ''}/collections/all${search}`, 301)
+  if (!match) return
+
+  const [, market] = match
+
+  if (market && !getMarketCodes().has(market)) return
+
+  return sendRedirect(event, `${market ? `/${market}` : ''}/collections/all${search}`, 301)
 })
