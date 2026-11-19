@@ -86,6 +86,13 @@ const availability = computed(() => {
 
 const stepper = { color: 'neutral', variant: 'soft', class: 'size-9 justify-center rounded-full' } as const
 
+const quantityInput = useTemplateRef('quantityInput')
+
+// Set on the `<input>` alone: the `readonly` prop would also disable the steppers and the arrow keys
+onMounted(() => {
+  if (quantityInput.value?.inputRef) quantityInput.value.inputRef.readOnly = true
+})
+
 const openCart = () => {
   open.value = true
 
@@ -217,11 +224,11 @@ const openCart = () => {
 
           <UInputNumber
             :id="id"
+            ref="quantityInput"
             v-model="quantity"
             :min="1"
             :max="maxQuantity"
             :focus-on-change="false"
-            :format-options="{ maximumFractionDigits: 0 }"
             variant="none"
             increment-icon="i-lucide-plus"
             decrement-icon="i-lucide-minus"
