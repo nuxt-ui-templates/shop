@@ -52,11 +52,13 @@ const errorId = useId()
         <UBadge
           as="form"
           v-bind="formProps()"
-          color="neutral"
+          :color="discount.applicable ? 'success' : 'error'"
           variant="soft"
+          :icon="discount.applicable ? 'i-lucide-tag' : 'i-lucide-circle-alert'"
           :label="discount.code"
-          class="h-7 ps-3 pe-1 py-0 text-[13px] transition-opacity"
+          class="h-7 ps-2.5 pe-1 py-0 gap-1.5 text-[13px] font-semibold transition-opacity"
           :class="{ 'opacity-50': pending.has(discount.code) }"
+          :ui="{ leadingIcon: 'size-3.5' }"
         >
           <template #trailing>
             <input
@@ -67,31 +69,33 @@ const errorId = useId()
             <UButton
               type="submit"
               v-bind="register('discount-remove')"
-              color="neutral"
+              :color="discount.applicable ? 'success' : 'error'"
               variant="ghost"
               icon="i-lucide-x"
               square
-              class="size-5.5 justify-center rounded-full text-muted"
+              class="size-5.5 justify-center rounded-full"
               :ui="{ leadingIcon: 'size-3' }"
               :aria-label="$t('cart.discount.remove', { code: discount.code })"
-              :aria-describedby="errorOf(discount.code) ? `${errorId}-${index}` : undefined"
+              :aria-describedby="discount.applicable && !errorOf(discount.code) ? undefined : `${errorId}-${index}`"
             />
           </template>
         </UBadge>
 
         <span
-          :class="discount.applicable ? 'sr-only' : 'text-muted'"
+          v-if="discount.applicable && !errorOf(discount.code)"
+          class="sr-only"
         >
-          {{ discount.applicable ? $t('cart.discount.applied') : $t('cart.discount.notApplicable') }}
+          {{ $t('cart.discount.applied') }}
         </span>
 
+        <!-- Shopify's own reason, like an unknown code, when it gives one -->
         <p
-          v-if="errorOf(discount.code)"
+          v-else
           :id="`${errorId}-${index}`"
           role="alert"
-          class="basis-full text-error"
+          class="text-error"
         >
-          {{ errorOf(discount.code) }}
+          {{ errorOf(discount.code) ?? $t('cart.discount.notApplicable') }}
         </p>
       </li>
     </ul>
