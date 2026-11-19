@@ -119,6 +119,32 @@ const breadcrumb = computed(() => {
   return trail.length > 2 ? trail : [trail[0]!, { label: $t('breadcrumb.products'), to: localePath('/collections/all') }, trail[1]!]
 })
 
+// Escape goes back to where the visitor came from, so the collection comes back with its pages and scroll position.
+// A product opened from another site or a new tab goes up the breadcrumb instead
+const back = () => {
+  if (typeof router.options.history.state.back === 'string') return router.back()
+
+  const parent = breadcrumb.value.at(-2)
+
+  return navigateTo(parent && 'to' in parent ? parent.to : localePath('/collections/all'))
+}
+
+// Open overlays, like the cart, the search or a mega menu panel, close on Escape from a listener that runs after this
+// one and ignores a prevented event, which the shortcut prevents. So the shortcut steps aside while one is open,
+// checked before any listener sees the key. A held key goes back only once
+const skipEscape = ref(false)
+
+const checkEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    skipEscape.value = event.repeat || !!document.querySelector('[data-dismissable-layer]:not([data-state="closed"])')
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', checkEscape, { capture: true }))
+onBeforeUnmount(() => window.removeEventListener('keydown', checkEscape, { capture: true }))
+
+defineShortcuts(computed(() => ({ escape: !skipEscape.value && back })))
+
 const absolute = useAbsoluteUrl()
 
 // The price and the stock of the variant in the URL, so agents and rich results don't have to read them off the page
