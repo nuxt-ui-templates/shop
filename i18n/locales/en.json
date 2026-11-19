@@ -201,7 +201,7 @@
   },
   "pagination": {
     "previous": "Load previous",
-    "next": "Load next"
+    "next": "Load more"
   },
   "price": {
     "from": "from",
