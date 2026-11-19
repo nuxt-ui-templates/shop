@@ -125,7 +125,7 @@ products/delete      collections/delete
 
 Then set `NUXT_SHOPIFY_WEBHOOK_SECRET` to the key shown below the list of webhooks, which Shopify signs them with. For webhooks an app subscribes to, it's the app's client secret instead. The variable is read when the app is built, so redeploy after setting it.
 
-A product's webhook purges its page and every page that links to it, like the collections, the homepage and the product recommendations. A product or collection that's created or deleted also purges every collection and the homepage. Each webhook empties the Storefront API cache too, which is shared between instances through Vercel's runtime cache, so the pages are rendered again from fresh data.
+A product's webhook purges its page and every page that shows it, like the collections, the homepage and the product recommendations. A product or collection that's created or deleted also purges every collection and the homepage. The Storefront API responses that contain it are purged at the same time. On Vercel they're kept in the runtime cache, which every instance shares, so the pages are rendered again from fresh data.
 
 Shopify sends no webhook for pages, blog posts, policies or menus. Pages, blog posts and policies are rendered again every hour. To purge anything else, set `NUXT_REVALIDATE_SECRET` and call `/api/revalidate` with up to 16 tags, like `product-<handle>`, `collection-<handle>`, `content` or `all` for every page:
 

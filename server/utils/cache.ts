@@ -39,7 +39,10 @@ export const getPageCacheTags = (pathname: string) => {
 
 export const getLinkedProductTags = (html: string) => [...html.matchAll(PRODUCT_LINK)].map(([, handle]) => `product-${handle}`)
 
-export const limitCacheTags = (tags: Iterable<string>) => [...new Set(tags)].filter(tag => tag && !tag.includes(',')).slice(0, MAX_TAGS)
+// A tag has at most 256 bytes and no comma, which separates the tags of the header
+export const limitCacheTags = (tags: Iterable<string>) => [...new Set(tags)]
+  .filter(tag => tag && !tag.includes(',') && Buffer.byteLength(tag) <= 256)
+  .slice(0, MAX_TAGS)
 
 // The numeric part of a GID, which is the `id` of a webhook payload
 const toNumericId = (value: unknown) => String(value ?? '').match(/(\d+)$/)?.[1]
