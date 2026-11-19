@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { localHttps } from '@shopify/hydrogen/vite'
 
 const httpsPlugin = localHttps({
@@ -233,13 +234,12 @@ export default defineNuxtConfig({
         mock: mock && (mockCatalog || true),
 
         // Pages purged by a webhook are rendered again on any instance, so the Storefront API responses they read are
-        // shared through Vercel's runtime cache, which a purge empties everywhere at once
+        // shared through Vercel's runtime cache, tagged like the pages so a webhook purges both
         ...isr && {
           cache: {
             server: {
-              driver: 'vercel-runtime-cache',
-              base: 'storefront',
-              tags: ['storefront']
+              driver: fileURLToPath(new URL('./server/storage/storefront-cache.ts', import.meta.url)),
+              base: 'storefront'
             }
           }
         }

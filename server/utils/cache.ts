@@ -1,4 +1,4 @@
-import { invalidateByTag } from '@vercel/functions'
+import { getCache, invalidateByTag } from '@vercel/functions'
 
 // The homepage of each market and the catalog look the same for every visitor, so the CDN caches them. The cart and
 // the customer load in the browser there. The market prefix of these sections is loose, a URL with an unknown one
@@ -64,10 +64,16 @@ export const getWebhookCacheTags = (topic: string, payload: { id?: unknown, admi
   return []
 }
 
-// The Storefront API cache has no tags of its own, so it's emptied before the pages are purged. Otherwise the pages
-// would be rendered again from the data that just changed
+// The Storefront API responses go first, otherwise the pages would be rendered again from the data that just changed.
+// In Vercel's runtime cache, they carry the same tags as the pages, see `server/storage/storefront-cache.ts`. In memory,
+// on other hosts, the whole cache of the instance is emptied
 export const purgeCache = async (tags: string[]) => {
-  await useStorage('storefront-cache').clear()
+  if (!tags.length) return
 
-  if (tags.length) await invalidateByTag(tags)
+  const storage = useStorage('storefront-cache')
+
+  if (storage.getMount('').driver.name === 'storefront-runtime-cache') await getCache().expireTag(tags)
+  else await storage.clear()
+
+  await invalidateByTag(tags)
 }
