@@ -43,6 +43,8 @@ if (!product.value) {
   })
 }
 
+useCacheTags([product.value.id])
+
 const { data: recommendations } = await useStorefrontData(localizedKey('product-recommendations', handle), PRODUCT_RECOMMENDATIONS_QUERY, {
   variables: computed(() => productRecommendationsVariables(handle.value, localization.value)),
   transform: data => data?.productRecommendations,

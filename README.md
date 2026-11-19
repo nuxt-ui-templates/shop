@@ -113,7 +113,27 @@ Every product, collection, page, policy and article is also available as markdow
 
 ### Caching and prefetching
 
-Product, collection, page, policy and blog pages are cached on the CDN for a minute and refreshed in the background. Visitors with a cart or signed in to their account always get a fresh page. The rules live in `server/plugins/cache.ts`.
+The homepage of each market and the product, collection, page, policy and blog pages are the same HTML for every visitor, so the CDN caches them. Their cookies never reach the server: the cart count and the account menu load in the browser. The rules live in `server/plugins/cache.ts`.
+
+On Vercel, these pages are cached with ISR until Shopify sends a webhook for what they show. In your Shopify admin, under **Settings > Notifications > Webhooks**, create a JSON webhook to `https://your-domain.com/api/webhooks/shopify` for each of these topics:
+
+```text
+products/create      collections/create
+products/update      collections/update
+products/delete      collections/delete
+```
+
+Then set `NUXT_SHOPIFY_WEBHOOK_SECRET` to the key shown below the list of webhooks, which Shopify signs them with. For webhooks an app subscribes to, it's the app's client secret instead. The variable is read when the app is built, so redeploy after setting it.
+
+A product's webhook purges its page and every page that links to it, like the collections, the homepage and the product recommendations. A product or collection that's created or deleted also purges every collection and the homepage. Each webhook empties the Storefront API cache too, which is shared between instances through Vercel's runtime cache, so the pages are rendered again from fresh data.
+
+Shopify sends no webhook for pages, blog posts, policies or menus. Pages, blog posts and policies are rendered again every hour. To purge anything else, set `NUXT_REVALIDATE_SECRET` and call `/api/revalidate` with up to 16 tags, like `product-<handle>`, `collection-<handle>`, `content` or `all` for every page:
+
+```bash
+curl -X POST "https://your-domain.com/api/revalidate?tag=all" -H "Authorization: Bearer $NUXT_REVALIDATE_SECRET"
+```
+
+Without a webhook secret, on another host or on mock.shop, the pages are cached on the CDN for a minute and refreshed in the background instead.
 
 When a visitor hovers, focuses or touches a link to a product or a collection, `app/plugins/prefetch.client.ts` runs that page's Storefront API queries ahead of the click. Both the plugin and the pages read these queries from `app/utils/page-data.ts`. Change a page's query in that file so the prefetch keeps matching what the page requests.
 

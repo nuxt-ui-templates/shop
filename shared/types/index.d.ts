@@ -13,4 +13,11 @@ declare module 'nuxt/schema' {
   }
 }
 
+declare module 'h3' {
+  interface H3EventContext {
+    /** The Vercel cache tags of a page the CDN caches, see `server/plugins/cache.ts` */
+    cacheTags?: Set<string>
+  }
+}
+
 export {}

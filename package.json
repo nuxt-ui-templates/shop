@@ -23,6 +23,7 @@
     "@nuxtjs/shopify": "^2.1.2",
     "@nuxtjs/sitemap": "^9.1.0",
     "@shopify/hydrogen": "^2026.10.3",
+    "@vercel/functions": "^3.11.3",
     "node-html-markdown": "^2.0.0",
     "nuxt": "^4.6.4",
     "nuxt-agent-discovery": "^0.8.2",

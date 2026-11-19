@@ -9,14 +9,11 @@ const { shopify: { shopName } } = useAppConfig()
 const { t, localeProperties } = useI18n()
 const route = useRoute()
 
-// Fetched on the server once a cart exists, so the header renders its count, while pages for visitors without
-// one stay cacheable. Never during hydration: a page the CDN cached for someone else has no cart in its payload,
-// and `CartProvider` loads the cart itself once mounted when it gets none
-const cartId = useCookie('cart')
-
+// Only the cart page renders the cart on the server. Every other page is the same for every visitor, so the CDN can
+// cache it, and `CartProvider` loads the cart itself once mounted when it gets none
 const { data: cart } = await useFetch<CartGetData<CartDataFromHandlers<CartServerHandlers>>>('/api/cart', {
   key: 'cart',
-  immediate: !!route.meta.cart || (import.meta.server && !!cartId.value)
+  immediate: !!route.meta.cart
 })
 
 if (import.meta.server && route.meta.cart) useResponseHeader('cache-control').value = 'private, no-store'
