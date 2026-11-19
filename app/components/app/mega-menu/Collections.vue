@@ -34,7 +34,7 @@ const { data } = useStorefrontData(localizedKey('mega-menu', 'collections'), `#g
 const types = useCollectionTypes(data, () => props.menu)
 
 // Collections with an image come first, so the tiles are not empty when a few of them have none
-const sorted = computed(() => [...types.value].sort((a, b) => Number(!!b.image) - Number(!!a.image)))
+const sorted = computed(() => sortByMenu(types.value, props.menu).sort((a, b) => Number(!!b.image) - Number(!!a.image)))
 
 const tiles = computed(() => sorted.value.slice(0, 6))
 
@@ -46,7 +46,12 @@ const links = computed(() => {
     { label: t('megaMenu.allProducts'), to: localePath('/collections/all') }
   ]
 
-  if (props.item.children.length) return [...base, ...props.item.children]
+  // Sub-items shown as tiles are not repeated
+  if (props.item.children.length) {
+    return [...base, ...props.item.children
+      .filter(child => !tiles.value.some(collection => child.kind === 'collection' && collection.handle === child.handle))
+      .map(({ label, to }) => ({ label, to }))]
+  }
 
   return [...base, ...sorted.value.slice(6).map(collection => ({
     label: collection.title,

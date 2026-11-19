@@ -31,13 +31,15 @@ const { data: menu } = await useMenu('main-menu')
 
 // Departments already have their own menu item and hidden collections only merchandise the home page
 const types = useCollectionTypes(collections, menu)
+
+const sorted = computed(() => sortByMenu(types.value, menu.value))
 </script>
 
 <template>
   <!-- Collection images come in any ratio: a 4:3 frame crops portrait and landscape ones about as much, a bit above center to keep faces -->
   <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
     <NuxtLink
-      v-for="(collection, index) in types"
+      v-for="(collection, index) in sorted"
       :key="collection.id"
       :to="localePath(`/collections/${collection.handle}`)"
       class="group block"

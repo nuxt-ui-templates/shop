@@ -40,6 +40,18 @@ export const useCollectionTypes = <T extends CollectionLink>(
 }
 
 /**
+ * Collections in the order of the sub-items the merchant nested under the Collections item of the main menu,
+ * the others after them in the order of the API, which has no manual sort
+ */
+export const sortByMenu = <T extends CollectionLink>(collections: T[], menu?: MenuItem[] | null) => {
+  const order = menu?.find(item => item.kind === 'collections')?.children.flatMap(child => child.kind === 'collection' && child.handle ? [child.handle] : []) ?? []
+
+  const rank = (collection: T) => order.includes(collection.handle) ? order.indexOf(collection.handle) : order.length
+
+  return [...collections].sort((a, b) => rank(a) - rank(b))
+}
+
+/**
  * The tags a department's products carry, which tell what types it has, like Shoes in Men but not in Women.
  * Stores with a tag filter in Search & Discovery list them in the filter values, so one product is enough.
  * Otherwise, like on mock.shop, they are read from up to 250 products. Without a handle nothing is fetched.
