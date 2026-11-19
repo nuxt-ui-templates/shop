@@ -159,6 +159,7 @@
       }
     },
     "cancel": "Annuler",
+    "invalidEmail": "Saisissez une adresse e-mail valide",
     "addresses": {
       "title": "Adresses",
       "description": "Gérez les adresses enregistrées dans votre compte",

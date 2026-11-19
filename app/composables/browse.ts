@@ -1,8 +1,7 @@
 import type { ProductFilter } from '@shopify/hydrogen'
 
-import { formatMoney, getFilterRemovalUrl, getSearchResultUrl, getSortByValue, isFilterInputActive, normalizeCollectionSearch, parseCollectionParams } from '@shopify/hydrogen'
+import { formatMoney, getFilterRemovalUrl, getSearchResultUrl, getSortByValue, isFilterInputActive, parseCollectionParams } from '@shopify/hydrogen'
 import { useCollection } from '@shopify/hydrogen/vue'
-import { parseURL } from 'ufo'
 
 export interface BrowseOptions {
   filters: FilterFieldsFragment[]
@@ -65,42 +64,7 @@ export const useDepartmentTags = (handle: MaybeRefOrGetter<string | undefined>, 
 
     if (!value) return []
 
-    const variables = { handle: value, ...localization.value }
-
-    const { data } = await storefront.request(`#graphql
-      query FetchDepartmentFilters($handle: String!, $language: LanguageCode, $country: CountryCode)
-      @inContext(language: $language, country: $country) {
-        collection(handle: $handle) {
-          products(first: 1) {
-            filters {
-              id
-              values {
-                input
-              }
-            }
-          }
-        }
-      }
-    `, { variables, cache: 'long' })
-
-    const tagFilter = data?.collection?.products.filters.find(filter => filter.id === 'filter.p.tag')
-
-    if (tagFilter) return tagFilter.values.flatMap(item => (JSON.parse(String(item.input)) as { tag?: string }).tag ?? [])
-
-    const { data: tagged } = await storefront.request(`#graphql
-      query FetchDepartmentTags($handle: String!, $language: LanguageCode, $country: CountryCode)
-      @inContext(language: $language, country: $country) {
-        collection(handle: $handle) {
-          products(first: 250) {
-            nodes {
-              tags
-            }
-          }
-        }
-      }
-    `, { variables, cache: 'long' })
-
-    return [...new Set(tagged?.collection?.products.nodes.flatMap(product => product.tags))]
+    return loadDepartmentTags(storefront, value, localization.value)
   }, {
     lazy: options.lazy,
     getCachedData: keepCachedData,
@@ -122,17 +86,7 @@ export const departmentLinks = (item: MenuItem, types: CollectionLink[], tags: s
 export const useStoreCollections = async () => {
   const { params: localization } = useLocalization()
 
-  return await useStorefrontData(localizedKey('store-collections'), `#graphql
-    query FetchStoreCollections($language: LanguageCode, $country: CountryCode)
-    @inContext(language: $language, country: $country) {
-      collections(first: 50) {
-        nodes {
-          handle
-          title
-        }
-      }
-    }
-  `, {
+  return await useStorefrontData(localizedKey('store-collections'), STORE_COLLECTIONS_QUERY, {
     variables: localization,
     transform: data => data.collections.nodes,
     cache: 'long'
@@ -142,7 +96,7 @@ export const useStoreCollections = async () => {
 export const useRouteSearch = () => {
   const route = useRoute()
 
-  return computed(() => normalizeCollectionSearch(parseURL(route.fullPath).search))
+  return computed(() => collectionSearch(route.fullPath))
 }
 
 /**
