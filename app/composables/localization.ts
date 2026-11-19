@@ -34,6 +34,13 @@ export const useLocalization = () => {
   }
 }
 
+// The cart API, discount links and the customer account login have no market in their URL, they read it from
+// this cookie in `server/plugins/market.ts`
+export const useMarketCookie = () => useCookie<Locale | undefined>('market', {
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax'
+})
+
 const useLocalizations = async () => {
   const { params } = useLocalization()
 
@@ -64,7 +71,8 @@ const useLocalizations = async () => {
 export const useLocaleSelect = async () => {
   const { getLanguage, getCountry } = useLocalization()
   const switchLocalePath = useSwitchLocalePath()
-  const { locale, locales, setLocaleCookie } = useI18n()
+  const { locale, locales } = useI18n()
+  const market = useMarketCookie()
   const cartId = useCart(state => state.data.id)
   const storefront = useStorefront()
 
@@ -115,7 +123,7 @@ export const useLocaleSelect = async () => {
   })
 
   const select = async (locale: Locale) => {
-    setLocaleCookie(locale)
+    market.value = locale
 
     if (cartId.value) {
       await storefront.request(`#graphql
