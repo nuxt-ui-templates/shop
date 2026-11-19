@@ -75,6 +75,13 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
       <CartModal />
     </template>
 
+    <template #toggle="{ open, toggle }">
+      <AppMenuToggle
+        :open="open"
+        @click="toggle"
+      />
+    </template>
+
     <template #body>
       <UNavigationMenu
         :items="mobileItems"
