@@ -202,23 +202,25 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
       :on-select="select"
     >
       <!-- The buy panel stays pinned beside the page while the gallery, the details and the recommendations scroll -->
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_auto_1fr]">
-        <!-- A row of its own above the photos, so the gallery and the buy panel still end at the bottom of the window -->
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_1fr]">
+        <!-- A row above the photos on smaller screens, laid over the top of the gallery on desktop. Its own transition
+        layer, so the image growing from the card doesn't cover it until the end -->
         <UBreadcrumb
           :items="breadcrumb"
           color="neutral"
           separator-icon="i-lucide-slash"
-          class="flex h-14 items-center px-6 lg:col-start-1 lg:row-start-1"
+          class="flex h-14 items-center px-6 [view-transition-name:product-breadcrumb] lg:z-10 lg:col-start-1 lg:row-start-1 lg:h-auto lg:self-start lg:px-10 lg:pt-8"
+          :ui="{ link: 'lg:text-default' }"
         />
 
         <ProductGallery
           :product="product"
-          class="h-105 sm:h-140 lg:col-start-1 lg:row-start-2 lg:h-[calc(100vh-var(--ui-header-height)-3.5rem)] lg:min-h-146"
+          class="h-105 sm:h-140 lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
         />
 
         <aside
           :aria-label="$t('product.configure', { title: product.title })"
-          class="lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-l lg:border-default"
+          class="lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:border-l lg:border-default"
         >
           <!-- Scrolls on its own only when the window is too short for the options -->
           <div class="lg:sticky lg:top-(--ui-header-height) lg:max-h-[calc(100vh-var(--ui-header-height))] lg:overflow-y-auto">
@@ -237,7 +239,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
           :items="info"
           type="multiple"
           :unmount-on-hide="false"
-          class="mx-auto max-w-170 border-y border-default px-6 lg:col-start-1 lg:row-start-3 lg:mt-16 lg:w-full lg:px-0"
+          class="mx-auto max-w-170 border-y border-default px-6 lg:col-start-1 lg:row-start-2 lg:mt-16 lg:w-full lg:px-0"
           :ui="{ trigger: 'py-5 text-[15px]', trailingIcon: 'size-4 text-muted', body: 'pb-6' }"
         >
           <template #description-body>
@@ -268,7 +270,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
         <section
           v-if="recommendations?.length"
           aria-labelledby="product-recommendations"
-          class="px-6 py-16 lg:col-start-1 lg:row-start-4 lg:pb-24"
+          class="px-6 py-16 lg:col-start-1 lg:row-start-3 lg:pb-24"
         >
           <h2
             id="product-recommendations"
