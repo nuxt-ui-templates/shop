@@ -26,25 +26,34 @@ const { data: collections } = await useStorefrontData(localizedKey('collections'
   transform: data => flattenConnection(data?.collections),
   cache: 'long'
 })
+
+const { data: menu } = await useMenu('main-menu')
+
+// Departments already have their own menu item and hidden collections only merchandise the home page
+const types = useCollectionTypes(collections, menu)
 </script>
 
 <template>
+  <!-- Collection images come in any ratio: a 4:3 frame crops portrait and landscape ones about as much, a bit above center to keep faces -->
   <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
     <NuxtLink
-      v-for="(collection, index) in collections"
+      v-for="(collection, index) in types"
       :key="collection.id"
       :to="localePath(`/collections/${collection.handle}`)"
       class="group block"
     >
-      <div class="aspect-4/5 overflow-hidden rounded-lg bg-accented">
+      <div class="aspect-4/3 overflow-hidden rounded-lg bg-accented">
         <NuxtImg
           v-if="collection.image"
           provider="shopify"
           :src="collection.image.url"
           :alt="collection.image.altText ?? ''"
-          sizes="xs:50vw sm:50vw md:50vw lg:25vw xl:25vw 2xl:25vw"
+          :width="collection.image.width ?? undefined"
+          :height="collection.image.height ?? undefined"
+          sizes="xs:50vw lg:25vw"
           :loading="index < 4 ? 'eager' : 'lazy'"
-          class="size-full object-cover transition-transform duration-600 ease-soft group-hover:scale-105"
+          :fetchpriority="index < 4 ? 'high' : undefined"
+          class="size-full object-cover object-[50%_30%] transition-transform duration-600 ease-soft group-hover:scale-105"
         />
       </div>
 

@@ -26,8 +26,8 @@ export const departmentHandles = (menu?: MenuItem[] | null) =>
  * nor listed in `shopify.collection.hidden`. A product belongs to one when it is tagged with its handle,
  * the way mock.shop tags its catalog.
  */
-export const useCollectionTypes = (
-  collections: MaybeRefOrGetter<CollectionLink[] | null | undefined>,
+export const useCollectionTypes = <T extends CollectionLink>(
+  collections: MaybeRefOrGetter<T[] | null | undefined>,
   menu: MaybeRefOrGetter<MenuItem[] | null | undefined>
 ) => {
   const { shopify: { collection: { hidden } } } = useAppConfig()
