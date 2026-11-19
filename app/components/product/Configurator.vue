@@ -220,6 +220,8 @@ const openCart = () => {
             v-model="quantity"
             :min="1"
             :max="maxQuantity"
+            :focus-on-change="false"
+            :format-options="{ maximumFractionDigits: 0 }"
             variant="none"
             increment-icon="i-lucide-plus"
             decrement-icon="i-lucide-minus"
