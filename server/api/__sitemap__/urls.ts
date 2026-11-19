@@ -57,19 +57,60 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
     })))
   }))
 
-  const { data } = await storefront.request(`#graphql
-    query SitemapContent {
-      blogs(first: 250) {
-        nodes {
-          handle
-          articles(first: 250) {
-            nodes {
-              handle
-              publishedAt
-            }
+  // Shopify's sitemap only has the handle of an article, without its blog, so blogs and articles are walked page by page
+  const blogs: Array<{ handle: string }> = []
+  const articles: Array<{ handle: string, publishedAt: string, blog: { handle: string } }> = []
+
+  for (let after: string | undefined, next = true; next;) {
+    const { data } = await storefront.request(`#graphql
+      query SitemapBlogs($after: String) {
+        blogs(first: 250, after: $after) {
+          nodes {
+            handle
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
           }
         }
       }
+    `, {
+      variables: { after }
+    })
+
+    blogs.push(...data?.blogs.nodes ?? [])
+    next = !!data?.blogs.pageInfo.hasNextPage
+    after = data?.blogs.pageInfo.endCursor ?? undefined
+  }
+
+  for (let after: string | undefined, next = true; next;) {
+    const { data } = await storefront.request(`#graphql
+      query SitemapArticles($after: String) {
+        articles(first: 250, after: $after) {
+          nodes {
+            handle
+            publishedAt
+            blog {
+              handle
+            }
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+        }
+      }
+    `, {
+      variables: { after }
+    })
+
+    articles.push(...data?.articles.nodes ?? [])
+    next = !!data?.articles.pageInfo.hasNextPage
+    after = data?.articles.pageInfo.endCursor ?? undefined
+  }
+
+  const { data } = await storefront.request(`#graphql
+    query SitemapPolicies {
       shop {
         privacyPolicy { handle }
         refundPolicy { handle }
@@ -81,10 +122,8 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
 
   return [
     ...resources.flat(),
-    ...(data?.blogs.nodes ?? []).flatMap(blog => [
-      { loc: `/blogs/${blog.handle}` },
-      ...blog.articles.nodes.map(article => ({ loc: `/blogs/${blog.handle}/${article.handle}`, lastmod: article.publishedAt }))
-    ]),
+    ...blogs.map(blog => ({ loc: `/blogs/${blog.handle}` })),
+    ...articles.map(article => ({ loc: `/blogs/${article.blog.handle}/${article.handle}`, lastmod: article.publishedAt })),
     ...Object.values(data?.shop ?? {}).flatMap(policy => policy?.handle ? [{ loc: `/policies/${policy.handle}` }] : [])
   ].map(entry => ({ ...entry, _i18nTransform: true }))
 }, {
