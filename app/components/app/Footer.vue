@@ -133,8 +133,7 @@ const columns = computed<FooterColumn[]>(() => [{
         color="neutral"
         variant="ghost"
         size="sm"
-        square
-        class="size-9 justify-center -me-2.5 text-inverted/80 hover:bg-default/10 hover:text-inverted active:bg-default/10"
+        class="text-inverted/80 hover:bg-default/10 hover:text-inverted active:bg-default/10"
         :ui="{ leadingIcon: 'size-4' }"
       />
     </template>
