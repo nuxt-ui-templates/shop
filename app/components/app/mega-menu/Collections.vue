@@ -41,10 +41,7 @@ const tiles = computed(() => sorted.value.slice(0, 6))
 const wide = computed(() => tiles.value.length % 3 !== 0 && tiles.value.length % 2 === 0)
 
 const links = computed(() => {
-  const base = [
-    { label: t('megaMenu.allCollections'), to: props.item.to },
-    { label: t('megaMenu.allProducts'), to: localePath('/collections/all') }
-  ]
+  const base = [{ label: t('megaMenu.allProducts'), to: localePath('/collections/all') }]
 
   // Sub-items shown as tiles are not repeated
   if (props.item.children.length) {
