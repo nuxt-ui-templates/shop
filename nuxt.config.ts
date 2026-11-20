@@ -107,13 +107,14 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // On Vercel, the homepage and the catalog are ISR pages rendered again every hour, like the Storefront API responses
-    // they read. Elsewhere, the CDN keeps them for a minute, see `server/plugins/cache.ts`
+    // On Vercel, the homepage and the catalog are ISR pages rendered again every hour. The Storefront API responses they
+    // read are cached for an hour too, so a change in Shopify shows up within about two hours. Elsewhere, the CDN keeps
+    // them for a minute, see `server/plugins/cache.ts`
     ...process.env.VERCEL && {
       // The homepage is cached once, whatever its query. `modules/markets.ts` gives each market's homepage this rule
       '/': { isr: { expiration: 60 * 60, allowQuery: [] } },
       // Products select their options and collections their filters, sort and page in the query, so each query string
-      // is cached on its own
+      // is cached on its own. Tracking parameters like `utm_source` or `gclid` get their own render too
       ...Object.fromEntries(['', '/*'].flatMap(prefix => ['products/**', 'collections/**', 'pages/**', 'policies/**', 'blogs', 'blogs/**']
         .map(path => [`${prefix}/${path}`, { isr: { expiration: 60 * 60, passQuery: true } }])))
     },
