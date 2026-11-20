@@ -4,7 +4,7 @@ export default defineNuxtPlugin({
   name: 'customer-session',
   dependsOn: ['shopify:customer-account:session'],
   setup() {
-    if (!useRequestEvent()?.context.cacheTags) return
+    if (!useRequestEvent()?.context.cached) return
 
     const { isEnabled, isReady } = useCustomerAccountSession()
 

@@ -127,31 +127,9 @@ Every product, collection, page, policy and article is also available as markdow
 
 ### Caching and prefetching
 
-The homepage of each market and the product, collection, page, policy and blog pages are the same HTML for every visitor, so the CDN caches them. Their cookies never reach the server: the cart count and the account menu load in the browser. The rules live in `server/plugins/cache.ts`.
+The homepage of each market and the product, collection, page, policy and blog pages are the same HTML for every visitor. Their cookies never reach the server: the cart count and the account menu load in the browser. The rules live in `server/plugins/cache.ts`.
 
-On Vercel, these pages are cached with ISR and rendered again in the background every hour, so visitors never wait for a render. The Storefront API responses they read are cached for an hour too, in the runtime cache every instance shares. On another host, the pages are cached on the CDN for a minute and refreshed in the background instead.
-
-#### Webhooks
-
-To show changes to products and collections right away, set up Shopify webhooks. The catalog then stays cached until a webhook purges it. In your Shopify admin, under **Settings > Notifications > Webhooks**, create a JSON webhook to `https://your-domain.com/api/webhooks/shopify` for each of these topics:
-
-```text
-products/create      collections/create
-products/update      collections/update
-products/delete      collections/delete
-```
-
-Then set `NUXT_SHOPIFY_WEBHOOK_SECRET` to the key shown below the list of webhooks, which Shopify signs them with. For webhooks an app subscribes to, it's the app's client secret instead. The variable is read when the app is built, so redeploy after setting it.
-
-A product's webhook purges its page and every page that shows it, like the collections, the homepage and the product recommendations. A product or collection that's created or deleted also purges every collection and the homepage. The Storefront API responses that contain it are purged at the same time, so the pages are rendered again from fresh data.
-
-Shopify sends no webhook for pages, blog posts, policies or menus, so pages, blog posts and policies are still rendered again every hour. To purge anything else, set `NUXT_REVALIDATE_SECRET` and call `/api/revalidate` with up to 16 tags, like `product-<handle>`, `collection-<handle>`, `content` or `all` for every page:
-
-```bash
-curl -X POST "https://your-domain.com/api/revalidate?tag=all" -H "Authorization: Bearer $NUXT_REVALIDATE_SECRET"
-```
-
-#### Prefetching
+On Vercel, these pages are cached with ISR and rendered again in the background every hour, like the Storefront API responses they read, so visitors never wait for a render. On another host, they're cached on the CDN for a minute and refreshed in the background instead.
 
 When a visitor hovers, focuses or touches a link to a product or a collection, `app/plugins/prefetch.client.ts` runs that page's Storefront API queries ahead of the click. Both the plugin and the pages read these queries from `app/utils/page-data.ts`. Change a page's query in that file so the prefetch keeps matching what the page requests.
 

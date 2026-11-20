@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { localHttps } from '@shopify/hydrogen/vite'
 
 import { CART_FRAGMENT } from './shared/cart'
@@ -31,10 +30,9 @@ const mock = !store.publicAccessToken
 // `MOCK_SHOP_CATALOG` picks another catalog of the mock.shop directory, like `vesna` or `furniture`
 const mockCatalog = process.env.MOCK_SHOP_CATALOG || undefined
 
-// On Vercel, the catalog is cached with ISR and rendered again every hour. With a Shopify webhook secret, it stays cached
-// until a webhook purges it. On other hosts, the CDN keeps it for a minute, see `server/plugins/cache.ts`
+// On Vercel, the homepage and the catalog are ISR pages rendered again every hour, like the Storefront API responses they
+// read. Elsewhere, the CDN keeps them for a minute, see `server/plugins/cache.ts`
 const isr = !!process.env.VERCEL
-const webhooks = !mock && !!process.env.NUXT_SHOPIFY_WEBHOOK_SECRET
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
@@ -43,7 +41,6 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     './modules/markets',
-    ['./modules/cache', { enabled: isr, webhooks }],
     '@nuxtjs/shopify',
     '@nuxtjs/critters',
     '@nuxtjs/i18n',
@@ -83,11 +80,6 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Signs the webhooks Shopify sends to `/api/webhooks/shopify`
-    shopifyWebhookSecret: '',
-    // The bearer token of `/api/revalidate`, which purges the cache by tag
-    revalidateSecret: '',
-
     shopify: {
       name: mock ? mockCatalog || 'mock' : store.name || '',
 
@@ -119,6 +111,14 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    ...isr && {
+      // The homepage is cached once, whatever its query. `modules/markets.ts` gives each market's homepage this rule
+      '/': { isr: { expiration: 60 * 60, allowQuery: [] } },
+      // Products select their options and collections their filters, sort and page in the query, so each query string
+      // is cached on its own
+      ...Object.fromEntries(['', '/*'].flatMap(prefix => ['products/**', 'collections/**', 'pages/**', 'policies/**', 'blogs', 'blogs/**']
+        .map(path => [`${prefix}/${path}`, { isr: { expiration: 60 * 60, passQuery: true } }])))
+    },
     '/account/**': { headers: { 'cache-control': 'no-store' } },
     '/*/account/**': { headers: { 'cache-control': 'no-store' } }
   },
@@ -276,18 +276,7 @@ export default defineNuxtConfig({
 
     clients: {
       storefront: {
-        mock: mock && (mockCatalog || true),
-
-        // ISR pages are rendered again on any instance, so the Storefront API responses they read are shared through
-        // Vercel's runtime cache, tagged like the pages so a webhook purges both
-        ...isr && {
-          cache: {
-            server: {
-              driver: fileURLToPath(new URL('./server/storage/storefront-cache.ts', import.meta.url)),
-              base: 'storefront'
-            }
-          }
-        }
+        mock: mock && (mockCatalog || true)
       }
     }
   },

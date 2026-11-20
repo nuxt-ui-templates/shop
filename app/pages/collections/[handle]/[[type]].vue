@@ -61,8 +61,6 @@ if (!data.value?.collection) {
 
 const collection = computed(() => data.value?.collection)
 
-useCacheTags([collection.value?.id])
-
 const { nodes: products, pageInfo, loading: loadingPage } = useLoadMore({
   scope: key,
   search: () => data.value?.dataSearch,
