@@ -209,7 +209,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
           :items="breadcrumb"
           color="neutral"
           separator-icon="i-lucide-slash"
-          class="flex h-14 items-center px-6 [view-transition-name:product-breadcrumb] lg:z-10 lg:col-start-1 lg:row-start-1 lg:h-auto lg:self-start lg:px-10 lg:pt-8"
+          class="flex h-14 items-center px-6 [view-transition-name:product-breadcrumb] lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-start"
           :ui="{ link: 'lg:text-default' }"
         />
 
