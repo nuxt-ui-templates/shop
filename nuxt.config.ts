@@ -30,10 +30,6 @@ const mock = !store.publicAccessToken
 // `MOCK_SHOP_CATALOG` picks another catalog of the mock.shop directory, like `vesna` or `furniture`
 const mockCatalog = process.env.MOCK_SHOP_CATALOG || undefined
 
-// On Vercel, the homepage and the catalog are ISR pages rendered again every hour, like the Storefront API responses they
-// read. Elsewhere, the CDN keeps them for a minute, see `server/plugins/cache.ts`
-const isr = !!process.env.VERCEL
-
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -111,7 +107,9 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    ...isr && {
+    // On Vercel, the homepage and the catalog are ISR pages rendered again every hour, like the Storefront API responses
+    // they read. Elsewhere, the CDN keeps them for a minute, see `server/plugins/cache.ts`
+    ...process.env.VERCEL && {
       // The homepage is cached once, whatever its query. `modules/markets.ts` gives each market's homepage this rule
       '/': { isr: { expiration: 60 * 60, allowQuery: [] } },
       // Products select their options and collections their filters, sort and page in the query, so each query string

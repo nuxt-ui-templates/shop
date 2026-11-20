@@ -127,7 +127,7 @@ Every product, collection, page, policy and article is also available as markdow
 
 ### Caching and prefetching
 
-The homepage of each market and the product, collection, page, policy and blog pages are the same HTML for every visitor. Their cookies never reach the server: the cart count and the account menu load in the browser. The rules live in `server/plugins/cache.ts`.
+The homepage of each market and the product, collection, page, policy and blog pages are the same HTML for every visitor. Their cookies never reach the server: the cart count and the account menu load in the browser. The rules live in `nuxt.config.ts` and `server/plugins/cache.ts`.
 
 On Vercel, these pages are cached with ISR and rendered again in the background every hour, like the Storefront API responses they read, so visitors never wait for a render. On another host, they're cached on the CDN for a minute and refreshed in the background instead.
 

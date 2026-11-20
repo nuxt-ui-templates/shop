@@ -3,6 +3,8 @@ import type { ShopifyLocale } from '@shopify/hydrogen'
 import { CUSTOMER_ACCOUNT_LOGIN_PATH } from '@shopify/hydrogen/customer-account'
 
 export default defineNitroPlugin((nitroApp) => {
+  const locales = new Set(useRuntimeConfig().public.i18n.locales.map(locale => (locale as { code: string }).code))
+
   nitroApp.hooks.hook('request', (event) => {
     const { pathname } = getRequestURL(event)
 
@@ -12,7 +14,7 @@ export default defineNitroPlugin((nitroApp) => {
 
     const locale = getCookie(event, 'market')
 
-    if (!locale || !getMarketCodes().has(locale)) return
+    if (!locale || !locales.has(locale)) return
 
     const [language, country] = locale.toUpperCase().split('-')
 
