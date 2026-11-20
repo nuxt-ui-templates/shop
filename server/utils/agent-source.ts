@@ -232,8 +232,8 @@ const getHome = async (event: H3Event, locale: AgentLocale) => {
   if (!data) return null
 
   const { country } = data.localization
-  // Some stores, like mock.shop, return countries without a name
-  const countryName = country.name || new Intl.DisplayNames(['en'], { type: 'region' }).of(country.isoCode) || country.isoCode
+  // The API names the country in the market's language, like `Deutschland`, and mock.shop doesn't name it at all
+  const countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(country.isoCode) || country.name || country.isoCode
 
   return {
     title: data.shop.name,

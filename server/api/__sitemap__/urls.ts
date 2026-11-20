@@ -9,6 +9,23 @@ const SITEMAP_TYPES = {
 // Shopify's sitemap pages are fetched a few at a time, a large catalog has hundreds of them
 const CONCURRENCY = 4
 
+type Connection<T> = { nodes: T[], pageInfo: { hasNextPage: boolean, endCursor?: string | null } }
+
+// Walks a Storefront connection with its cursor
+const paginate = async <T>(fetchPage: (after?: string) => Promise<Connection<T> | undefined>) => {
+  const nodes: T[] = []
+
+  for (let after: string | undefined, next = true; next;) {
+    const connection = await fetchPage(after)
+
+    nodes.push(...connection?.nodes ?? [])
+    next = !!connection?.pageInfo.hasNextPage
+    after = connection?.pageInfo.endCursor ?? undefined
+  }
+
+  return nodes
+}
+
 // Every product, collection, page, blog, article and policy of the store, as paths of the default market.
 // `@nuxtjs/sitemap` adds each market's prefix and the `hreflang` alternates, and lists the template's own pages.
 // Cached for an hour and refreshed in the background, so a crawler fetching every market's sitemap, or anyone calling
@@ -58,11 +75,8 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
   }))
 
   // Shopify's sitemap only has the handle of an article, without its blog, so blogs and articles are walked page by page
-  const blogs: Array<{ handle: string }> = []
-  const articles: Array<{ handle: string, publishedAt: string, blog: { handle: string } }> = []
-
-  for (let after: string | undefined, next = true; next;) {
-    const { data } = await storefront.request(`#graphql
+  const [blogs, articles, products] = await Promise.all([
+    paginate(async after => (await storefront.request(`#graphql
       query SitemapBlogs($after: String) {
         blogs(first: 250, after: $after) {
           nodes {
@@ -76,15 +90,8 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
       }
     `, {
       variables: { after }
-    })
-
-    blogs.push(...data?.blogs.nodes ?? [])
-    next = !!data?.blogs.pageInfo.hasNextPage
-    after = data?.blogs.pageInfo.endCursor ?? undefined
-  }
-
-  for (let after: string | undefined, next = true; next;) {
-    const { data } = await storefront.request(`#graphql
+    })).data?.blogs),
+    paginate(async after => (await storefront.request(`#graphql
       query SitemapArticles($after: String) {
         articles(first: 250, after: $after) {
           nodes {
@@ -102,12 +109,27 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
       }
     `, {
       variables: { after }
-    })
+    })).data?.articles),
+    // The product sitemap reports the time of the request as `updatedAt`, so the date comes from the products
+    paginate(async after => (await storefront.request(`#graphql
+      query SitemapProducts($after: String) {
+        products(first: 250, after: $after) {
+          nodes {
+            handle
+            updatedAt
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+        }
+      }
+    `, {
+      variables: { after }
+    })).data?.products)
+  ])
 
-    articles.push(...data?.articles.nodes ?? [])
-    next = !!data?.articles.pageInfo.hasNextPage
-    after = data?.articles.pageInfo.endCursor ?? undefined
-  }
+  const productUpdatedAt = new Map(products.map(({ handle, updatedAt }) => [`/products/${handle}`, updatedAt]))
 
   const { data } = await storefront.request(`#graphql
     query SitemapPolicies {
@@ -121,7 +143,7 @@ const getStoreUrls = defineCachedFunction(async (event: H3Event) => {
   `)
 
   return [
-    ...resources.flat(),
+    ...resources.flat().map(entry => entry.loc.startsWith('/products/') ? { ...entry, lastmod: productUpdatedAt.get(entry.loc) } : entry),
     ...blogs.map(blog => ({ loc: `/blogs/${blog.handle}` })),
     ...articles.map(article => ({ loc: `/blogs/${article.blog.handle}/${article.handle}`, lastmod: article.publishedAt })),
     ...Object.values(data?.shop ?? {}).flatMap(policy => policy?.handle ? [{ loc: `/policies/${policy.handle}` }] : [])
