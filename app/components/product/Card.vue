@@ -19,31 +19,9 @@ const localePath = useLocalePath()
 const transition = useProductTransition()
 
 const url = computed(() => localePath(`/products/${props.product.handle}`))
-const images = computed(() => flattenConnection(props.product.images))
-const image = computed(() => images.value[0])
-
-// The next view of the same color on hover, such as its back. Stores group images by color and each color's variants
-// point at the first image of its group, so an image a variant points at is another color
-const hoverImage = computed(() => {
-  const next = images.value[1]
-  if (!next) return
-
-  const colorImages = props.product.options.flatMap(option => option.optionValues.map(value => value.variant?.image?.id))
-
-  return colorImages.includes(next.id) ? undefined : next
-})
-
-// Only downloaded once a mouse points at the card or the keyboard focuses it, touch screens never show it
-const hovered = ref(false)
-const hoverLoaded = ref(false)
-
-const onPointerEnter = (event: PointerEvent) => {
-  if (hoverImage.value && event.pointerType !== 'touch') hovered.value = true
-}
-
-const onFocusIn = (event: FocusEvent) => {
-  if (hoverImage.value && (event.target as HTMLElement).matches(':focus-visible')) hovered.value = true
-}
+const image = computed(() => flattenConnection(props.product.images)[0])
+const hoverImage = computed(() => productHoverImage(props.product))
+const { active: hoverActive, loaded: hoverLoaded, listeners: hoverListeners } = useHoverImage(hoverImage)
 
 const variant = computed(() => props.product.selectedOrFirstAvailableVariant)
 const choosable = computed(() => props.product.options.some(option => option.optionValues.length > 1))
@@ -77,8 +55,7 @@ const formProduct = computed(() => ({
     class="group"
     :class="{ 'text-center': !props.inline }"
     @click="open"
-    @pointerenter="onPointerEnter"
-    @focusin="onFocusIn"
+    v-on="hoverListeners"
   >
     <div class="relative aspect-square overflow-hidden rounded-lg bg-elevated">
       <NuxtLink
@@ -101,7 +78,7 @@ const formProduct = computed(() => ({
         />
 
         <NuxtImg
-          v-if="hoverImage && hovered"
+          v-if="hoverImage && hoverActive"
           provider="shopify"
           :src="hoverImage.url"
           alt=""
