@@ -17,7 +17,10 @@ export default defineNitroPlugin((nitroApp) => {
     delete event.node.req.headers.cookie
     event.context.cached = true
 
-    if (!isr) setResponseHeader(event, 'cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600')
+    // ISR stores a 404 whatever its headers say and ignores `Vary`. Vercel's routes already redirect the agents that
+    // prefer markdown to `/raw`, so the error page here is the HTML one even for `Accept: */*`
+    if (isr) event.node.req.headers.accept = 'text/html'
+    else setResponseHeader(event, 'cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600')
   })
 
   // Nitro's error handler only replaces the header above on a 404, so a page that failed to render would be cached too
