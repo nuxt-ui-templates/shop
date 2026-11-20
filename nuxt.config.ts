@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { localHttps } from '@shopify/hydrogen/vite'
 
+import { CART_FRAGMENT } from './shared/cart'
+
 const httpsPlugin = localHttps({
   enabled: process.env.npm_lifecycle_event === 'dev:https'
 })
@@ -57,6 +59,13 @@ export default defineNuxtConfig({
   },
 
   ui: {
+    eslint: {
+      rules: {
+        'no-unknown-classes': 'error',
+        'no-conflicting-classes': 'error',
+        'no-palette-colors': 'error'
+      }
+    },
     colorMode: false
   },
 
@@ -226,6 +235,10 @@ export default defineNuxtConfig({
   },
 
   shopify: {
+    cart: {
+      fragment: CART_FRAGMENT
+    },
+
     clients: {
       storefront: {
         mock: mock && (mockCatalog || true)
