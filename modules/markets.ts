@@ -43,7 +43,7 @@ export default defineNuxtModule({
       if (!home?.isr) return
 
       for (const { code } of nuxt.options.i18n.locales as LocaleObject[]) {
-        if (code !== nuxt.options.i18n.defaultLocale) config.routeRules![`/${code}`] = { isr: home.isr }
+        if (code !== nuxt.options.i18n.defaultLocale) config.routeRules![`/${code}`] = { ...config.routeRules![`/${code}`], isr: home.isr }
       }
     })
 
