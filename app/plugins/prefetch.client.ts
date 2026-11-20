@@ -139,67 +139,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     }, { capture: true, passive: true })
   }
 
-  // A touch screen has no hover, so a link shows no intent before it's tapped. Once scrolling stops, the links nearest
-  // the middle of the screen are the likeliest taps, and they get their code and data like a hovered link would
-  const SETTLE_DELAY = 300
-  const SETTLE_LIMIT = 4
-
-  const touch = window.matchMedia('(hover: none)')
-  // Links already warmed this way, so scrolling back over them doesn't start again
-  const settled = new Set<string>()
-  let settleTimer: ReturnType<typeof setTimeout> | undefined
-
-  // The same check as Nuxt's own prefetching, nothing speculative on a data saver or a 2G connection
-  const canPrefetch = () => {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }).connection
-
-    return document.visibilityState === 'visible' && !connection?.saveData && !connection?.effectiveType?.includes('2g')
-  }
-
-  const settle = () => {
-    if (!touch.matches || !canPrefetch()) return
-
-    const center = window.innerHeight / 2
-    const distances = new Map<string, number>()
-
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-      if (link.origin !== window.location.origin || link.pathname === window.location.pathname || (link.target && link.target !== '_self') || link.hasAttribute('download')) continue
-
-      const href = hrefOf(link)
-
-      if (settled.has(href)) continue
-
-      // Only the middle half of the screen, which leaves out a sticky header and links that are hidden or barely in view
-      const rect = link.getBoundingClientRect()
-      const distance = Math.abs(rect.top + rect.height / 2 - center)
-
-      if (!rect.width || !rect.height || distance > center / 2) continue
-
-      distances.set(href, Math.min(distances.get(href) ?? Infinity, distance))
-    }
-
-    const nearest = [...distances].sort((a, b) => a[1] - b[1]).slice(0, SETTLE_LIMIT)
-
-    for (const [href] of nearest) {
-      settled.add(href)
-      preloadRouteComponents(href).catch(() => {})
-      // The payload of a cached page, the same hook `NuxtLink` calls when it prefetches
-      nuxtApp.callHook('link:prefetch', href)?.catch(() => {})
-      prefetch(href)
-    }
-  }
-
-  // Scrolls before the page is ready are left alone, they would compete with its largest image
-  onNuxtReady(() => {
-    window.addEventListener('scroll', () => {
-      clearTimeout(settleTimer)
-      settleTimer = setTimeout(settle, SETTLE_DELAY)
-    }, { capture: true, passive: true })
-
-    // A tap already prefetches its own link, the others would only compete with it
-    document.addEventListener('pointerdown', () => clearTimeout(settleTimer), { capture: true, passive: true })
-  })
-
   return {
     provide: {
       prefetching: (path: string) => prefetches.get(path)

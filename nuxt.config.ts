@@ -109,8 +109,7 @@ export default defineNuxtConfig({
     viewTransition: true,
 
     // Links prefetch their page's code on hover, focus or touch instead of once visible, where a collection's dozens
-    // of cards competed with its largest image. On touch screens, `plugins/prefetch.client.ts` adds the links nearest
-    // the middle of the screen once scrolling stops
+    // of cards competed with its largest image
     defaults: {
       nuxtLink: {
         prefetchOn: { visibility: false, interaction: true }
