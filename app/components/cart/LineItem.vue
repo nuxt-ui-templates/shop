@@ -108,8 +108,10 @@ onBeforeUnmount(() => detachQuantityInput?.())
             />
           </div>
 
+          <!-- `subtotalAmount` is the line before its own discounts, so it's struck through when one applies -->
           <ProductPrice
             :price="line.cost.totalAmount"
+            :compare-at-price="line.cost.subtotalAmount"
             class="h-fit font-medium tabular-nums whitespace-nowrap transition-opacity"
             :class="[lg ? 'text-[17px]' : 'text-[15px]', { 'opacity-50': pending }]"
           />
@@ -142,7 +144,8 @@ onBeforeUnmount(() => detachQuantityInput?.())
               ref="quantity"
               data-vaul-no-drag
               v-bind="register('quantity', { value: line.quantity, interactive: true })"
-              class="text-center font-medium tabular-nums bg-transparent focus:outline-none"
+              readonly
+              class="text-center font-medium tabular-nums bg-transparent pointer-events-none focus:outline-none"
               :class="lg ? 'w-8 text-[15px]' : 'w-7 text-sm'"
               :aria-label="$t('product.quantity')"
               :aria-invalid="errors.length > 0 || undefined"
