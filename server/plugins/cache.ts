@@ -1,8 +1,7 @@
 import { addCacheTag } from '@vercel/functions'
 
-// The homepage and catalog pages are the same HTML for every visitor. On Vercel with a webhook secret, they're ISR
-// pages purged by the Shopify webhooks, see `modules/cache.ts`. Elsewhere, the CDN keeps them for a minute and
-// refreshes them in the background.
+// The homepage and catalog pages are the same HTML for every visitor. On Vercel, they're ISR pages, see
+// `modules/cache.ts`. Elsewhere, the CDN keeps them for a minute and refreshes them in the background.
 // The TTL is set here rather than in `routeRules`, which Vercel applies at the edge to every response of a path, the
 // error pages included
 export default defineNitroPlugin((nitroApp) => {

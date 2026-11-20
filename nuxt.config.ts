@@ -31,9 +31,10 @@ const mock = !store.publicAccessToken
 // `MOCK_SHOP_CATALOG` picks another catalog of the mock.shop directory, like `vesna` or `furniture`
 const mockCatalog = process.env.MOCK_SHOP_CATALOG || undefined
 
-// On Vercel, a Shopify webhook secret caches the catalog with ISR until a webhook purges it. Without one, or on another
-// host, the CDN keeps it for a minute, see `server/plugins/cache.ts`. mock.shop sends no webhooks
-const isr = !mock && !!process.env.VERCEL && !!process.env.NUXT_SHOPIFY_WEBHOOK_SECRET
+// On Vercel, the catalog is cached with ISR and rendered again every hour. With a Shopify webhook secret, it stays cached
+// until a webhook purges it. On other hosts, the CDN keeps it for a minute, see `server/plugins/cache.ts`
+const isr = !!process.env.VERCEL
+const webhooks = !mock && !!process.env.NUXT_SHOPIFY_WEBHOOK_SECRET
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.resolve('@nuxtjs/shopify')), 'utf8'))
 
@@ -42,7 +43,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     './modules/markets',
-    ['./modules/cache', { enabled: isr }],
+    ['./modules/cache', { enabled: isr, webhooks }],
     '@nuxtjs/shopify',
     '@nuxtjs/critters',
     '@nuxtjs/i18n',
@@ -277,8 +278,8 @@ export default defineNuxtConfig({
       storefront: {
         mock: mock && (mockCatalog || true),
 
-        // Pages purged by a webhook are rendered again on any instance, so the Storefront API responses they read are
-        // shared through Vercel's runtime cache, tagged like the pages so a webhook purges both
+        // ISR pages are rendered again on any instance, so the Storefront API responses they read are shared through
+        // Vercel's runtime cache, tagged like the pages so a webhook purges both
         ...isr && {
           cache: {
             server: {
