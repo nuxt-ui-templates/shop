@@ -29,7 +29,7 @@ function skipToContent(event: MouseEvent) {
     <UMain
       id="main"
       tabindex="-1"
-      class="outline-none"
+      class="focus-ring-inset"
     >
       <slot />
     </UMain>
