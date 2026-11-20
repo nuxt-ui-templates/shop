@@ -143,7 +143,7 @@ onBeforeUnmount(() => detachQuantityInput?.())
               data-vaul-no-drag
               v-bind="register('quantity', { value: line.quantity, interactive: true })"
               readonly
-              class="text-center font-medium tabular-nums bg-transparent focus:outline-none"
+              class="text-center font-medium tabular-nums bg-transparent pointer-events-none focus:outline-none"
               :class="lg ? 'w-8 text-[15px]' : 'w-7 text-sm'"
               :aria-label="$t('product.quantity')"
               :aria-invalid="errors.length > 0 || undefined"
