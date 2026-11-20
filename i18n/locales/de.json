@@ -212,6 +212,7 @@
   },
   "product": {
     "add": "In den Warenkorb",
+    "buyWithShop": "Mit Shop Pay kaufen",
     "choose": "Optionen auswählen",
     "selectOptions": "Optionen wählen",
     "quantity": "Menge",
@@ -221,6 +222,7 @@
     },
     "view": "Produkt ansehen",
     "recommendations": "Das könnte Ihnen auch gefallen",
+    "complementary": "Passt gut zu",
     "configure": "{title} konfigurieren",
     "price": "Preis",
     "inStock": "Auf Lager",
@@ -231,10 +233,13 @@
     "soldOut": "Ausverkauft",
     "unavailable": "Nicht verfügbar",
     "giftCard": "Geschenkkarte",
-    "subscription": "Abo verfügbar",
     "priceFrom": "Ab {price}",
     "discount": "-{percentage}%",
-    "lowStock": "Nur noch {count} verfügbar | Nur noch {count} verfügbar"
+    "lowStock": "Nur noch {count} verfügbar | Nur noch {count} verfügbar",
+    "lightbox": {
+      "open": "Bild vergrößern",
+      "title": "Bilder von {title}"
+    }
   },
   "collection": {
     "products": {
@@ -335,6 +340,7 @@
     "createdDescending": "Datum, neu nach alt"
   },
   "header": {
+    "skipToContent": "Zum Inhalt springen",
     "home": "Nuxt Shop Template, Startseite",
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen"

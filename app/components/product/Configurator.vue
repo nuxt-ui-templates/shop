@@ -30,7 +30,6 @@ const quantity = ref(1)
 const addable = computed(() => canAddToCart(props.product as ProductFormData, form.options))
 const soldOut = computed(() => form.selectedVariant?.availableForSale === false)
 const lowStock = computed(() => isLowStock(form.selectedVariant ?? undefined))
-const subscription = computed(() => hasSellingPlans(props.product))
 
 const choosable = computed(() => form.options.filter(option => option.values.length > 1))
 const selection = computed(() => choosable.value
@@ -122,24 +121,13 @@ const openCart = () => {
           {{ selection.join(' · ') }}
         </p>
 
-        <div
-          v-if="subscription || props.product.isGiftCard"
-          class="mt-3 flex flex-wrap justify-center gap-2"
-        >
-          <UBadge
-            v-if="subscription"
-            color="neutral"
-            variant="soft"
-            :label="$t('product.subscription')"
-          />
-
-          <UBadge
-            v-if="props.product.isGiftCard"
-            color="neutral"
-            variant="soft"
-            :label="$t('product.giftCard')"
-          />
-        </div>
+        <UBadge
+          v-if="props.product.isGiftCard"
+          color="neutral"
+          variant="soft"
+          :label="$t('product.giftCard')"
+          class="mt-3"
+        />
       </div>
 
       <dl
@@ -190,6 +178,9 @@ const openCart = () => {
         />
         {{ availability.label }}
       </p>
+
+      <!-- What the product page adds under the options, like the products the store pairs with this one -->
+      <slot />
     </div>
 
     <div class="sticky bottom-0 z-10 border-t border-default bg-default/94 px-10 pt-4 pb-6 backdrop-blur-sm">
@@ -214,7 +205,7 @@ const openCart = () => {
           />
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
           <label
             :for="id"
             class="sr-only"
@@ -234,7 +225,7 @@ const openCart = () => {
             decrement-icon="i-lucide-minus"
             :increment="stepper"
             :decrement="stepper"
-            :ui="{ root: 'w-28 shrink-0', base: 'px-10 text-[15px] pointer-events-none', increment: 'pe-0', decrement: 'ps-0' }"
+            :ui="{ root: 'w-26 shrink-0', base: 'px-10 text-[15px] pointer-events-none', increment: 'pe-0', decrement: 'ps-0' }"
           />
 
           <UButton
@@ -244,7 +235,13 @@ const openCart = () => {
             :loading="form.pending.value || (!form.selectedVariant && props.loading)"
             :disabled="!addable"
             :label="label"
-            class="flex-1"
+            class="min-w-0 flex-1 px-2"
+          />
+
+          <ProductBuyWithShop
+            v-if="!props.compact"
+            :product="props.product"
+            :quantity="quantity"
           />
         </div>
 

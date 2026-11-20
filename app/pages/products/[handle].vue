@@ -45,11 +45,13 @@ if (!product.value) {
 
 useCacheTags([product.value.id])
 
-const { data: recommendations } = await useStorefrontData(localizedKey('product-recommendations', handle), PRODUCT_RECOMMENDATIONS_QUERY, {
+const { data: recommended } = await useStorefrontData(localizedKey('product-recommendations', handle), PRODUCT_RECOMMENDATIONS_QUERY, {
   variables: computed(() => productRecommendationsVariables(handle.value, localization.value)),
-  transform: data => data?.productRecommendations,
   cache: 'long'
 })
+
+const recommendations = computed(() => recommended.value?.productRecommendations)
+const complementary = computed(() => recommended.value?.complementary ?? [])
 
 const variant = computed(() => product.value?.selectedOrFirstAvailableVariant)
 
@@ -179,6 +181,22 @@ useJsonLd('product', () => {
   }, toBreadcrumbList(breadcrumb.value, absolute, url)]
 })
 
+// The same price and stock for link previews and shopping feeds. `useSeoMeta` has no product keys, so they go through
+// `useHead`, and `og:type` replaces the `website` set in `app.vue`
+useHead(() => variant.value
+  ? {
+      meta: [
+        { property: 'og:type', content: 'product' },
+        { property: 'og:price:amount', content: variant.value.price.amount },
+        { property: 'og:price:currency', content: variant.value.price.currencyCode },
+        { property: 'og:availability', content: variant.value.availableForSale ? 'instock' : 'oos' },
+        { property: 'product:price:amount', content: variant.value.price.amount },
+        { property: 'product:price:currency', content: variant.value.price.currencyCode },
+        { property: 'product:availability', content: variant.value.availableForSale ? 'in stock' : 'out of stock' }
+      ]
+    }
+  : {})
+
 const info = computed(() => [
   ...product.value?.description ? [{ label: $t('product.description'), slot: 'description' as const, value: 'description' }] : [],
   ...details.value.length ? [{ label: $t('product.details'), slot: 'details' as const, value: 'details' }] : []
@@ -204,7 +222,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
       :on-select="select"
     >
       <!-- The buy panel stays pinned beside the page while the gallery, the details and the recommendations scroll -->
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_1fr]">
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-[auto_auto_1fr]">
         <!-- A row above the photos on smaller screens, laid over the top of the gallery on desktop. Its own transition
         layer, so the image growing from the card doesn't cover it until the end -->
         <UBreadcrumb
@@ -217,6 +235,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
 
         <ProductGallery
           :product="product"
+          lightbox
           class="h-105 sm:h-140 lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
         />
 
@@ -231,7 +250,12 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
               :query="route.query"
               :loading="status === 'pending'"
               class="lg:min-h-[calc(100vh-var(--ui-header-height))]"
-            />
+            >
+              <ProductComplementary
+                :products="complementary"
+                class="mt-8"
+              />
+            </ProductConfigurator>
           </div>
         </aside>
 
