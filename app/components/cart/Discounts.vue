@@ -117,7 +117,7 @@ const id = useId()
               class="size-5.5 justify-center rounded-full"
               :ui="{ leadingIcon: 'size-3' }"
               :aria-label="$t('cart.discount.remove', { code: discount.code })"
-              :aria-describedby="`${id}-${index}`"
+              :aria-describedby="discount.applicable || !pending.has(discount.code) ? `${id}-${index}` : undefined"
             />
           </template>
         </UBadge>
@@ -130,9 +130,9 @@ const id = useId()
           {{ $t('cart.discount.applied') }}
         </span>
 
-        <!-- A real code that doesn't apply to this cart yet, like one with a minimum -->
+        <!-- A real code that doesn't apply to this cart yet, like one with a minimum. A code being applied reads as not applicable until Shopify answers -->
         <p
-          v-else
+          v-else-if="!pending.has(discount.code)"
           :id="`${id}-${index}`"
           class="text-muted"
         >
