@@ -28,13 +28,14 @@ const mobileItems = computed(() => (items.value ?? []).map(toNavigation))
 
 <template>
   <!-- A view transition of its own, so it stays put while the page under it changes -->
-  <!-- The border stays, transparent, so the content lines up with the menu header and its bottom border -->
+  <!-- Its border and the menu's divider stay, transparent, so the header and the menu header line up -->
   <UHeader
     :ui="{
       root: 'border-transparent bg-default backdrop-blur-none [view-transition-name:header]',
       container: 'max-w-none',
       left: 'flex-1',
       right: 'flex-1 gap-0.5',
+      content: 'divide-transparent',
       header: 'px-6',
       body: 'px-4 sm:px-4'
     }"
