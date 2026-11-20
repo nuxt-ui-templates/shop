@@ -387,6 +387,49 @@ const getBlog = async (event: H3Event, locale: AgentLocale, handle: string) => {
   }
 }
 
+// The index of `/blogs`, with the article counts of the page. Past one page of articles the count shows as "24+"
+const getBlogs = async (event: H3Event, locale: AgentLocale) => {
+  const { data } = await useStorefront(event).request(`#graphql
+    query AgentBlogs($language: LanguageCode, $country: CountryCode)
+    @inContext(language: $language, country: $country) {
+      blogs(first: 50) {
+        nodes {
+          handle
+          title
+          articles(first: 24) {
+            pageInfo {
+              hasNextPage
+            }
+            nodes {
+              id
+            }
+          }
+        }
+      }
+    }
+  `, {
+    variables: { language: locale.language, country: locale.country }
+  })
+
+  if (!data) return null
+
+  const articleCount = ({ articles }: typeof data.blogs.nodes[number]) => articles.pageInfo.hasNextPage
+    ? `${articles.nodes.length}+ articles`
+    : `${articles.nodes.length || 'No'} article${articles.nodes.length === 1 ? '' : 's'}`
+
+  return {
+    title: 'Blogs',
+    description: 'Stories and news from our store.',
+    markdown: document([
+      '# Blogs',
+      '',
+      'Stories and news from our store.',
+      '',
+      ...data.blogs.nodes.map(blog => `- [${escapeLinkText(blog.title)}](${locale.prefix}/blogs/${blog.handle}): ${articleCount(blog)}`)
+    ])
+  }
+}
+
 export default defineAgentContentSource({
   async list(selector, event) {
     if (selector) return null
@@ -441,6 +484,7 @@ export default defineAgentContentSource({
       ...data.collections.nodes.map(({ handle, title, description }) => ({ route: `/collections/${handle}`, title, description: summary(description), section: 'Collections' })),
       ...data.products.nodes.map(({ handle, title, description }) => ({ route: `/products/${handle}`, title, description: summary(description), section: 'Products' })),
       ...data.pages.nodes.map(({ handle, title }) => ({ route: `/pages/${handle}`, title, section: 'Pages' })),
+      ...(data.blogs.nodes.length ? [{ route: '/blogs', title: 'Blogs', section: 'Blog' }] : []),
       ...data.blogs.nodes.flatMap(blog => [
         { route: `/blogs/${blog.handle}`, title: blog.title, section: 'Blog' },
         ...blog.articles.nodes.map(({ handle, title }) => ({ route: `/blogs/${blog.handle}/${handle}`, title, section: 'Blog' }))
@@ -456,6 +500,7 @@ export default defineAgentContentSource({
     const [, type, handle, child] = locale.path.split('/')
 
     if (!type) return getHome(event, locale)
+    if (type === 'blogs' && !handle) return getBlogs(event, locale)
     if (!handle) return null
 
     switch (type) {

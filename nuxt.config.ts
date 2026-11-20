@@ -143,6 +143,7 @@ export default defineNuxtConfig({
       `${prefix}/collections/*`,
       `${prefix}/pages/*`,
       `${prefix}/policies/*`,
+      `${prefix}/blogs`,
       `${prefix}/blogs/*`,
       `${prefix}/blogs/*/*`
     ]).concat('/')
