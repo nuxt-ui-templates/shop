@@ -248,6 +248,13 @@ const openCart = () => {
           />
         </div>
 
+        <ProductBuyWithShop
+          v-if="!props.compact"
+          :product="props.product"
+          :quantity="quantity"
+          class="mt-3"
+        />
+
         <p
           v-for="error in errors"
           :key="error.message"
