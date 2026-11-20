@@ -5,7 +5,7 @@ const ID = 'shopify-perfkit'
 
 export default defineNuxtPlugin(() => {
   if (import.meta.server) {
-    injectHead().hooks?.hook('tags:resolve', ({ tags }) => {
+    injectHead()?.hooks.hook('tags:resolve', ({ tags }) => {
       for (const tag of tags) {
         if (tag.tag !== 'script' || tag.props.id !== ID || !tag.props.src) continue
 
