@@ -19,7 +19,31 @@ const localePath = useLocalePath()
 const transition = useProductTransition()
 
 const url = computed(() => localePath(`/products/${props.product.handle}`))
-const image = computed(() => flattenConnection(props.product.images)[0])
+const images = computed(() => flattenConnection(props.product.images))
+const image = computed(() => images.value[0])
+
+// The next view of the same color on hover, such as its back. Stores group images by color and each color's variants
+// point at the first image of its group, so an image a variant points at is another color
+const hoverImage = computed(() => {
+  const next = images.value[1]
+  if (!next) return
+
+  const colorImages = props.product.options.flatMap(option => option.optionValues.map(value => value.variant?.image?.id))
+
+  return colorImages.includes(next.id) ? undefined : next
+})
+
+// Only downloaded once a mouse points at the card or the keyboard focuses it, touch screens never show it
+const hovered = ref(false)
+const hoverLoaded = ref(false)
+
+const onPointerEnter = (event: PointerEvent) => {
+  if (hoverImage.value && event.pointerType !== 'touch') hovered.value = true
+}
+
+const onFocusIn = (event: FocusEvent) => {
+  if (hoverImage.value && (event.target as HTMLElement).matches(':focus-visible')) hovered.value = true
+}
 
 const variant = computed(() => props.product.selectedOrFirstAvailableVariant)
 const choosable = computed(() => props.product.options.some(option => option.optionValues.length > 1))
@@ -53,6 +77,8 @@ const formProduct = computed(() => ({
     class="group"
     :class="{ 'text-center': !props.inline }"
     @click="open"
+    @pointerenter="onPointerEnter"
+    @focusin="onFocusIn"
   >
     <div class="relative aspect-square overflow-hidden rounded-lg bg-elevated">
       <NuxtLink
@@ -72,6 +98,19 @@ const formProduct = computed(() => ({
           :fetchpriority="props.loading === 'eager' ? 'high' : undefined"
           :style="{ viewTransitionName: transition?.handle === props.product.handle ? productTransitionName(props.product.handle) : undefined }"
           class="size-full object-cover transition-transform duration-600 ease-soft group-hover:scale-105"
+        />
+
+        <NuxtImg
+          v-if="hoverImage && hovered"
+          provider="shopify"
+          :src="hoverImage.url"
+          alt=""
+          :width="hoverImage.width ?? undefined"
+          :height="hoverImage.height ?? undefined"
+          :sizes="PRODUCT_CARD_IMAGE_SIZES"
+          class="absolute inset-0 size-full object-cover opacity-0 transition duration-600 ease-soft group-hover:scale-105"
+          :class="{ 'group-hover:opacity-100 group-has-focus-visible:opacity-100': hoverLoaded }"
+          @load="hoverLoaded = true"
         />
       </NuxtLink>
 
