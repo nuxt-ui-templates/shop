@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
 import { PredictiveSearchProvider } from '@shopify/hydrogen/vue'
 
 const open = ref(false)
@@ -61,23 +60,9 @@ const loadSuggestions = () => {
 
 // The palette and its fuzzy matching weigh more than the rest of the header, so they load once the page is idle.
 // iOS only raises the keyboard when the input gets focus within the tap, so they can't wait for the first search.
-const SearchPalette = shallowRef<Component>()
-let palette: Promise<void> | undefined
+onNuxtReady(() => prefetchComponents('SearchPalette'))
 
-const loadPalette = () => {
-  palette ??= import('./Palette.vue')
-    .then((module) => { SearchPalette.value = module.default })
-    .catch(() => { palette = undefined })
-}
-
-onNuxtReady(loadPalette)
-
-watch(open, (value) => {
-  if (!value) return
-
-  loadPalette()
-  loadSuggestions()
-})
+watch(open, value => value && loadSuggestions())
 
 const openSearch = (event: MouseEvent) => {
   event.preventDefault()
@@ -115,9 +100,9 @@ watch(() => route.fullPath, () => open.value = false)
         :types="['QUERY', 'PRODUCT', 'COLLECTION', 'ARTICLE']"
         :search-action="localePath('/search')"
       >
+        <!-- By name, so it renders the global component prefetched on idle. <LazySearchPalette> would get its own async wrapper -->
         <component
-          :is="SearchPalette"
-          v-if="SearchPalette"
+          :is="'SearchPalette'"
           :suggestions="suggestions"
           :loading-suggestions="status === 'idle' || status === 'pending'"
           @close="open = false"
