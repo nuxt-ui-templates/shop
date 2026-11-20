@@ -18,7 +18,6 @@ const open = defineModel<boolean>('open', { required: true })
 
 const { t, dir } = useLocale()
 
-const container = useTemplateRef('container')
 const carousel = useTemplateRef('carousel')
 const current = ref(props.index)
 
@@ -38,15 +37,20 @@ const select = (index: number) => {
   emit('select', index)
 }
 
+// What had focus before opening, the gallery when an image was clicked
+let returnFocus: HTMLElement | undefined
+
 // The modal unmounts its content once closed, so the carousel starts over from `index` with every opening
 watch([open, () => props.index], ([open, index]) => {
   if (!open) return
 
   current.value = index
   load(index)
+  returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
 }, { immediate: true })
 
-// The carousel handles the arrow keys while it has focus, they also work from the close button and the arrows
+// The carousel, the first element to take focus, handles the arrow keys. They also work from the close button and the
+// arrows
 const onKeydown = (event: KeyboardEvent) => {
   if (event.defaultPrevented) return
 
@@ -56,14 +60,11 @@ const onKeydown = (event: KeyboardEvent) => {
   }
 }
 
-// Focus goes to the carousel rather than the close button, so the arrow keys move between the images right away
-const focusCarousel = (event: Event) => {
-  const root = container.value?.querySelector<HTMLElement>('[data-slot="root"]')
-
-  if (!root) return
-
+// The modal gives focus back without `preventScroll`, which scrolled a visitor who had scrolled past the top of the
+// gallery back up to it
+const restoreFocus = (event: Event) => {
   event.preventDefault()
-  root.focus()
+  returnFocus?.focus({ preventScroll: true })
 }
 </script>
 
@@ -72,12 +73,11 @@ const focusCarousel = (event: Event) => {
     v-model:open="open"
     :title="$t('product.lightbox.title', { title: props.title })"
     fullscreen
+    :content="{ onCloseAutoFocus: restoreFocus }"
     :ui="{ content: 'bg-elevated' }"
-    @open-auto-focus="focusCarousel"
   >
     <template #content>
       <div
-        ref="container"
         class="relative size-full"
         @keydown="onKeydown"
       >
