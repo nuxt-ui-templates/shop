@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { CartDataFromHandlers, CartGetData, CartServerHandlers } from '@shopify/hydrogen'
+import type { CartGetData } from '@shopify/hydrogen'
+import type { CartData } from '~/utils/cart'
 
 import { useLocale } from '@nuxt/ui/composables/useLocale'
 
@@ -11,7 +12,7 @@ const route = useRoute()
 
 // Only the cart page renders the cart on the server. Every other page is the same for every visitor, so the CDN can
 // cache it, and `CartProvider` loads the cart itself once mounted when it gets none
-const { data: cart } = await useFetch<CartGetData<CartDataFromHandlers<CartServerHandlers>>>('/api/cart', {
+const { data: cart } = await useFetch<CartGetData<CartData>>('/api/cart', {
   key: 'cart',
   immediate: !!route.meta.cart
 })

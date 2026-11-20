@@ -3,6 +3,7 @@
     "message": "Publicado bajo la licencia MIT.",
     "cookies": "Preferencias de cookies",
     "builtWith": "Creado con",
+    "source": "Código fuente en GitHub",
     "links": {
       "github": "GitHub",
       "templates": "Plantillas",
@@ -48,7 +49,10 @@
       "apply": "Aplicar",
       "remove": "Eliminar el código de descuento {code}",
       "applied": "Aplicado",
-      "notApplicable": "No aplicable a tu carrito"
+      "notApplicable": "No aplicable a tu carrito",
+      "title": "Descuento",
+      "amount": "Descuento ({code})",
+      "before": "Antes del descuento"
     },
     "note": {
       "label": "Nota del pedido",
@@ -331,7 +335,9 @@
     "createdDescending": "Fecha, de más reciente a más antiguo"
   },
   "header": {
-    "home": "Nuxt Shop Template, inicio"
+    "home": "Nuxt Shop Template, inicio",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "megaMenu": {
     "label": "Menú {title}",
