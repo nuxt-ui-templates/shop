@@ -202,7 +202,7 @@ const select = (result: ValidProductSelectionResult) => router.replace(productSe
       :on-select="select"
     >
       <!-- The buy panel stays pinned beside the page while the gallery, the details and the recommendations scroll -->
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_1fr]">
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-[auto_auto_1fr]">
         <ProductGallery
           :product="product"
           class="h-105 sm:h-140 lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-var(--ui-header-height))] lg:min-h-160"
