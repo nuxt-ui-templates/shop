@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { PredictiveSearchProvider } from '@shopify/hydrogen/vue'
 
 const open = ref(false)
@@ -58,44 +59,30 @@ const loadSuggestions = () => {
   if (status.value === 'idle' || status.value === 'error') execute()
 }
 
-watch(open, value => value && loadSuggestions())
+// The palette and its fuzzy matching weigh more than the rest of the header, so they load once the page is idle.
+// iOS only raises the keyboard when the input gets focus within the tap, so they can't wait for the first search.
+const SearchPalette = shallowRef<Component>()
+let palette: Promise<void> | undefined
 
-// iOS only raises the keyboard for a focus inside the tap, and the first time the palette arrives after it,
-// so a hidden input takes the focus right away and hands it over to the palette input once it mounts
-let returnFocus: HTMLElement | null = null
-let focusHolder: HTMLInputElement | null = null
-
-const holdFocus = () => {
-  const input = focusHolder = document.createElement('input')
-
-  input.tabIndex = -1
-  input.setAttribute('aria-hidden', 'true')
-  input.style.cssText = 'position:fixed;top:1rem;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none'
-  input.addEventListener('blur', () => input.remove(), { once: true })
-
-  returnFocus = document.activeElement as HTMLElement | null
-  document.body.append(input)
-  input.focus({ preventScroll: true })
+const loadPalette = () => {
+  palette ??= import('./Palette.vue')
+    .then((module) => { SearchPalette.value = module.default })
+    .catch(() => { palette = undefined })
 }
+
+onNuxtReady(loadPalette)
+
+watch(open, (value) => {
+  if (!value) return
+
+  loadPalette()
+  loadSuggestions()
+})
 
 const openSearch = (event: MouseEvent) => {
   event.preventDefault()
 
-  holdFocus()
   open.value = true
-}
-
-const content = {
-  // Without the palette there is nothing to focus yet, and moving the focus to the dialog would drop the keyboard
-  onOpenAutoFocus: (event: Event) => {
-    if (!(event.target as HTMLElement).querySelector('input')) event.preventDefault()
-  },
-  // The dialog would return the focus to the hidden input, which may still hold it when closed early
-  onCloseAutoFocus: (event: Event) => {
-    event.preventDefault()
-    focusHolder?.remove()
-    returnFocus?.focus()
-  }
 }
 
 watch(() => route.fullPath, () => open.value = false)
@@ -119,7 +106,6 @@ watch(() => route.fullPath, () => open.value = false)
     v-model:open="open"
     :title="$t('search.label')"
     :description="$t('search.description')"
-    :content="content"
     :ui="{
       content: 'top-4 max-h-[calc(100dvh-2rem)] max-w-160 translate-y-0 rounded-xl shadow-[0_24px_64px_color-mix(in_oklab,var(--ui-bg-inverted)_18%,transparent)] ring-0 sm:top-24 sm:max-h-[calc(100dvh-10rem)]'
     }"
@@ -129,8 +115,9 @@ watch(() => route.fullPath, () => open.value = false)
         :types="['QUERY', 'PRODUCT', 'COLLECTION', 'ARTICLE']"
         :search-action="localePath('/search')"
       >
-        <!-- Loaded with the first search, the palette and its fuzzy matching weigh more than the rest of the header -->
-        <LazySearchPalette
+        <component
+          :is="SearchPalette"
+          v-if="SearchPalette"
           :suggestions="suggestions"
           :loading-suggestions="status === 'idle' || status === 'pending'"
           @close="open = false"
