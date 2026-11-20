@@ -274,7 +274,11 @@ export default defineNuxtConfig({
 
     clients: {
       storefront: {
-        mock: mock && (mockCatalog || true)
+        mock: mock && (mockCatalog || true),
+
+        // On Vercel, the Storefront API responses are shared between instances through the runtime cache, so an ISR page
+        // rendered again on a cold instance doesn't call Shopify
+        ...process.env.VERCEL && { cache: { server: { driver: 'vercel-runtime-cache' } } }
       }
     }
   },
