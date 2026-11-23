@@ -1,13 +1,19 @@
 // A link opens when the mouse button goes down instead of when it comes back up, which starts the navigation about
 // 100 ms sooner. The link is clicked right away, so its own handlers run as they would, and the click that follows the
 // release is dropped. Modified clicks, links that open elsewhere and the slides of a carousel, which can be dragged,
-// keep the browser's behavior
+// keep the browser's behavior. So do touch and pen, whose `mousedown` only comes right before the click, and whose tap
+// on a mega menu item opens its panel instead of its page
 export default defineNuxtPlugin(() => {
   let pressed: HTMLAnchorElement | undefined
   let replaying = false
+  let pointerType = ''
+
+  document.addEventListener('pointerdown', (event) => {
+    pointerType = event.pointerType
+  }, { capture: true, passive: true })
 
   document.addEventListener('mousedown', (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return
+    if (pointerType !== 'mouse' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return
 
     const target = event.target as Element | null
     const link = target?.closest?.('a[href]') as HTMLAnchorElement | null
