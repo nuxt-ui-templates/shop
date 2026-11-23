@@ -224,7 +224,12 @@ export default defineNuxtConfig({
   i18n: {
     strategy: 'prefix_except_default',
     baseUrl: siteUrl,
-    detectBrowserLanguage: false
+    detectBrowserLanguage: false,
+    experimental: {
+      // One route per page for every market, like `/:locale(de-de|fr-fr|...)/products/:handle`, instead of a copy per
+      // market. The 45 markets made the routes 19 KB of every page's scripts
+      compactRoutes: true
+    }
   },
 
   // The icons of the app ship with its code, a page rendered in the browser would otherwise fetch the ones its server

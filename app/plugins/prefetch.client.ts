@@ -68,8 +68,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     seen.add(href)
 
     const route = router.resolve(href)
-    // Localized routes are named like `products-handle___de-de`
-    const [name, locale] = String(route.name ?? '').split('___')
+    // The default market's routes are named like `products-handle___en-us`, the others share one route with the market
+    // in a `locale` param, see `experimental.compactRoutes`
+    const [name, suffix] = String(route.name ?? '').split('___')
+    const locale = typeof route.params.locale === 'string' ? route.params.locale : suffix
 
     if (prefetches.has(route.fullPath) || !locale || !['products-handle', 'collections-handle-type', 'collections-all'].includes(name!)) return
     // Forgotten, so the same link is prefetched once it only changes the query, like a variant link on its product page
