@@ -6,6 +6,9 @@ importers:
   .:
     configDependencies: {}
     packageManagerDependencies:
+      '@pnpm/exe':
+        specifier: 12.21.0
+        version: 12.21.0
       pnpm:
         specifier: 12.21.0
         version: 12.21.0
@@ -94,6 +97,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@pnpm/exe@12.21.0':
+    resolution: {integrity: sha512-aZvcLcn/p8AM+1atTtszeX6pAEj1MCkaLXExskB0oSsl9+RpgYsBjCBZQuO2rknwcMWzooJ6O8Ejv4nhej7ZpA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   pnpm@12.21.0:
     resolution: {integrity: sha512-Zv2CeO4ok1zpUXktNDZ/869cQyonVkRYIwKVM4NbjaUpu+C+UTCv1W7QcT+4eJ5Hutgtk71a4v5UsVVi1idu8A==}
     engines: {node: '>=18'}
@@ -145,6 +153,24 @@ snapshots:
 
   '@pnpm/exe.win32-x64@12.21.0':
     optional: true
+
+  '@pnpm/exe@12.21.0':
+    optionalDependencies:
+      '@pnpm/exe.android-arm64': 12.21.0
+      '@pnpm/exe.android-x64': 12.21.0
+      '@pnpm/exe.darwin-arm64': 12.21.0
+      '@pnpm/exe.darwin-x64': 12.21.0
+      '@pnpm/exe.freebsd-x64': 12.21.0
+      '@pnpm/exe.linux-arm64': 12.21.0
+      '@pnpm/exe.linux-arm64-musl': 12.21.0
+      '@pnpm/exe.linux-ppc64': 12.21.0
+      '@pnpm/exe.linux-riscv64': 12.21.0
+      '@pnpm/exe.linux-s390x': 12.21.0
+      '@pnpm/exe.linux-x64': 12.21.0
+      '@pnpm/exe.linux-x64-musl': 12.21.0
+      '@pnpm/exe.netbsd-x64': 12.21.0
+      '@pnpm/exe.win32-arm64': 12.21.0
+      '@pnpm/exe.win32-x64': 12.21.0
 
   pnpm@12.21.0:
     optionalDependencies:
@@ -206,8 +232,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(@nuxt/schema@4.6.4)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(e02384bc5b62f50674151f5a36dbeb8f))(oxc-parser@0.153.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vue@3.5.45(typescript@6.0.3))(zod@4.6.7)
       '@nuxtjs/shopify':
-        specifier: ^2.1.2
-        version: 2.1.2(@nuxt/schema@4.6.4)(@shopify/hydrogen@2026.10.3(graphql@16.15.0)(typescript@6.0.3)(vite@8.3.8)(vue@3.5.45(typescript@6.0.3)))(@types/node@26.6.6)(bare-buffer@3.7.2)(confbox@0.2.4)(crossws@0.4.17(srvx@1.0.8))(db0@0.3.4)(dotenv@17.4.2)(giget@3.3.1)(graphql-yoga@6.1.0(graphql@16.15.0))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vite@8.3.8)(vue@3.5.45(typescript@6.0.3))
+        specifier: ^2.2.0
+        version: 2.2.0(@nuxt/schema@4.6.4)(@shopify/hydrogen@2026.10.3(graphql@16.15.0)(typescript@6.0.3)(vite@8.3.8)(vue@3.5.45(typescript@6.0.3)))(@types/node@26.6.6)(bare-buffer@3.7.2)(confbox@0.2.4)(crossws@0.4.17(srvx@1.0.8))(db0@0.3.4)(dotenv@17.4.2)(giget@3.3.1)(graphql-yoga@6.1.0(graphql@16.15.0))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vite@8.3.8)(vue@3.5.45(typescript@6.0.3))
       '@nuxtjs/sitemap':
         specifier: ^9.1.0
         version: 9.1.0(@nuxt/schema@4.6.4)(@oxc-project/types@0.156.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(e02384bc5b62f50674151f5a36dbeb8f))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vue@3.5.45(typescript@6.0.3))(zod@4.6.7)
@@ -2309,8 +2335,8 @@ packages:
       zod:
         optional: true
 
-  '@nuxtjs/shopify@2.1.2':
-    resolution: {integrity: sha512-GG/moiItFWRBN0FZ3lLesRV3dPbSsjoT98e8ri2LEh8wxjiEzbpgVxu9oxPnrvOVlkhIvDPSglDwrKvEfz4p0g==}
+  '@nuxtjs/shopify@2.2.0':
+    resolution: {integrity: sha512-1nf9J3oKvR5UhmikJ0OF7jQyH9+iqjV4DlidsJG3fvpuWJDyCAqoxdyK569nb35lmBCxv+y8UiAhkFkvgBINZA==}
     engines: {node: ^22.19.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -5809,6 +5835,10 @@ packages:
     resolution: {integrity: sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.9:
+    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+    engines: {node: 20 || >=22}
+
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
@@ -6941,6 +6971,10 @@ packages:
 
   undici@8.12.4:
     resolution: {integrity: sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA==}
+    engines: {node: '>=22.19.0'}
+
+  undici@8.13.1:
+    resolution: {integrity: sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg==}
     engines: {node: '>=22.19.0'}
 
   unenv@2.0.0-rc.24:
@@ -10187,7 +10221,7 @@ snapshots:
       - unplugin
       - vue
 
-  '@nuxtjs/shopify@2.1.2(@nuxt/schema@4.6.4)(@shopify/hydrogen@2026.10.3(graphql@16.15.0)(typescript@6.0.3)(vite@8.3.8)(vue@3.5.45(typescript@6.0.3)))(@types/node@26.6.6)(bare-buffer@3.7.2)(confbox@0.2.4)(crossws@0.4.17(srvx@1.0.8))(db0@0.3.4)(dotenv@17.4.2)(giget@3.3.1)(graphql-yoga@6.1.0(graphql@16.15.0))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vite@8.3.8)(vue@3.5.45(typescript@6.0.3))':
+  '@nuxtjs/shopify@2.2.0(@nuxt/schema@4.6.4)(@shopify/hydrogen@2026.10.3(graphql@16.15.0)(typescript@6.0.3)(vite@8.3.8)(vue@3.5.45(typescript@6.0.3)))(@types/node@26.6.6)(bare-buffer@3.7.2)(confbox@0.2.4)(crossws@0.4.17(srvx@1.0.8))(db0@0.3.4)(dotenv@17.4.2)(giget@3.3.1)(graphql-yoga@6.1.0(graphql@16.15.0))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.3)(vite@8.3.8))(vite@8.3.8)(vue@3.5.45(typescript@6.0.3))':
     dependencies:
       '@graphql-codegen/cli': 8.0.0(@types/node@26.6.6)(crossws@0.4.17(srvx@1.0.8))(graphql@16.15.0)(typescript@6.0.3)
       '@graphql-codegen/introspection': 7.0.0(graphql@16.15.0)
@@ -10209,12 +10243,13 @@ snapshots:
       h3: 1.15.11
       lru-cache: 11.5.3
       magic-string: 1.4.5
-      minimatch: 11.0.8
+      minimatch: 11.0.9
       nitropack: 2.13.6(bare-buffer@3.7.2)(oxc-parser@0.153.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.3.8)
       ohash: 2.0.12
       pathe: 2.0.3
       scule: 1.3.0
       ufo: 1.6.4
+      undici: 8.13.1
       unstorage: 1.17.6(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
       vue: 3.5.45(typescript@6.0.3)
       zod: 4.6.7
@@ -12870,7 +12905,7 @@ snapshots:
 
   glob@14.0.6:
     dependencies:
-      minimatch: 11.0.8
+      minimatch: 11.0.9
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -13531,6 +13566,11 @@ snapshots:
       brace-expansion: 5.0.13
 
   minimatch@11.0.8:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.0
+      brace-expansion: 5.0.13
+
+  minimatch@11.0.9:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.13
@@ -15047,6 +15087,8 @@ snapshots:
   undici-types@8.9.0: {}
 
   undici@8.12.4: {}
+
+  undici@8.13.1: {}
 
   unenv@2.0.0-rc.24:
     dependencies:
