@@ -225,6 +225,14 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false
   },
 
+  // The icons of the app ship with its code, a page rendered in the browser would otherwise fetch the ones its server
+  // render didn't need from the Iconify API, like the gallery's fullscreen button
+  icon: {
+    clientBundle: {
+      scan: true
+    }
+  },
+
   // `@nuxt/image` 2 has no `xs` screen, which made it drop the phone sizes of every image
   image: {
     provider: 'shopify',
