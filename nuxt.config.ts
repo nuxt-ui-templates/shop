@@ -155,10 +155,15 @@ export default defineNuxtConfig({
 
   hooks: {
     // Lazy chunks, like the search palette, the mega menu panels or the cards that hydrate on scroll, load when they're
-    // needed instead of being prefetched with every page, where they competed with the largest image on slow connections
+    // needed instead of being prefetched with every page, where they competed with the largest image on slow connections.
+    // The chunks of the page aren't preloaded either: their 90 or so `modulepreload` tags downloaded 360 KB of scripts
+    // before the largest image on a phone. The entry imports them once it runs, so the page hydrates a little later
     'build:manifest'(manifest) {
       for (const chunk of Object.values(manifest)) {
-        if (chunk.resourceType === 'script') chunk.prefetch = false
+        if (chunk.resourceType !== 'script') continue
+
+        chunk.prefetch = false
+        if (!chunk.isEntry) chunk.preload = false
       }
     },
 
