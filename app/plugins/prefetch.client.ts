@@ -72,7 +72,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     const [name, locale] = String(route.name ?? '').split('___')
 
     if (prefetches.has(route.fullPath) || !locale || !['products-handle', 'collections-handle-type', 'collections-all'].includes(name!)) return
-    if (route.path !== router.currentRoute.value.path && (getRouteRules({ path: route.path }) as { payload?: boolean }).payload) return
+    // Forgotten, so the same link is prefetched once it only changes the query, like a variant link on its product page
+    if (route.path !== router.currentRoute.value.path && (getRouteRules({ path: route.path }) as { payload?: boolean }).payload) {
+      seen.delete(href)
+
+      return
+    }
 
     const [language, country] = locale.split('-')
     const localization = toLocalizationParams({ language: language!, country: country! })
