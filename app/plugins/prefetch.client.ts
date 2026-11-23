@@ -2,7 +2,7 @@ import type { RouteLocationResolved } from 'vue-router'
 
 // Runs the queries of a product or collection page as soon as a visitor rests the pointer on a link, touches it or
 // focuses it, usually a few hundred milliseconds before the click. The page then reads them from the browser cache of
-// `useStorefront()`, so it renders and its view transition starts without waiting on Shopify.
+// `useStorefront()`, so it renders without waiting on Shopify.
 // Nuxt prefetches the code of the same links, this adds the data and the first images.
 // On Vercel, another page comes with its `_payload.json`, which Nuxt prefetches with its code, so this only runs for
 // the links that change the query of the current page, like a variant or a filter, see `plugins/payload.client.ts`,

@@ -128,9 +128,6 @@ export default defineNuxtConfig({
   devServer: httpsPlugin.api.getDevServerConfig(),
 
   experimental: {
-    // View transitions between pages, which Nuxt skips when the visitor prefers reduced motion
-    viewTransition: true,
-
     // The first load reads its data from the HTML, a navigation to an ISR page from its `_payload.json`, which the CDN
     // caches next to the page. A link prefetches it with the page's code, so the data is in the browser on click
     payloadExtraction: 'client',
