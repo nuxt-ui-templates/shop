@@ -9,6 +9,8 @@ minimumReleaseAgeExclude:
   - '@nuxt/ui'
   - '@nuxtjs/shopify'
   - nuxt-agent-discovery
+  - nuxt-nightly
+  - '@nuxt/*-nightly'
 
 overrides:
   '@nuxt/devtools': ^4.2.0
