@@ -24,20 +24,19 @@ export default defineNuxtPlugin(() => {
 
     if ((control && link.contains(control)) || link.closest('[aria-roledescription]')) return
 
-    // Prevented so a press doesn't start a drag or a selection, which also keeps the link from getting focus. A drawer
-    // it opens returns focus to it on close, like the cart
-    event.preventDefault()
-    link.focus({ preventScroll: true })
-
-    replaying = true
-
-    try {
-      link.click()
-    } finally {
-      replaying = false
-    }
-
     pressed = link
+
+    // Clicked once the browser has focused the link, as on any click and without the focus ring a script's `focus()`
+    // shows. A drawer it opens returns focus to it on close, like the cart
+    setTimeout(() => {
+      replaying = true
+
+      try {
+        link.click()
+      } finally {
+        replaying = false
+      }
+    })
   }, { capture: true })
 
   document.addEventListener('click', (event) => {
