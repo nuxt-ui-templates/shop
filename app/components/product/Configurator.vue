@@ -101,14 +101,14 @@ const openCart = () => {
 const { locale } = useI18n()
 const formRef = useTemplateRef('addForm')
 
-// Resolves once `ready` returns `true`, or after `timeout` milliseconds
-const until = (ready: () => boolean, timeout = 5000) => new Promise<void>((resolve) => {
-  if (ready()) return resolve()
+// Resolves with `true` once `ready` returns `true`, or with `false` after `timeout` milliseconds
+const until = (ready: () => boolean, timeout = 5000) => new Promise<boolean>((resolve) => {
+  if (ready()) return resolve(true)
 
   const done = () => {
     clearTimeout(timer)
     stop()
-    resolve()
+    resolve(ready())
   }
 
   const timer = setTimeout(done, timeout)
@@ -143,13 +143,20 @@ useAgentTool(defineAgentTool<{ options: Record<string, string> }>({
     required: ['options']
   },
   async execute({ options }) {
-    for (const [name, value] of Object.entries(options)) {
+    const choices = Object.entries(options).map(([name, value]) => {
       const option = form.options.find(option => option.name.toLowerCase() === name.toLowerCase())
       const match = option?.values.find(candidate => candidate.name.toLowerCase() === value.toLowerCase())
 
       if (!option || !match) throw new Error(`"${name}: ${value}" isn't an option of this product. ${JSON.stringify(describe().options)}`)
 
-      const result = form.selectOption(option.name, match.name)
+      return [option.name, match.name] as const
+    })
+
+    // One option at a time, like the visitor does. A choice the others don't allow yet gets a second try once they're set
+    const rejected = choices.filter(choice => form.selectOption(...choice).status === 'invalid')
+
+    for (const choice of rejected) {
+      const result = form.selectOption(...choice)
 
       if (result.status === 'invalid') throw new Error(result.reason)
     }
@@ -179,14 +186,17 @@ useAgentTool(defineAgentTool<{ quantity?: number }>({
 
     await nextTick()
 
+    const added = summary.value
+
     formRef.value?.requestSubmit(formRef.value.querySelector<HTMLButtonElement>('[name="add-to-cart"]'))
 
     await until(() => form.pending.value, 1000)
-    await until(() => !form.pending.value, 10000)
+
+    if (!await until(() => !form.pending.value, 10000)) return `Still adding ${added} to the cart, read the cart to check.`
 
     if (errors.value.length) throw new Error(errors.value.map(error => error.message).join(' '))
 
-    return `Added ${summary.value} to the cart.`
+    return `Added ${added} to the cart.`
   }
 })
 </script>
