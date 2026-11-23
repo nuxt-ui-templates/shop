@@ -8,8 +8,11 @@ const open = ref(false)
 
 watch(() => route.path, () => open.value = false)
 
-// The panel and its sign in form load once the page is idle, the header only needs the button
-onNuxtReady(() => prefetchComponents('AccountMenuPanel'))
+// The panel and its sign in form load once the page is idle, or when the button is pointed at or focused first. The
+// header only needs the button
+const prefetchPanel = () => prefetchComponents('AccountMenuPanel')
+
+onNuxtReady(() => isEnabled.value && prefetchPanel())
 
 onMounted(() => {
   if (route.query.login !== 'failed') return
@@ -37,6 +40,8 @@ onMounted(() => {
       :icon="isLoggedIn ? 'i-lucide-user-round-check' : 'i-lucide-user-round'"
       square
       :aria-label="$t('account.label')"
+      @pointerenter="prefetchPanel"
+      @focus="prefetchPanel"
     />
 
     <template #content>

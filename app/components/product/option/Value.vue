@@ -95,7 +95,7 @@ const select = (event: MouseEvent) => {
   <!-- Prefetched on hover or focus like any other link, `custom` leaves it to the slot -->
   <NuxtLink
     v-else
-    v-slot="{ href, prefetch }"
+    v-slot="{ href, prefetch, shouldPrefetch }"
     :to="props.to"
     custom
   >
@@ -105,8 +105,8 @@ const select = (event: MouseEvent) => {
       :class="[shape, state, { 'opacity-40': !props.value.available }]"
       :aria-label="label"
       :aria-current="props.value.selected ? 'true' : undefined"
-      @pointerenter="prefetch()"
-      @focus="prefetch()"
+      @pointerenter="shouldPrefetch('interaction') && prefetch()"
+      @focus="shouldPrefetch('interaction') && prefetch()"
       @click="select"
     >
       <slot />

@@ -18,10 +18,13 @@ const selectedOptions = computed(() => getSelectedProductOptions({ searchParams:
 
 const { params: localization } = useLocalization()
 
-const { data: product, error, status } = await useStorefrontData(localizedKey('product', handle), PRODUCT_QUERY, {
+// The selected options are part of the key, like they are of the payload a navigation loads, so a payload that fails
+// to load can't leave the data of the previous variant in place
+const optionsKey = computed(() => selectedOptions.value.map(({ name, value }) => `${name}=${value}`).join('&'))
+
+const { data: product, error, status } = await useStorefrontData(localizedKey('product', handle, optionsKey), PRODUCT_QUERY, {
   variables: computed(() => productVariables(handle.value, route.query, localization.value)),
   transform: data => data?.product,
-  watch: [selectedOptions],
   cache: 'long'
 })
 
