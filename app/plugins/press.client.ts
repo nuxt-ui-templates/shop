@@ -1,0 +1,46 @@
+// A link opens when the mouse button goes down instead of when it comes back up, which starts the navigation about
+// 100 ms sooner. The link is clicked right away, so its own handlers run as they would, and the click that follows the
+// release is dropped. Modified clicks, links that open elsewhere and the slides of a carousel, which can be dragged,
+// keep the browser's behavior
+export default defineNuxtPlugin(() => {
+  let pressed: HTMLAnchorElement | undefined
+  let replaying = false
+
+  document.addEventListener('mousedown', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return
+
+    const target = event.target as Element | null
+    const link = target?.closest?.('a[href]') as HTMLAnchorElement | null
+
+    if (!link || link.origin !== window.location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return
+    // A control inside the link handles its own click
+    const control = target!.closest('button, input, select, textarea, [contenteditable="true"], [role="button"]')
+
+    if ((control && link.contains(control)) || link.closest('[aria-roledescription]')) return
+
+    event.preventDefault()
+
+    replaying = true
+
+    try {
+      link.click()
+    } finally {
+      replaying = false
+    }
+
+    pressed = link
+  }, { capture: true })
+
+  document.addEventListener('click', (event) => {
+    if (replaying || !pressed) return
+
+    const link = pressed
+
+    pressed = undefined
+
+    if (!link.contains(event.target as Node)) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }, { capture: true })
+})
