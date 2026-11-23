@@ -103,8 +103,14 @@
   }
 }
 
-/* Page transitions crossfade, a product image opened from a card grows into the gallery. Nuxt skips them for reduced motion */
+/* A product image opened from a card grows into the gallery. Nuxt skips it for reduced motion */
 ::view-transition-group(*) {
   animation-duration: 250ms;
   animation-timing-function: var(--ease-soft);
+}
+
+/* The rest of the page swaps at once, a crossfade would hold every navigation for its duration */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
