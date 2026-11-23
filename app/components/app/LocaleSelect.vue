@@ -7,6 +7,7 @@ const { locale: current } = useI18n()
 
 const open = ref(false)
 const focus = useDrawerFocus(open)
+const rendered = useLazyDrawer(open)
 
 // The drawer rises to the footer's height, so it reads as the footer turning into the settings
 const footerHeight = ref<number>()
@@ -48,7 +49,8 @@ const change = async (locale?: Locale) => {
 </script>
 
 <template>
-  <UDrawer
+  <LazyUDrawer
+    v-if="rendered"
     v-model:open="open"
     :content="content"
     :title="$t('localization.title')"
@@ -72,5 +74,14 @@ const change = async (locale?: Locale) => {
         @change="change"
       />
     </template>
-  </UDrawer>
+  </LazyUDrawer>
+
+  <!-- The button alone until the drawer renders, a click renders it open -->
+  <span
+    v-else
+    class="contents"
+    @click="open = true"
+  >
+    <slot />
+  </span>
 </template>

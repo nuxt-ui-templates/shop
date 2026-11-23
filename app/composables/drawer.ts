@@ -27,3 +27,11 @@ export const useDrawerFocus = (open: Ref<boolean>) => {
 
   return { onOpenAutoFocus, onCloseAutoFocus }
 }
+
+// `UDrawer` and vaul-vue load once the page is idle instead of with it, which takes them out of the code the header
+// needs to hydrate. Opening the drawer earlier renders it right away
+export const useLazyDrawer = (open: Ref<boolean>) => {
+  const idle = useWhenIdle()
+
+  return computed(() => open.value || idle.value)
+}
