@@ -131,9 +131,12 @@ export default defineNuxtConfig({
     // View transitions between pages, which Nuxt skips when the visitor prefers reduced motion
     viewTransition: true,
 
-    // ISR routes would load their data from a `_payload.json` before each navigation, while the pages already read it
-    // from the Storefront API queries `app/plugins/prefetch.client.ts` runs on hover
-    payloadExtraction: false,
+    // The first load reads its data from the HTML, a navigation to an ISR page from its `_payload.json`, which the CDN
+    // caches next to the page. A link prefetches it with the page's code, so the data is in the browser on click
+    payloadExtraction: 'client',
+
+    // A prefetched link also preloads the image of its page's largest paint, like the gallery's first image
+    prefetchPreloadTags: true,
 
     // Links prefetch their page's code on hover, focus or touch instead of once visible, where a collection's dozens
     // of cards competed with its largest image

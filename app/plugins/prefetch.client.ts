@@ -3,7 +3,9 @@ import type { RouteLocationResolved } from 'vue-router'
 // Runs the queries of a product or collection page as soon as a visitor rests the pointer on a link, touches it or
 // focuses it, usually a few hundred milliseconds before the click. The page then reads them from the browser cache of
 // `useStorefront()`, so it renders and its view transition starts without waiting on Shopify.
-// Nuxt prefetches the code of the same links, this adds the data and the first images
+// Nuxt prefetches the code of the same links, this adds the data and the first images.
+// On Vercel, these pages are ISR routes whose `_payload.json` Nuxt prefetches with their code, so this only runs on
+// the hosts without them
 export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
   const warmImage = useWarmImage()
@@ -69,6 +71,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const [name, locale] = String(route.name ?? '').split('___')
 
     if (prefetches.has(route.fullPath) || !locale || !['products-handle', 'collections-handle-type', 'collections-all'].includes(name!)) return
+    if ((getRouteRules({ path: route.path }) as { payload?: boolean }).payload) return
 
     const [language, country] = locale.split('-')
     const localization = toLocalizationParams({ language: language!, country: country! })
