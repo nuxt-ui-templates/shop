@@ -101,20 +101,6 @@ const openCart = () => {
 const { locale } = useI18n()
 const formRef = useTemplateRef('addForm')
 
-// Resolves with `true` once `ready` returns `true`, or with `false` after `timeout` milliseconds
-const until = (ready: () => boolean, timeout = 5000) => new Promise<boolean>((resolve) => {
-  if (ready()) return resolve(true)
-
-  const done = () => {
-    clearTimeout(timer)
-    stop()
-    resolve(ready())
-  }
-
-  const timer = setTimeout(done, timeout)
-  const stop = watch(ready, value => value && done())
-})
-
 // The selected options are in the URL of the product page, which loads the variant they lead to
 const settled = () => !props.loading && !!form.selectedVariant?.selectedOptions.every(({ name, value }) =>
   form.options.find(option => option.name === name)?.values.find(candidate => candidate.selected)?.name === value)
