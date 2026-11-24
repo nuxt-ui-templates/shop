@@ -3,7 +3,7 @@ import type { DrawerProps } from '@nuxt/ui'
 import type { Locale } from '#i18n'
 
 const { countries, languages, select } = await useLocaleSelect()
-const { locale: current } = useI18n()
+const { locale: current, locales } = useI18n()
 
 const open = ref(false)
 const focus = useDrawerFocus(open)
@@ -46,6 +46,40 @@ const change = async (locale?: Locale) => {
 
   await select(locale)
 }
+
+const matches = (item: { code: string, label: string }, query: string) =>
+  [item.code, item.label].some(value => value.toLowerCase() === query.trim().toLowerCase())
+
+useAgentTool(defineAgentTool<{ country?: string, language?: string }>({
+  name: 'set_market',
+  description: 'Change the country and language of the store, which sets the currency of its prices. Use when the user is shopping from another country, or wants prices in another currency or the site in another language.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      country: { type: 'string', description: 'The country, as its name or ISO code, like "Germany" or "DE". The current one by default.' },
+      language: { type: 'string', description: 'The language, as its name or code, like "Deutsch" or "de". The current one by default.' }
+    }
+  },
+  execute({ country, language }) {
+    const target = {
+      country: country ? countries.value.find(item => matches(item, country)) : countries.value.find(item => item.active),
+      language: language ? languages.value.find(item => matches(item, language)) : languages.value.find(item => item.active)
+    }
+
+    if (!target.country) throw new Error(`The store doesn't sell to "${country}". It sells to ${countries.value.map(item => item.code).join(', ')}.`)
+    if (!target.language) throw new Error(`The store isn't in "${language}". It's in ${languages.value.map(item => item.label).join(', ')}.`)
+
+    const locale = `${target.language.code}-${target.country.code}`.toLowerCase() as Locale
+
+    if (!locales.value.some(item => item.code === locale)) throw new Error(`The store isn't in ${target.language.label} for ${target.country.label}.`)
+    if (locale === current.value) return `The store already shows ${target.country.label} in ${target.language.label}.`
+
+    // The store reloads in the new market, so it waits for the agent to have this answer
+    setTimeout(() => change(locale), 250)
+
+    return `Switching the store to ${target.country.label} in ${target.language.label}, with prices in ${target.country.currency}. The page reloads, so read it again before acting on it.`
+  }
+}))
 </script>
 
 <template>
