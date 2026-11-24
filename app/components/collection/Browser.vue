@@ -113,6 +113,10 @@ useAgentTool(defineAgentTool<{ filters?: Record<string, string[]>, minPrice?: nu
       }
     }
 
+    if ((minPrice !== undefined || maxPrice !== undefined) && !props.filters.some(filter => filter.type === 'PRICE_RANGE')) {
+      throw new Error('This page has no price filter. A collection or a search has one.')
+    }
+
     for (const [name, value] of [['filter.v.price.gte', minPrice], ['filter.v.price.lte', maxPrice]] as const) {
       if (value !== undefined) params.set(name, String(value))
     }

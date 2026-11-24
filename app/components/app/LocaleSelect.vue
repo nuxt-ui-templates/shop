@@ -47,8 +47,22 @@ const change = async (locale?: Locale) => {
   await select(locale)
 }
 
-const matches = (item: { code: string, label: string }, query: string) =>
-  [item.code, item.label].some(value => value.toLowerCase() === query.trim().toLowerCase())
+// Every market the store has, from its locales: the selector only lists the ones that share the current language or
+// country
+const markets = computed(() => locales.value.map((item) => {
+  const [language = '', country = ''] = item.code.split('-')
+
+  return { locale: item.code, language, country: country.toUpperCase(), languageName: item.name }
+}))
+
+// Agents name places in English as often as in the language on screen
+const englishName = (code: string, type: 'region' | 'language') => new Intl.DisplayNames(['en'], { type }).of(code)
+
+const countryNames = (code: string) => [code, countries.value.find(item => item.code === code)?.label, englishName(code, 'region')]
+const languageNames = (code: string) => [code, markets.value.find(item => item.language === code)?.languageName, englishName(code, 'language')]
+
+const find = (query: string, codes: string[], names: (code: string) => Array<string | undefined>) =>
+  codes.find(code => names(code).some(name => name?.toLowerCase() === query.trim().toLowerCase()))
 
 useAgentTool(defineAgentTool<{ country?: string, language?: string }>({
   name: 'set_market',
@@ -61,23 +75,31 @@ useAgentTool(defineAgentTool<{ country?: string, language?: string }>({
     }
   },
   execute({ country, language }) {
+    const active = markets.value.find(item => item.locale === current.value)
+    const countryCodes = [...new Set(markets.value.map(item => item.country))]
+    const languageCodes = [...new Set(markets.value.map(item => item.language))]
+
     const target = {
-      country: country ? countries.value.find(item => matches(item, country)) : countries.value.find(item => item.active),
-      language: language ? languages.value.find(item => matches(item, language)) : languages.value.find(item => item.active)
+      country: country ? find(country, countryCodes, countryNames) : active?.country,
+      language: language ? find(language, languageCodes, languageNames) : active?.language
     }
 
-    if (!target.country) throw new Error(`The store doesn't sell to "${country}". It sells to ${countries.value.map(item => item.code).join(', ')}.`)
-    if (!target.language) throw new Error(`The store isn't in "${language}". It's in ${languages.value.map(item => item.label).join(', ')}.`)
+    if (!target.country) throw new Error(`The store doesn't sell to "${country}". It sells to ${countryCodes.join(', ')}.`)
+    if (!target.language) throw new Error(`The store isn't in "${language}". It's in ${languageCodes.map(code => languageNames(code)[1] ?? code).join(', ')}.`)
 
-    const locale = `${target.language.code}-${target.country.code}`.toLowerCase() as Locale
+    const market = markets.value.find(item => item.country === target.country && item.language === target.language)
+    const countryName = countryNames(target.country)[1] ?? englishName(target.country, 'region') ?? target.country
+    const languageName = languageNames(target.language)[1] ?? target.language
 
-    if (!locales.value.some(item => item.code === locale)) throw new Error(`The store isn't in ${target.language.label} for ${target.country.label}.`)
-    if (locale === current.value) return `The store already shows ${target.country.label} in ${target.language.label}.`
+    if (!market) throw new Error(`The store isn't in ${languageName} for ${countryName}.`)
+    if (market.locale === current.value) return `The store already shows ${countryName} in ${languageName}.`
+
+    const currency = countries.value.find(item => item.code === target.country)?.currency
 
     // The store reloads in the new market, so it waits for the agent to have this answer
-    setTimeout(() => change(locale), 250)
+    setTimeout(() => change(market.locale as Locale), 250)
 
-    return `Switching the store to ${target.country.label} in ${target.language.label}, with prices in ${target.country.currency}. The page reloads, so read it again before acting on it.`
+    return `Switching the store to ${countryName} in ${languageName}${currency ? `, with prices in ${currency}` : ''}. The page reloads, so read it again before acting on it.`
   }
 }))
 </script>

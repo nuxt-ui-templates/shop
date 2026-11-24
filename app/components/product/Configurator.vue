@@ -101,9 +101,23 @@ const openCart = () => {
 const { locale } = useI18n()
 const formRef = useTemplateRef('addForm')
 
-// The selected options are in the URL of the product page, which loads the variant they lead to
-const settled = () => !props.loading && !!form.selectedVariant?.selectedOptions.every(({ name, value }) =>
-  form.options.find(option => option.name === name)?.values.find(candidate => candidate.selected)?.name === value)
+// The quick add modal of a recommended product opens over the product page, whose own configurator then leaves the
+// tools to it: an agent's call goes to the first configurator that offers them
+const modals = useState('configurator-modals', () => 0)
+
+if (props.compact) {
+  onMounted(() => modals.value++)
+  onBeforeUnmount(() => modals.value--)
+}
+
+const covered = computed(() => !props.compact && modals.value > 0)
+
+// The selected options are in the URL of the product page, which loads the variant they lead to. A selection without a
+// variant has nothing to load
+const missing = () => form.options.some(option => option.values.some(value => value.selected && !value.exists))
+
+const settled = () => !props.loading && (missing() || !!form.selectedVariant?.selectedOptions.every(({ name, value }) =>
+  form.options.find(option => option.name === name)?.values.find(candidate => candidate.selected)?.name === value))
 
 // What an agent reads after choosing options or adding the product: every choice, what's chosen and what it costs
 const describe = () => ({
@@ -151,7 +165,9 @@ useAgentTool(defineAgentTool<{ options: Record<string, string> }>({
 
     return describe()
   }
-}))
+}), {
+  enabled: () => !covered.value
+})
 
 // Submits the form like the button does, so the cart drawer opens and shows the new line to the visitor
 useAgentTool(defineAgentTool<{ quantity?: number }>({
@@ -164,7 +180,7 @@ useAgentTool(defineAgentTool<{ quantity?: number }>({
     }
   }
 }), {
-  enabled: addable,
+  enabled: () => addable.value && !covered.value,
   async execute({ quantity: count = 1 }) {
     if (!Number.isInteger(count) || count < 1 || count > maxQuantity.value) throw new Error(`The quantity must be a whole number from 1 to ${maxQuantity.value}.`)
 

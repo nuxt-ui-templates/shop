@@ -84,7 +84,7 @@ const reasonOf = (code: string) => {
 async function applyDiscount() {
   if (skipped || !applying.value) return skipped
 
-  const { code } = applying.value
+  const code = applying.value.code.trim()
   const same = (value: string) => value.toLowerCase() === code.toLowerCase()
   const sending = () => [...pending.value].some(same)
 

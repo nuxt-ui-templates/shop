@@ -148,9 +148,9 @@ export default defineNuxtConfig({
     // A prefetched link also preloads the image of its page's largest paint, like the gallery's first image
     prefetchPreloadTags: true,
 
-    // Agents in the browser can choose the options of the product on screen and add it to the cart through WebMCP tools,
-    // see `app/components/product/Configurator.vue`. Hydrogen loads Shopify's own tools next to them, for the catalog,
-    // the cart and the checkout
+    // Agents in the browser can use the store through WebMCP tools: Shopify's, which Hydrogen loads, for the catalog, the
+    // cart and the checkout, and the app's own, which the components that offer them register with `@tool` or
+    // `useAgentTool`, like choosing a product's options, filtering a collection or applying a discount code
     webmcp: true,
 
     // Links prefetch their page's code on hover, focus or touch instead of once visible, where a collection's dozens
