@@ -33,6 +33,9 @@ const plugins = [security({ blockedTags: ['script', 'style', 'iframe', 'object',
 
 const input = ref('')
 
+// Where the visitor is, which the model reads with each message
+const page = () => ({ path: route.fullPath, title: document.title })
+
 // The tools run in this tab: the WebMCP client reads them from the page, Shopify's and the app's, and runs the calls
 let client: MCPClient | undefined
 const ready = ref(false)
@@ -50,15 +53,36 @@ connecting.catch((cause: unknown) => setupError.value = cause instanceof Error ?
 
 onBeforeUnmount(() => client?.close())
 
+// After the agent opens another page, its tools register as the page renders, like the discount form of the cart once
+// the cart loads. The list waits until it stops changing, so the model's next step sees them
+async function settledTools() {
+  const client = await connecting
+  const started = Date.now()
+  let result = await client.listTools()
+
+  while (Date.now() - started < 1500) {
+    await new Promise(resolve => setTimeout(resolve, 150))
+
+    const next = await client.listTools()
+    const same = next.tools.length === result.tools.length && next.tools.every((tool, index) => tool.name === result.tools[index]?.name)
+
+    result = next
+
+    if (same) break
+  }
+
+  return result
+}
+
 const { messages, status, error, sendMessage, stop, regenerate, addToolOutput, clearError } = useChat({
   messages: restore(),
   transport: new DefaultChatTransport({
     api: '/api/assistant',
     // The tools change with the page, so each request sends the ones on screen
     async prepareSendMessagesRequest({ messages }) {
-      const { tools } = await (await connecting).listTools()
+      const { tools } = await settledTools()
 
-      return { body: { messages, tools, page: route.fullPath, locale: locale.value } }
+      return { body: { messages, tools, page: page(), locale: locale.value } }
     }
   }),
   sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
@@ -95,7 +119,7 @@ const busy = computed(() => status.value === 'submitted' || status.value === 'st
 function ask(text: string) {
   if (!text.trim() || busy.value || !ready.value) return
 
-  sendMessage({ text: text.trim() })
+  sendMessage({ text: text.trim(), metadata: { page: page() } })
   input.value = ''
 }
 

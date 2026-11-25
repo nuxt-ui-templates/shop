@@ -3,6 +3,8 @@ import { useCartAnalytics } from '@shopify/hydrogen/vue'
 
 useCartAnalytics()
 
+useDiscountsTool()
+
 const assistant = useAssistant()
 
 // Only browsers with WebMCP offer the assistant, it acts through the page's tools
@@ -10,6 +12,7 @@ onMounted(() => {
   assistant.supported.value = !!getModelContext()
 
   if (assistant.supported.value) assistant.reopen()
+  else if (import.meta.dev) console.info('[assistant] WebMCP is off in this browser, so the page offers no tools and the assistant stays hidden. Enable chrome://flags/#enable-webmcp-testing in Chrome to try them.')
 })
 
 defineShortcuts({

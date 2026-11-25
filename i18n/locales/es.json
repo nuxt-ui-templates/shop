@@ -382,7 +382,8 @@
       "ask_business": "Preguntando a la tienda",
       "manage_orders": "Abriendo tus pedidos",
       "get_ucp_profile": "Leyendo el perfil de la tienda",
-      "list_targets": "Leyendo la página"
+      "list_targets": "Leyendo la página",
+      "list_discounts": "Buscando descuentos"
     }
   },
   "assistant": {

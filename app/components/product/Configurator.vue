@@ -148,6 +148,7 @@ const describe = () => ({
   options: Object.fromEntries(choosable.value.map(option => [option.name, option.values.map(value => value.name)])),
   selected: Object.fromEntries(choosable.value.map(option => [option.name, option.values.find(value => value.selected)?.name ?? null])),
   price: formatMoney(price.value, { locale: locale.value }).toString(),
+  ...isDiscounted(price.value, compareAtPrice.value) && { compareAtPrice: formatMoney(compareAtPrice.value, { locale: locale.value }).toString() },
   available: addable.value
 })
 

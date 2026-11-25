@@ -382,7 +382,8 @@
       "ask_business": "Asking the store",
       "manage_orders": "Opening your orders",
       "get_ucp_profile": "Reading the store profile",
-      "list_targets": "Reading the page"
+      "list_targets": "Reading the page",
+      "list_discounts": "Looking for discounts"
     }
   },
   "assistant": {
