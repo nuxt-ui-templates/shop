@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { MCPClient } from '@ai-sdk/mcp'
 import type { DynamicToolUIPart, ToolUIPart } from 'ai'
 
 import { createMCPClient, Experimental_WebMCPTransport as WebMCPTransport } from '@ai-sdk/mcp'
@@ -13,7 +12,7 @@ import { initBotId } from 'botid/client/core'
 // Vercel checks the requests to the assistant come from a browser, see `server/api/assistant.post.ts`
 initBotId({ protect: [{ path: '/api/assistant', method: 'POST' }] })
 
-const { open, save, restore } = useAssistant()
+const { open } = useAssistant()
 
 // The panel mounts on its first open, with `open` already true: the sidebar would render expanded without a transition,
 // and on phones its slideover wouldn't open. It stays closed for a paint first, like Vue's `Transition` does
@@ -37,13 +36,11 @@ const input = ref('')
 const page = () => ({ path: route.fullPath, title: document.title })
 
 // The tools run in this tab: the WebMCP client reads them from the page, Shopify's and the app's, and runs the calls
-let client: MCPClient | undefined
 const ready = ref(false)
 const setupError = ref<Error>()
 
 const connecting = createMCPClient({ transport: new WebMCPTransport({ modelContext: getModelContext()! }) })
   .then((value) => {
-    client = value
     ready.value = true
 
     return value
@@ -51,28 +48,8 @@ const connecting = createMCPClient({ transport: new WebMCPTransport({ modelConte
 
 connecting.catch((cause: unknown) => setupError.value = cause instanceof Error ? cause : new Error(String(cause)))
 
-onBeforeUnmount(() => client?.close())
-
-// After the agent opens another page, its tools register as the page renders, like the discount form of the cart once
-// the cart loads. The list waits until it stops changing, so the model's next step sees them
-async function settledTools() {
-  const client = await connecting
-  const started = Date.now()
-  let result = await client.listTools()
-
-  while (Date.now() - started < 1500) {
-    await new Promise(resolve => setTimeout(resolve, 150))
-
-    const next = await client.listTools()
-    const same = next.tools.length === result.tools.length && next.tools.every((tool, index) => tool.name === result.tools[index]?.name)
-
-    result = next
-
-    if (same) break
-  }
-
-  return result
-}
+// Closes the client, also one still connecting when the panel unmounts
+onBeforeUnmount(() => connecting.then(value => value.close()).catch(() => {}))
 
 // Stopping aborts the page's tool calls in progress and keeps their results from starting another model turn, until the
 // visitor sends a message again
@@ -83,12 +60,11 @@ let halted = false
 const STOPPED = 'The visitor stopped this request and no longer wants it. Don\'t do it again unless they ask for it again.'
 
 const { messages, status, error, sendMessage, stop: stopChat, regenerate, addToolOutput, clearError } = useChat({
-  messages: restore(),
   transport: new DefaultChatTransport({
     api: '/api/assistant',
     // The tools change with the page, so each request sends the ones on screen
     async prepareSendMessagesRequest({ messages }) {
-      const { tools } = await settledTools()
+      const { tools } = await (await connecting).listTools()
 
       return { body: { messages, tools, page: page(), locale: locale.value } }
     }
@@ -140,32 +116,17 @@ async function stop() {
       })
 }
 
-// Saved once a reply settles, not on every streamed chunk
-watch([status, open, () => messages.value.length], () => {
-  if (status.value !== 'submitted' && status.value !== 'streaming') save(messages.value)
-})
-
-// The server's errors arrive as its JSON body. A 413 means the conversation is past its limits, which clearing it fixes
+// The server's errors arrive as its JSON body, with a message for the visitor
 const failure = computed(() => {
   const cause = error.value ?? setupError.value
 
   if (!cause) return undefined
 
   try {
-    const body = JSON.parse(cause.message) as { statusCode?: number, message?: string }
-
-    if (body.statusCode === 413) return Object.assign(new Error(t('assistant.tooLong')), { tooLong: true })
-    if (body.message) return new Error(body.message)
+    return new Error((JSON.parse(cause.message) as { message?: string }).message ?? cause.message)
   } catch {
-    // Not a server error
+    return cause
   }
-
-  return cause
-})
-
-// A market change reloads the page right after its tool answered, so the model's reply to it continues here
-onMounted(() => {
-  if (lastAssistantMessageIsCompleteWithToolCalls({ messages: messages.value })) sendMessage()
 })
 
 const busy = computed(() => status.value === 'submitted' || status.value === 'streaming')
@@ -307,7 +268,6 @@ const prose = {
         variant="subtle"
         icon="i-lucide-circle-alert"
         :description="failure.message"
-        :actions="'tooLong' in failure ? [{ label: $t('assistant.clear'), color: 'error', variant: 'outline', onClick: clear }] : undefined"
         class="mb-2"
       />
 

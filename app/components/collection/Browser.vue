@@ -57,7 +57,7 @@ const describe = () => {
     sort: props.sortOptions.find(option => option.value === sortParam)?.label,
     sortOptions: props.sortOptions.map(option => option.label),
     // The first ones on screen, enough to answer without filling the conversation after a few pages of load more
-    shown: props.products && Math.min(props.products.length, 24),
+    onScreen: props.products?.length,
     products: props.products?.slice(0, 24).map((product) => {
       const price = displayPrice(product)
       const compareAtPrice = displayCompareAtPrice(product)

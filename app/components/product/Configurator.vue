@@ -97,39 +97,20 @@ const assistant = useAssistant()
 // Whether the add comes from an agent while the assistant's panel is open, which already shows what it did
 let quiet = false
 
-// The assistant's floating button would cover the buy bar while it's pinned to the bottom of the screen. On phones the
-// bar scrolls away with the options, so the button follows its top edge until it leaves the bottom of the screen
+// The assistant's floating button sits above the buy bar pinned to the bottom of the product page
 const buyBar = useTemplateRef('buyBar')
 
 if (!props.compact) {
-  let frame = 0
   let observer: ResizeObserver | undefined
 
-  const measure = () => {
-    cancelAnimationFrame(frame)
-
-    frame = requestAnimationFrame(() => {
-      const rect = buyBar.value?.getBoundingClientRect()
-
-      assistant.offset.value = rect && rect.top < innerHeight && rect.bottom >= innerHeight - 1 ? innerHeight - rect.top : 0
-    })
-  }
-
   onMounted(() => {
-    // The bar grows with an error message or a selection that loads
-    observer = new ResizeObserver(measure)
+    observer = new ResizeObserver(([entry]) => assistant.offset.value = entry?.borderBoxSize[0]?.blockSize ?? 0)
 
     if (buyBar.value) observer.observe(buyBar.value)
-
-    addEventListener('scroll', measure, { passive: true })
-    addEventListener('resize', measure, { passive: true })
   })
 
   onBeforeUnmount(() => {
-    cancelAnimationFrame(frame)
     observer?.disconnect()
-    removeEventListener('scroll', measure)
-    removeEventListener('resize', measure)
     assistant.offset.value = 0
   })
 }

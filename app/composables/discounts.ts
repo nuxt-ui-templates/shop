@@ -12,63 +12,60 @@ export const useDiscountsTool = () => {
 
   useAgentTool(defineAgentTool({
     name: 'list_discounts',
-    description: 'List the products on sale in the whole store, with their price before and after the discount. Use when the user asks about discounts, deals, sales or promotions.',
+    description: 'List the products on sale in the store, with their price before and after the discount. Use when the user asks about discounts, deals, sales or promotions.',
     annotations: { readOnlyHint: true },
-    async execute(_, { signal }) {
-      // Every product of the store, 250 at a time, the most a page of the Storefront API holds. A store with more than
-      // 2,000 products only has its best sellers read
-      const nodes = []
-      let after: string | undefined
-
-      for (let page = 0; page < 8 && !signal.aborted; page++) {
-        const { data } = await storefront.request(`#graphql
-        query AgentDiscountedProducts($after: String, $language: LanguageCode, $country: CountryCode)
+    async execute() {
+      // The 250 best sellers, the most a page of the Storefront API holds
+      const { data } = await storefront.request(`#graphql
+        query AgentDiscountedProducts($language: LanguageCode, $country: CountryCode)
         @inContext(language: $language, country: $country) {
-          products(first: 250, after: $after, sortKey: BEST_SELLING) {
-            pageInfo {
-              hasNextPage
-              endCursor
-            }
+          products(first: 250, sortKey: BEST_SELLING) {
             nodes {
               ...AgentProductListFields
-              compareAtPriceRange {
-                minVariantPrice {
-                  amount
-                  currencyCode
+              variants(first: 50) {
+                nodes {
+                  availableForSale
+                  price {
+                    amount
+                    currencyCode
+                  }
+                  compareAtPrice {
+                    amount
+                    currencyCode
+                  }
                 }
               }
             }
           }
         }
       `, {
-          variables: { after, ...localization.value },
-          cache: 'short'
-        })
+        variables: localization.value,
+        cache: 'short'
+      })
 
-        if (!data) throw new Error('The store could not be read.')
-
-        nodes.push(...data.products.nodes)
-
-        if (!data.products.pageInfo.hasNextPage) break
-
-        after = data.products.pageInfo.endCursor ?? undefined
-      }
+      if (!data) throw new Error('The store could not be read.')
 
       const money = (value: { amount: string, currencyCode: string }) => formatMoney(value, { locale: locale.value }).toString()
 
-      const products = nodes.flatMap((product) => {
-        const price = product.priceRange.minVariantPrice
-        const compareAtPrice = product.compareAtPriceRange.minVariantPrice
+      // Each variant against its own price before the discount. Shopify's compare-at range leaves out the variants that
+      // have none, so a cheaper variant at full price would read as discounted
+      const products = data.products.nodes.flatMap((product) => {
+        const variants = product.variants.nodes
+        const onSale = variants.filter(variant => isDiscounted(variant.price, variant.compareAtPrice))
 
-        if (!isDiscounted(price, compareAtPrice)) return []
+        if (!onSale.length) return []
+
+        const cheapest = onSale.reduce((lowest, variant) => Number(variant.price.amount) < Number(lowest.price.amount) ? variant : lowest)
+        const deepest = Math.max(...onSale.map(variant => discountPercentage(variant.price, variant.compareAtPrice)))
 
         return [{
           title: product.title,
           path: localePath(`/products/${product.handle}`),
-          price: `${Number(price.amount) === Number(product.priceRange.maxVariantPrice.amount) ? '' : 'from '}${money(price)}`,
-          compareAtPrice: money(compareAtPrice),
-          discount: `${discountPercentage(price, compareAtPrice)}%`,
-          available: product.availableForSale
+          price: `${onSale.length > 1 ? 'from ' : ''}${money(cheapest.price)}`,
+          compareAtPrice: money(cheapest.compareAtPrice!),
+          discount: `${onSale.length > 1 ? 'up to ' : ''}${deepest}%`,
+          ...onSale.length < variants.length && { variantsOnSale: `${onSale.length} of ${variants.length}` },
+          available: onSale.some(variant => variant.availableForSale)
         }]
       })
 

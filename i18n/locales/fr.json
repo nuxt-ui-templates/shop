@@ -398,7 +398,6 @@
       "returns": "Quelle est votre politique de retour ?",
       "cart": "Qu'y a-t-il dans mon panier ?"
     },
-    "stopped": "Arrêté par le visiteur.",
-    "tooLong": "Cette conversation est trop longue. Effacez-la pour en commencer une nouvelle."
+    "stopped": "Arrêté par le visiteur."
   }
 }

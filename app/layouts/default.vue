@@ -11,8 +11,7 @@ const assistant = useAssistant()
 onMounted(() => {
   assistant.supported.value = !!getModelContext()
 
-  if (assistant.supported.value) assistant.reopen()
-  else if (import.meta.dev) console.info('[assistant] WebMCP is off in this browser, so the page offers no tools and the assistant stays hidden. Enable chrome://flags/#enable-webmcp-testing in Chrome to try them.')
+  if (!assistant.supported.value && import.meta.dev) console.info('[assistant] WebMCP is off in this browser, so the page offers no tools and the assistant stays hidden. Enable chrome://flags/#enable-webmcp-testing in Chrome to try them.')
 })
 
 defineShortcuts({

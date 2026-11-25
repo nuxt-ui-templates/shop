@@ -137,7 +137,7 @@ To try them locally, enable `chrome://flags/#enable-webmcp-testing` in Chrome an
 
 To offer them to your visitors without the flag, [register your domain for the WebMCP origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) and replace the token in `app.head` of `nuxt.config.ts`. The template's token only works on `shop-template.nuxt.dev`, and tokens expire, so renew yours before it does.
 
-The assistant's model runs in `server/api/assistant.post.ts`, through the [Vercel AI Gateway](https://vercel.com/ai-gateway), and the page's tools run in the visitor's tab. On Vercel, the gateway authenticates with your project's OIDC token. Elsewhere, and in development, set `AI_GATEWAY_API_KEY` in `.env`. Every conversation is billed to your gateway account. On Vercel, [BotID](https://vercel.com/docs/botid) rejects requests that don't come from a browser, and each conversation is capped at 40 messages.
+The assistant's model runs in `server/api/assistant.post.ts`, through the [Vercel AI Gateway](https://vercel.com/ai-gateway), and the page's tools run in the visitor's tab. On Vercel, the gateway authenticates with your project's OIDC token. Elsewhere, and in development, set `AI_GATEWAY_API_KEY` in `.env`. Every conversation is billed to your gateway account. On Vercel, [BotID](https://vercel.com/docs/botid) rejects requests that don't come from a browser. Each conversation is capped at 40 messages and each reply at 12 tool calls, and the limits of a request are in `shared/utils/assistant.ts`. For a store in production, add a [rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) on `/api/assistant` in the Vercel Firewall as well.
 
 ### Caching and prefetching
 

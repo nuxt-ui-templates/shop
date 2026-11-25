@@ -5,13 +5,13 @@ import { convertToModelMessages, createUIMessageStreamResponse, safeValidateUIMe
 import { checkBotId } from 'botid/server'
 
 // The visitor writes text, the rest is what the model answered before, its reasoning and its calls to the page's tools.
-// Only the visitor's text has the length of a message, the model's replies are bounded by `maxOutputTokens`
+// The browser sends the whole conversation, the model's replies included, so they're capped too
 const ASSISTANT_PARTS = new Set(['step-start', 'reasoning', 'custom', 'dynamic-tool'])
 
 const size = (value: unknown) => JSON.stringify(value)?.length ?? 0
 
 const isAllowedPart = (message: UIMessage, part: UIMessage['parts'][number]) => {
-  if (part.type === 'text') return message.role === 'assistant' || part.text.length <= ASSISTANT_LIMITS.text
+  if (part.type === 'text') return part.text.length <= (message.role === 'assistant' ? ASSISTANT_LIMITS.reply : ASSISTANT_LIMITS.text)
 
   return message.role === 'assistant' && ASSISTANT_PARTS.has(part.type) && size(part) <= ASSISTANT_LIMITS.part
 }
@@ -36,9 +36,9 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody<{ messages?: unknown, tools?: unknown, page?: unknown, locale?: unknown }>(event)
 
-  // A conversation past its limits can't go on, which the panel tells the visitor, so they start a new one
+  // A conversation past its limits can't go on, the panel shows the visitor this message
   if (size(body) > ASSISTANT_LIMITS.body || (Array.isArray(body?.messages) && body.messages.length > ASSISTANT_LIMITS.messages)) {
-    throw createError({ statusCode: 413, statusMessage: 'The conversation is too long' })
+    throw createError({ statusCode: 413, statusMessage: 'This conversation is too long. Clear it to start a new one.' })
   }
 
   if (!Array.isArray(body?.tools) || !body.tools.length || body.tools.length > ASSISTANT_LIMITS.tools || size(body.tools) > ASSISTANT_LIMITS.part) {
@@ -62,6 +62,13 @@ export default defineEventHandler(async (event) => {
     || messages.data.some(message => (message.role !== 'user' && message.role !== 'assistant') || message.parts.some(part => !isAllowedPart(message, part)))
   ) {
     throw createError({ statusCode: 400, statusMessage: 'Only text and page tool results are supported' })
+  }
+
+  // Each tool result sends the reply on for one more step, so a model that keeps calling tools stops here
+  const last = messages.data.at(-1)
+
+  if (last?.role === 'assistant' && last.parts.filter(part => part.type === 'step-start').length > ASSISTANT_LIMITS.steps) {
+    throw createError({ statusCode: 422, statusMessage: 'The assistant took too many steps for one answer. Ask again to go on.' })
   }
 
   const text = (value: unknown, max: number) => typeof value === 'string' ? value.slice(0, max) : undefined

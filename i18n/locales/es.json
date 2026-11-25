@@ -398,7 +398,6 @@
       "returns": "¿Cuál es vuestra política de devoluciones?",
       "cart": "¿Qué hay en mi carrito?"
     },
-    "stopped": "El visitante lo detuvo.",
-    "tooLong": "Esta conversación es demasiado larga. Bórrala para empezar una nueva."
+    "stopped": "El visitante lo detuvo."
   }
 }
