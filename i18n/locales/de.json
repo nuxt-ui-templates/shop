@@ -390,7 +390,7 @@
     "title": "Assistent",
     "open": "Assistenten öffnen",
     "clear": "Unterhaltung löschen",
-    "placeholder": "Frag nach Produkten, Größen oder deiner Bestellung",
+    "placeholder": "Fragen zu Produkt oder Bestellung",
     "intro": "Ich kann den Shop durchsuchen, Produkte vergleichen, deinen Warenkorb füllen und die Ansicht filtern. Wonach suchst du?",
     "tool": "{name} wird verwendet",
     "suggestions": {

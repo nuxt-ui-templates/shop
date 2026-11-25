@@ -7,7 +7,7 @@ const { open, supported, offset, toggle } = useAssistant()
   <div
     v-if="supported && !open"
     class="fixed end-6 z-40 transition-[bottom] duration-200"
-    :style="{ bottom: `calc(${offset}px + 1.75rem)` }"
+    :style="{ bottom: `calc(${offset}px + 1.5rem)` }"
   >
     <UTooltip
       :text="$t('assistant.open')"

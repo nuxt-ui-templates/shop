@@ -390,7 +390,7 @@
     "title": "Asistente",
     "open": "Abrir el asistente",
     "clear": "Borrar la conversación",
-    "placeholder": "Pregunta por productos, tallas o tu pedido",
+    "placeholder": "Pregunta por productos o pedidos",
     "intro": "Puedo buscar en la tienda, comparar productos, llenar tu carrito y filtrar lo que ves. ¿Qué buscas?",
     "tool": "Usando {name}",
     "suggestions": {

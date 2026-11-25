@@ -390,7 +390,7 @@
     "title": "Assistant",
     "open": "Open the assistant",
     "clear": "Clear the conversation",
-    "placeholder": "Ask about products, sizes or your order",
+    "placeholder": "Ask about products or orders",
     "intro": "I can search the store, compare products, fill your cart and filter what you see. What are you looking for?",
     "tool": "Using {name}",
     "suggestions": {

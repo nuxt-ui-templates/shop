@@ -266,7 +266,7 @@ const prose = {
       <UAlert
         v-if="failure"
         color="error"
-        variant="subtle"
+        variant="soft"
         icon="i-lucide-circle-alert"
         :description="failure.message"
         class="mb-2"
@@ -280,10 +280,11 @@ const prose = {
         :disabled="!ready"
         :placeholder="$t('assistant.placeholder')"
         variant="soft"
-        :ui="{ root: 'pe-2 has-[textarea:focus-visible]:outline-0', body: 'items-center pe-0' }"
+        :ui="{ root: 'pe-2 has-[textarea:focus-visible]:outline-0', body: 'items-end pe-0', base: 'py-3' }"
         @submit="ask(input)"
       >
-        <!-- The floating button's shape, solid on the prompt's light background, centered in the prompt -->
+        <!-- The floating button's shape, solid on the prompt's light background. It stays at the bottom as the prompt
+        grows, where the floating button was -->
         <UChatPromptSubmit
           v-bind="carouselArrow"
           variant="solid"
