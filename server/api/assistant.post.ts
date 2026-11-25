@@ -22,7 +22,8 @@ const isAllowedPart = (message: UIMessage, part: UIMessage['parts'][number]) => 
  * `app/components/app/Assistant.vue`
  */
 export default defineEventHandler(async (event) => {
-  const { isBot } = await checkBotId({ advancedOptions: { headers: event.node.req.headers } })
+  // BotID only runs on Vercel, it needs the deployment's OIDC token
+  const { isBot } = process.env.VERCEL ? await checkBotId({ advancedOptions: { headers: event.node.req.headers } }) : { isBot: false }
 
   if (isBot) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
