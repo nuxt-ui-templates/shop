@@ -218,7 +218,7 @@ const prose = {
 </script>
 
 <template>
-  <!-- Its dividers stay, transparent, like the site header's and the cart drawer's -->
+  <!-- Its dividers stay, transparent, like the site header's and the cart drawer's, also in the slideover it opens in on phones -->
   <USidebar
     v-model:open="panelOpen"
     side="right"
@@ -227,6 +227,7 @@ const prose = {
     breakpoint="xl"
     :style="{ '--sidebar-width': '24rem' }"
     :ui="{ inner: 'divide-transparent', body: 'pb-0', footer: 'flex-col items-stretch', actions: 'gap-0.5' }"
+    :menu="{ ui: { content: 'divide-transparent' } }"
     class="bg-default"
   >
     <template #actions>
