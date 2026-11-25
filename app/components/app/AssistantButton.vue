@@ -6,7 +6,7 @@ const { open, supported, offset, toggle } = useAssistant()
   <!-- Hidden while the panel is open, which has its own close button -->
   <div
     v-if="supported && !open"
-    class="fixed end-4 z-40 transition-[bottom] duration-200"
+    class="fixed end-6 z-40 transition-[bottom] duration-200"
     :style="{ bottom: `calc(${offset}px + 1rem)` }"
   >
     <UTooltip
@@ -15,13 +15,11 @@ const { open, supported, offset, toggle } = useAssistant()
       :content="{ side: 'left' }"
     >
       <UButton
-        icon="i-lucide-sparkles"
-        color="neutral"
-        variant="outline"
+        v-bind="carouselArrow"
+        icon="i-lucide-message-circle"
         :aria-label="$t('assistant.open')"
         aria-haspopup="dialog"
-        class="size-12 justify-center rounded-full bg-default shadow-lg"
-        :ui="{ leadingIcon: 'size-5' }"
+        class="size-11 justify-center rounded-full shadow-sm"
         @click="toggle"
       />
     </UTooltip>

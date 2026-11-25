@@ -136,16 +136,15 @@ const prose = {
 </script>
 
 <template>
-  <!-- Its border and dividers stay, transparent, like the header's and the cart drawer's -->
+  <!-- Its dividers stay, transparent, like the site header's and the cart drawer's -->
   <USidebar
     v-model:open="panelOpen"
     side="right"
     :title="$t('assistant.title')"
     close
-    close-icon="i-lucide-panel-right-close"
     breakpoint="xl"
     :style="{ '--sidebar-width': '24rem' }"
-    :ui="{ container: 'border-transparent', inner: 'divide-transparent', body: 'pb-0', actions: 'gap-0.5' }"
+    :ui="{ inner: 'divide-transparent', body: 'pb-0', actions: 'gap-0.5' }"
     class="bg-default"
   >
     <template #actions>
@@ -165,7 +164,7 @@ const prose = {
 
     <div
       v-if="!messages.length"
-      class="flex flex-1 flex-col justify-end gap-4 pb-4"
+      class="flex flex-1 flex-col gap-4 pb-4"
     >
       <p class="text-sm/6 text-muted">
         {{ $t('assistant.intro') }}
@@ -224,14 +223,13 @@ const prose = {
         :error="error ?? setupError"
         :disabled="!ready"
         :placeholder="$t('assistant.placeholder')"
-        variant="subtle"
-        size="sm"
-        class="mb-4"
+        variant="soft"
         @submit="ask(input)"
       >
         <UChatPromptSubmit
-          size="sm"
+          size="lg"
           :status="status"
+          class="rounded-full"
           @stop="stop()"
           @reload="regenerate()"
         />
