@@ -136,6 +136,7 @@ const prose = {
 </script>
 
 <template>
+  <!-- Its border and dividers stay, transparent, like the header's and the cart drawer's -->
   <USidebar
     v-model:open="panelOpen"
     side="right"
@@ -144,7 +145,7 @@ const prose = {
     close-icon="i-lucide-panel-right-close"
     breakpoint="xl"
     :style="{ '--sidebar-width': '24rem' }"
-    :ui="{ body: 'pb-0', actions: 'gap-0.5' }"
+    :ui="{ container: 'border-transparent', inner: 'divide-transparent', body: 'pb-0', actions: 'gap-0.5' }"
     class="bg-default"
   >
     <template #actions>
