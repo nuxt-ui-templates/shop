@@ -74,7 +74,15 @@ async function settledTools() {
   return result
 }
 
-const { messages, status, error, sendMessage, stop, regenerate, addToolOutput, clearError } = useChat({
+// Stopping aborts the page's tool calls in progress and keeps their results from starting another model turn, until the
+// visitor sends a message again
+const running = new Set<AbortController>()
+let halted = false
+
+// What the model reads for a call the visitor stopped, the panel shows its own short label
+const STOPPED = 'The visitor stopped this request and no longer wants it. Don\'t do it again unless they ask for it again.'
+
+const { messages, status, error, sendMessage, stop: stopChat, regenerate, addToolOutput, clearError } = useChat({
   messages: restore(),
   transport: new DefaultChatTransport({
     api: '/api/assistant',
@@ -85,14 +93,19 @@ const { messages, status, error, sendMessage, stop, regenerate, addToolOutput, c
       return { body: { messages, tools, page: page(), locale: locale.value } }
     }
   }),
-  sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+  sendAutomaticallyWhen: options => !halted && lastAssistantMessageIsCompleteWithToolCalls(options),
   async onToolCall({ toolCall }) {
     if (!toolCall.dynamic) return
+
+    const controller = new AbortController()
+
+    running.add(controller)
 
     try {
       const output = await (await connecting).callTool({
         name: toolCall.toolName,
-        arguments: toolCall.input as Record<string, unknown>
+        arguments: toolCall.input as Record<string, unknown>,
+        options: { signal: controller.signal }
       })
 
       addToolOutput({ tool: toolCall.toolName, toolCallId: toolCall.toolCallId, output })
@@ -101,13 +114,54 @@ const { messages, status, error, sendMessage, stop, regenerate, addToolOutput, c
         tool: toolCall.toolName,
         toolCallId: toolCall.toolCallId,
         state: 'output-error',
-        errorText: cause instanceof Error ? cause.message : String(cause)
+        errorText: controller.signal.aborted ? STOPPED : cause instanceof Error ? cause.message : String(cause)
       })
+    } finally {
+      running.delete(controller)
     }
   }
 })
 
-watch([messages, open], () => save(messages.value), { deep: true })
+async function stop() {
+  halted = true
+  running.forEach(controller => controller.abort())
+
+  await stopChat()
+
+  // A call the model was still writing never ran. It's closed as stopped, so the model doesn't read the request as
+  // still to do
+  messages.value = messages.value.map(message => message.role !== 'assistant'
+    ? message
+    : {
+        ...message,
+        parts: message.parts.map(part => part.type === 'dynamic-tool' && part.state !== 'output-available' && part.state !== 'output-error'
+          ? { type: 'dynamic-tool', toolName: part.toolName, toolCallId: part.toolCallId, state: 'output-error', input: part.input ?? {}, errorText: STOPPED } satisfies DynamicToolUIPart
+          : part)
+      })
+}
+
+// Saved once a reply settles, not on every streamed chunk
+watch([status, open, () => messages.value.length], () => {
+  if (status.value !== 'submitted' && status.value !== 'streaming') save(messages.value)
+})
+
+// The server's errors arrive as its JSON body. A 413 means the conversation is past its limits, which clearing it fixes
+const failure = computed(() => {
+  const cause = error.value ?? setupError.value
+
+  if (!cause) return undefined
+
+  try {
+    const body = JSON.parse(cause.message) as { statusCode?: number, message?: string }
+
+    if (body.statusCode === 413) return Object.assign(new Error(t('assistant.tooLong')), { tooLong: true })
+    if (body.message) return new Error(body.message)
+  } catch {
+    // Not a server error
+  }
+
+  return cause
+})
 
 // A market change reloads the page right after its tool answered, so the model's reply to it continues here
 onMounted(() => {
@@ -119,12 +173,14 @@ const busy = computed(() => status.value === 'submitted' || status.value === 'st
 function ask(text: string) {
   if (!text.trim() || busy.value || !ready.value) return
 
+  halted = false
+
   sendMessage({ text: text.trim(), metadata: { page: page() } })
   input.value = ''
 }
 
-function clear() {
-  stop()
+async function clear() {
+  await stop()
   clearError()
   messages.value = []
 }
@@ -135,7 +191,9 @@ const toolText = (part: ToolUIPart | DynamicToolUIPart) => {
 
   const text = te(`agent.tools.${name}`) ? t(`agent.tools.${name}`) : t('assistant.tool', { name })
 
-  return part.state === 'output-error' ? `${text}: ${part.errorText}` : text
+  if (part.state !== 'output-error') return text
+
+  return `${text}: ${part.errorText === STOPPED ? t('assistant.stopped') : part.errorText}`
 }
 
 const suggestions = computed(() => [t('assistant.suggestions.search'), t('assistant.suggestions.returns'), t('assistant.suggestions.cart')])
@@ -168,7 +226,7 @@ const prose = {
     close
     breakpoint="xl"
     :style="{ '--sidebar-width': '24rem' }"
-    :ui="{ inner: 'divide-transparent', body: 'pb-0', actions: 'gap-0.5' }"
+    :ui="{ inner: 'divide-transparent', body: 'pb-0', footer: 'flex-col items-stretch', actions: 'gap-0.5' }"
     class="bg-default"
   >
     <template #actions>
@@ -241,19 +299,38 @@ const prose = {
     </UTheme>
 
     <template #footer>
+      <!-- The prompt only disables itself on an error, the alert says why -->
+      <UAlert
+        v-if="failure"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        :description="failure.message"
+        :actions="'tooLong' in failure ? [{ label: $t('assistant.clear'), color: 'error', variant: 'outline', onClick: clear }] : undefined"
+        class="mb-2"
+      />
+
       <UChatPrompt
         ref="prompt"
         v-model="input"
-        :error="error ?? setupError"
+        :error="failure"
+        :maxlength="ASSISTANT_LIMITS.text"
         :disabled="!ready"
         :placeholder="$t('assistant.placeholder')"
         variant="soft"
+        :ui="{ root: 'pe-2 has-[textarea:focus-visible]:outline-0', body: 'items-center pe-0' }"
         @submit="ask(input)"
       >
+        <!-- The floating button's shape, solid on the prompt's light background, centered in the prompt -->
         <UChatPromptSubmit
-          size="lg"
+          v-bind="carouselArrow"
+          variant="solid"
+          submitted-color="neutral"
+          submitted-variant="solid"
+          streaming-color="neutral"
+          streaming-variant="solid"
           :status="status"
-          class="rounded-full"
+          class="size-11 shrink-0 justify-center rounded-full"
           @stop="stop()"
           @reload="regenerate()"
         />

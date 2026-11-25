@@ -7,7 +7,7 @@ const { open, supported, offset, toggle } = useAssistant()
   <div
     v-if="supported && !open"
     class="fixed end-6 z-40 transition-[bottom] duration-200"
-    :style="{ bottom: `calc(${offset}px + 1rem)` }"
+    :style="{ bottom: `calc(${offset}px + 1.75rem)` }"
   >
     <UTooltip
       :text="$t('assistant.open')"
@@ -19,7 +19,8 @@ const { open, supported, offset, toggle } = useAssistant()
         icon="i-lucide-message-circle"
         :aria-label="$t('assistant.open')"
         aria-haspopup="dialog"
-        class="size-11 justify-center rounded-full shadow-sm"
+        variant="solid"
+        class="size-11 justify-center rounded-full ring ring-default"
         @click="toggle"
       />
     </UTooltip>

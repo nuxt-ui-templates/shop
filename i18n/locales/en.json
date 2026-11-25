@@ -397,6 +397,8 @@
       "search": "Find me a green hoodie",
       "returns": "What's your return policy?",
       "cart": "What's in my cart?"
-    }
+    },
+    "stopped": "The visitor stopped this.",
+    "tooLong": "This conversation is too long. Clear it to start a new one."
   }
 }

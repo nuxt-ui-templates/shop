@@ -397,6 +397,8 @@
       "search": "Trovami una felpa verde",
       "returns": "Qual è la vostra politica di reso?",
       "cart": "Cosa c'è nel mio carrello?"
-    }
+    },
+    "stopped": "Interrotto dal visitatore.",
+    "tooLong": "Questa conversazione è troppo lunga. Cancellala per iniziarne una nuova."
   }
 }

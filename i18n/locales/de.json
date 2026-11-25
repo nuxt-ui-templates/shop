@@ -397,6 +397,8 @@
       "search": "Finde mir einen grünen Hoodie",
       "returns": "Wie sind eure Rückgabebedingungen?",
       "cart": "Was ist in meinem Warenkorb?"
-    }
+    },
+    "stopped": "Vom Besucher gestoppt.",
+    "tooLong": "Diese Unterhaltung ist zu lang. Lösche sie, um eine neue zu beginnen."
   }
 }

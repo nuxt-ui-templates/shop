@@ -14,11 +14,21 @@ export const useDiscountsTool = () => {
     name: 'list_discounts',
     description: 'List the products on sale in the whole store, with their price before and after the discount. Use when the user asks about discounts, deals, sales or promotions.',
     annotations: { readOnlyHint: true },
-    async execute() {
-      const { data } = await storefront.request(`#graphql
-        query AgentDiscountedProducts($language: LanguageCode, $country: CountryCode)
+    async execute(_, { signal }) {
+      // Every product of the store, 250 at a time, the most a page of the Storefront API holds. A store with more than
+      // 2,000 products only has its best sellers read
+      const nodes = []
+      let after: string | undefined
+
+      for (let page = 0; page < 8 && !signal.aborted; page++) {
+        const { data } = await storefront.request(`#graphql
+        query AgentDiscountedProducts($after: String, $language: LanguageCode, $country: CountryCode)
         @inContext(language: $language, country: $country) {
-          products(first: 100, sortKey: BEST_SELLING) {
+          products(first: 250, after: $after, sortKey: BEST_SELLING) {
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
             nodes {
               ...AgentProductListFields
               compareAtPriceRange {
@@ -31,15 +41,22 @@ export const useDiscountsTool = () => {
           }
         }
       `, {
-        variables: localization.value,
-        cache: 'short'
-      })
+          variables: { after, ...localization.value },
+          cache: 'short'
+        })
 
-      if (!data) throw new Error('The store could not be read.')
+        if (!data) throw new Error('The store could not be read.')
+
+        nodes.push(...data.products.nodes)
+
+        if (!data.products.pageInfo.hasNextPage) break
+
+        after = data.products.pageInfo.endCursor ?? undefined
+      }
 
       const money = (value: { amount: string, currencyCode: string }) => formatMoney(value, { locale: locale.value }).toString()
 
-      const products = data.products.nodes.flatMap((product) => {
+      const products = nodes.flatMap((product) => {
         const price = product.priceRange.minVariantPrice
         const compareAtPrice = product.compareAtPriceRange.minVariantPrice
 
@@ -55,7 +72,10 @@ export const useDiscountsTool = () => {
         }]
       })
 
-      return products.length ? { products } : 'No product is on sale right now.'
+      if (!products.length) return 'No product is on sale right now.'
+
+      // The best selling ones first, enough to answer without filling the conversation
+      return products.length > 30 ? { total: products.length, products: products.slice(0, 30) } : { products }
     }
   }))
 }
