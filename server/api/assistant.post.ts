@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
   // Each tool result sends the reply on for one more step, so a model that keeps calling tools stops here
   const last = messages.data.at(-1)
 
-  if (last?.role === 'assistant' && last.parts.filter(part => part.type === 'step-start').length > ASSISTANT_LIMITS.steps) {
+  if (last?.role === 'assistant' && last.parts.filter(part => part.type === 'step-start').length >= ASSISTANT_LIMITS.steps) {
     throw createError({ statusCode: 422, statusMessage: 'The assistant took too many steps for one answer. Ask again to go on.' })
   }
 

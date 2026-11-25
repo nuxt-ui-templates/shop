@@ -60,7 +60,8 @@ const describe = () => {
     onScreen: props.products?.length,
     products: props.products?.slice(0, 24).map((product) => {
       const price = displayPrice(product)
-      const compareAtPrice = displayCompareAtPrice(product)
+      // A price range compares the cheapest prices of different variants, `list_discounts` reads each variant instead
+      const compareAtPrice = hasPriceRange(product) ? undefined : displayCompareAtPrice(product)
 
       return {
         title: product.title,

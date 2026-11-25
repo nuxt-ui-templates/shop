@@ -59,7 +59,7 @@ let halted = false
 // What the model reads for a call the visitor stopped, the panel shows its own short label
 const STOPPED = 'The visitor stopped this request and no longer wants it. Don\'t do it again unless they ask for it again.'
 
-const { messages, status, error, sendMessage, stop: stopChat, regenerate, addToolOutput, clearError } = useChat({
+const { messages, status, error, sendMessage, stop: stopChat, addToolOutput, clearError } = useChat({
   transport: new DefaultChatTransport({
     api: '/api/assistant',
     // The tools change with the page, so each request sends the ones on screen
@@ -261,7 +261,8 @@ const prose = {
     </UTheme>
 
     <template #footer>
-      <!-- The prompt only disables itself on an error, the alert says why -->
+      <!-- The prompt disables itself on an error, the alert says why. Its reload button clears the error rather than
+      regenerating the reply, which would run the page's tool calls again, like adding to the cart twice -->
       <UAlert
         v-if="failure"
         color="error"
@@ -293,7 +294,7 @@ const prose = {
           :status="status"
           class="size-11 shrink-0 justify-center rounded-full"
           @stop="stop()"
-          @reload="regenerate()"
+          @reload="clearError()"
         />
       </UChatPrompt>
     </template>
