@@ -274,7 +274,11 @@ const prose = {
         :user="{ ui: { container: 'max-w-full', text: 'text-sm/6' } }"
       >
         <template #indicator>
-          <div class="flex items-center gap-1.5 text-muted">
+          <!-- The indicator is a message of its own, under a reply it sits as close as the reply's tool calls -->
+          <div
+            class="flex items-center gap-1.5 text-muted"
+            :class="messages.at(-1)?.role === 'assistant' && '-mt-3!'"
+          >
             <AppAssistantIndicator />
 
             <UChatShimmer
