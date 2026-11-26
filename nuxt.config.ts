@@ -126,7 +126,7 @@ export default defineNuxtConfig({
       cache: { maxAge: 120, headersOnly: true },
     },
     '/account/**': { headers: { 'cache-control': 'no-store' } },
-    '/*/account/**': { headers: { 'cache-control': 'no-store' } }
+    '/*/account/**': { headers: { 'cache-control': 'no-store' } },
   },
 
   devServer: httpsPlugin.api.getDevServerConfig(),
