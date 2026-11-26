@@ -29,9 +29,13 @@ function nextStep() {
 
 let matrixInterval: ReturnType<typeof setInterval> | undefined
 
+// With reduced motion, the first step stays on screen, the shimmer next to it goes static too
 onMounted(() => {
   nextStep()
-  matrixInterval = setInterval(nextStep, 120)
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    matrixInterval = setInterval(nextStep, 120)
+  }
 })
 
 onUnmounted(() => {
@@ -41,6 +45,7 @@ onUnmounted(() => {
 
 <template>
   <div
+    aria-hidden="true"
     class="shrink-0 grid size-4"
     :style="{
       gridTemplateColumns: `repeat(${size}, 1fr)`,
