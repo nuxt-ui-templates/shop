@@ -96,7 +96,7 @@ export const useAccount = () => {
     error: 'account.profile.toast.error'
   })
 
-  const createAddress = (address: CustomerAddress, defaultAddress?: boolean) => mutate<AddressFieldsFragment>(async () => {
+  const createAddress = ({ address, defaultAddress }: { address: CustomerAddress, defaultAddress?: boolean }) => mutate<AddressFieldsFragment>(async () => {
     const { data } = await customerAccount.request(`#graphql
       mutation CreateCustomerAddress($address: CustomerAddressInput!, $defaultAddress: Boolean) {
         customerAddressCreate(address: $address, defaultAddress: $defaultAddress) {
@@ -121,7 +121,7 @@ export const useAccount = () => {
     error: 'account.addresses.toast.error'
   })
 
-  const updateAddress = (addressId: string, address?: CustomerAddress, defaultAddress?: boolean) => mutate<AddressFieldsFragment>(async () => {
+  const updateAddress = ({ addressId, address, defaultAddress }: { addressId: string, address?: CustomerAddress, defaultAddress?: boolean }) => mutate<AddressFieldsFragment>(async () => {
     const { data } = await customerAccount.request(`#graphql
       mutation UpdateCustomerAddress($addressId: ID!, $address: CustomerAddressInput, $defaultAddress: Boolean) {
         customerAddressUpdate(addressId: $addressId, address: $address, defaultAddress: $defaultAddress) {
@@ -146,7 +146,7 @@ export const useAccount = () => {
     error: 'account.addresses.toast.error'
   })
 
-  const setDefaultAddress = (addressId: string) => updateAddress(addressId, undefined, true)
+  const setDefaultAddress = (addressId: string) => updateAddress({ addressId, defaultAddress: true })
 
   const deleteAddress = (addressId: string) => mutate<string>(async () => {
     const { data } = await customerAccount.request(`#graphql

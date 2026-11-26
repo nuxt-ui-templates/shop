@@ -58,8 +58,8 @@ const saveAddress = async ({ data }: FormSubmitEvent<Schema>) => {
   const { defaultAddress, ...address } = data
 
   const saved = props.address
-    ? await updateAddress(props.address.id, address, defaultAddress)
-    : await createAddress(address, defaultAddress)
+    ? await updateAddress({ addressId: props.address.id, address, defaultAddress })
+    : await createAddress({ address, defaultAddress })
 
   if (!saved) return
 

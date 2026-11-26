@@ -15,6 +15,7 @@ export const toFatalError = (error: NuxtError, fallbackMessage?: string) => crea
   fatal: true
 })
 
+// The 404 of the current URL, its status text names the URL like Nuxt's own
 export const notFound = (message: string) => createError({
   status: 404,
   statusText: `${useNuxtApp().$i18n.t('error.notFound')}: ${useRoute().fullPath}`,
