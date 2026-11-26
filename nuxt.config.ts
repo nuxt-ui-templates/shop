@@ -123,7 +123,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/**': {
       // Enables payload extraction for prefetching; `server/plugins/cache-control.ts` keeps responses private
-      cache: { maxAge: 120, headersOnly: true }
+      cache: { maxAge: 60 * 60, headersOnly: true }
     },
     '/account/**': { headers: { 'cache-control': 'no-store' } },
     '/*/account/**': { headers: { 'cache-control': 'no-store' } }
