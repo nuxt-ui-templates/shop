@@ -241,6 +241,17 @@ const prose = {
         class="gap-2 px-0"
         :user="{ ui: { container: 'max-w-full', text: 'text-sm/6' } }"
       >
+        <template #indicator>
+          <div class="flex items-center gap-1.5">
+            <AppAssistantIndicator />
+
+            <UChatShimmer
+              :text="$t('assistant.thinking')"
+              class="text-sm"
+            />
+          </div>
+        </template>
+
         <template #part="{ part, message, streaming }">
           <UChatTool
             v-if="isToolUIPart(part)"
