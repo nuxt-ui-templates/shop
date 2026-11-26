@@ -18,15 +18,11 @@ const confirming = ref(false)
 const short = computed(() => props.address.address1 ?? props.address.formatted[0] ?? '')
 
 const onSetDefault = async () => {
-  const { data } = await setDefaultAddress(props.address.id)
-
-  if (data) emit('changed')
+  if (await setDefaultAddress(props.address.id)) emit('changed')
 }
 
 const onDelete = async () => {
-  const { data } = await deleteAddress({ addressId: props.address.id })
-
-  if (!data) return
+  if (!await deleteAddress(props.address.id)) return
 
   confirming.value = false
 

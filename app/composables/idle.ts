@@ -3,14 +3,7 @@
 export const useWhenIdle = () => {
   const idle = ref(false)
 
-  onMounted(() => {
-    const done = () => {
-      idle.value = true
-    }
-
-    if ('requestIdleCallback' in window) window.requestIdleCallback(done, { timeout: 2000 })
-    else setTimeout(done, 200)
-  })
+  onNuxtReady(() => idle.value = true, { timeout: 2000 })
 
   return idle
 }

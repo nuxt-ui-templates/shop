@@ -37,14 +37,10 @@ export const displayCompareAtPrice = (product: ProductFieldsFragment, variant?: 
 
 export const isSoldOut = (product: ProductFieldsFragment) => !product.availableForSale
 
-export const isLowStock = (variant?: ProductVariantFieldsFragment, threshold = 5) => {
-  if (!variant) return false
+export const isLowStock = (variant?: ProductVariantFieldsFragment) => {
+  const quantity = variant?.quantityAvailable ?? 0
 
-  const quantity = variant.quantityAvailable
-
-  if (quantity === null || quantity === undefined || quantity < 0) return false
-
-  return variant.availableForSale && quantity > 0 && quantity <= threshold
+  return !!variant?.availableForSale && quantity > 0 && quantity <= 5
 }
 
 // Shared by the images and `useWarmImage()`, so an image loaded ahead of time is the candidate the page picks
