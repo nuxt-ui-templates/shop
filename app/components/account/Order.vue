@@ -29,21 +29,17 @@ const total = computed(() => formatMoney(props.order.totalPrice, { locale: local
     class="relative transition-shadow hover:ring-accented has-focus-visible:ring-2 has-focus-visible:ring-inverted"
   >
     <div class="flex w-34 gap-2">
-      <div
+      <UAvatar
         v-for="item in items.slice(0, 2)"
         :key="item.id"
-        class="size-16 overflow-hidden rounded-md bg-elevated"
-      >
-        <NuxtImg
-          v-if="item.image?.url"
-          provider="shopify"
-          :src="item.image.url"
-          :alt="item.image.altText ?? item.title ?? ''"
-          width="128"
-          height="128"
-          class="size-full object-cover"
-        />
-      </div>
+        provider="shopify"
+        :src="item.image?.url"
+        :alt="item.image?.altText ?? item.title ?? ''"
+        icon="i-lucide-image"
+        width="128"
+        height="128"
+        class="size-16 rounded-md"
+      />
     </div>
 
     <div class="min-w-0">
