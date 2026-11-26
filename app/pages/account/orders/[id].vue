@@ -118,14 +118,17 @@ useSeoMeta({
               :key="item.id"
               class="flex items-center gap-4 border-b border-default py-4"
             >
-              <NuxtImg
-                provider="shopify"
-                :src="item.image?.url"
-                :alt="item.image?.altText ?? item.title ?? ''"
-                width="144"
-                height="144"
-                class="size-18 shrink-0 rounded-lg bg-elevated object-cover"
-              />
+              <div class="size-18 shrink-0 overflow-hidden rounded-lg bg-elevated">
+                <NuxtImg
+                  v-if="item.image?.url"
+                  provider="shopify"
+                  :src="item.image.url"
+                  :alt="item.image.altText ?? item.title ?? ''"
+                  width="144"
+                  height="144"
+                  class="size-full object-cover"
+                />
+              </div>
 
               <div class="min-w-0 grow">
                 <p class="text-[15px] font-medium text-highlighted wrap-break-word">
