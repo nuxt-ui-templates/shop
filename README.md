@@ -7,6 +7,14 @@ Shopify storefront with products, collections, search with filters, cart, custom
 - [Live demo](https://shop-template.nuxt.dev/)
 - [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
 
+<a href="https://shop-template.nuxt.dev/" target="_blank">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/shop-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/shop-light.png">
+    <img alt="Nuxt Shop Template" src="https://ui.nuxt.com/assets/templates/nuxt/shop-light.png">
+  </picture>
+</a>
+
 > This template started in [nuxt-modules/shopify](https://github.com/nuxt-modules/shopify) by [@freb97](https://github.com/freb97).
 
 ## Features
