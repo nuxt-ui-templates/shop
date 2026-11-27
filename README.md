@@ -113,6 +113,16 @@ On Vercel, canonical, `hreflang` and sitemap URLs use your production domain. El
 
 The assistant needs [WebMCP](https://webmachinelearning.github.io/webmcp/), which only Chrome supports for now. Enable `chrome://flags/#enable-webmcp-testing` to try it, and [register your domain for the origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) to replace the token in `app.head` of `nuxt.config.ts`.
 
+It acts through the page's tools, which come from three places:
+
+| Source | Tools |
+| --- | --- |
+| Shopify, loaded by Hydrogen | `search_catalog`, `get_product`, `show_variant`, `browse_store`, `get_cart`, `create_cart`, `update_cart`, `cancel_cart`, `proceed_to_checkout`, `ask_business`, `get_ucp_profile`, `manage_orders` |
+| The app, with `useAgentTool` or `@tool` | `list_discounts`, `set_market`, `filter_products`, `select_options`, `add_to_cart`, `apply_discount`, `save_note`, `new_address`, `edit_address`, `save_address`, `edit_profile`, `save_profile` |
+| Nuxt | `navigate`, `list_targets` |
+
+Shopify's tools and `list_discounts` are on every page, the app's other tools only on the pages whose components register them.
+
 Its model runs through the [Vercel AI Gateway](https://vercel.com/ai-gateway). On Vercel it authenticates automatically, elsewhere set `AI_GATEWAY_API_KEY` in `.env`. For a store in production, add a [rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) on `/api/assistant`.
 
 ### Caching
