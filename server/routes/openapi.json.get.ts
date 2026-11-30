@@ -24,7 +24,7 @@ export default defineEventHandler((event) => {
         },
         responses: {
           200: {
-            description: 'JSON-RPC 2.0 response. A tool that fails answers 200 too, with an `error` instead of a `result`.',
+            description: 'JSON-RPC 2.0 response. A request Shopify can\'t authenticate, negotiate or route answers with a top-level `error`. A tool that ran returns its outcome in `result.structuredContent`, so check its `ucp.status` and `messages`, like `item_unavailable`, rather than `isError` alone.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/JsonRpcResponse' } } }
           },
           400: {
