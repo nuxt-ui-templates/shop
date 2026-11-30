@@ -11,24 +11,33 @@ export default defineEventHandler((event) => {
         tags: ['Commerce'],
         operationId: 'callUcpMcpServer',
         summary: 'Universal Commerce Protocol (UCP) MCP endpoint',
-        description: 'Shopify\'s MCP server for the catalog, carts and checkout, speaking JSON-RPC 2.0. Call `tools/list` for every tool and its schema. Each call needs `meta.ucp-agent.profile`, the URL of your agent\'s own UCP profile.',
+        description: 'Shopify\'s MCP server for the catalog, carts and checkout, speaking JSON-RPC 2.0. Call `tools/list` for every tool and its schema. Each call needs `params.arguments.meta.ucp-agent.profile`, the URL of your agent\'s own UCP profile.',
         externalDocs: { description: 'UCP profile of the store', url: `${siteUrl}/.well-known/ucp` },
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: { $ref: '#/components/schemas/JsonRpcRequest' },
-              example: { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { meta: { 'ucp-agent': { profile: 'https://agent.example.com/.well-known/ucp' } } } }
+              example: { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { arguments: { meta: { 'ucp-agent': { profile: 'https://agent.example.com/.well-known/ucp' } } } } }
             }
           }
         },
         responses: {
           200: {
-            description: 'JSON-RPC 2.0 response. A failed call answers 200 too, with an `error` instead of a `result`.',
+            description: 'JSON-RPC 2.0 response. A tool that fails answers 200 too, with an `error` instead of a `result`.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/JsonRpcResponse' } } }
           },
           400: {
             description: 'The body isn\'t a JSON-RPC request.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/JsonRpcResponse' } } }
+          },
+          422: {
+            description: 'A call acting for a buyer, with a bearer token, is missing a valid `Shopify-Buyer-IP` header.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/JsonRpcResponse' } } }
+          },
+          429: {
+            description: 'Rate limited. Retry after the number of seconds in `Retry-After`.',
+            headers: { 'Retry-After': { schema: { type: 'integer' } } },
             content: { 'application/json': { schema: { $ref: '#/components/schemas/JsonRpcResponse' } } }
           }
         }
